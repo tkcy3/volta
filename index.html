@@ -464,7 +464,7 @@ var VE = (function(){
       var nx = p.x + (wd ? wd : 0), ny = p.y + (wd ? 0 : -1);
       if (!inside(B,nx,ny)) continue;
       var o = obj[ny][nx];
-      if (o){ if (o.k === 'sensor') hitSensor[nx+','+ny] = true; S.hits.push({x:nx,y:ny,ok:o.k==='sensor'}); continue; }
+      if (o){ if (o.k === 'sensor') hitSensor[nx+','+ny] = true; S.hits.push({x:nx,y:ny,ok:o.k==='sensor',fx:p.x,fy:p.y,age:p.age}); continue; }   // fx,fy: ぶつかる直前にいたマス(画面で吸いこまれる動きを描くため)
       p.px = p.x; p.py = p.y; p.x = nx; p.y = ny; p.age++;
       keep.push(p);
     }
@@ -632,8 +632,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.1';
+var VERSION = '0.7.2';
 var UPDATES = [
+  {d:'2026-12-06', v:'0.7.2', t:['湯気が湯気センサーのマスまで入りこんでから消えるようにしました（これまでは1マス手前で消えていたので、下を通っただけで反応したように見えていました）']},
   {d:'2026-12-06', v:'0.7.1', t:['遊んでいる途中でも、右上の ⚙ から設定（BGM・効果音・振動など）を変えられるようにしました','上の液晶を2段にして、ボタンが増えても面の番号やリズムの点が重ならないようにしました']},
   {d:'2026-12-06', v:'0.7.0', t:['BGMを、しゃろうさんへのリスペクトをこめて作り直しました（メロディはそのまま）。9th・13th の和音のやわらかいエレピ、こもったLo-fiのビートと丸いベース、テープのような音のゆらぎ、メロディのうしろで歌うようなリード。置いた装置の楽器も、この和音の音で鳴ります','設定の「曲」で、元の曲にも切りかえられます']},
   {d:'2026-12-06', v:'0.6.0', t:['曲(SONG)と音色(KIT)が、ゲームポータルの5本のゲームの音楽をリスペクトしたものになりました。KROPKI・LAPIS・たわーばとる・PHOTON・Dungeon Chain のメロディと和音を VOLTA のリズムで鳴らす曲と、それぞれのゲームの音(オルゴール・ガラス・マレット・鐘・おばけの声)の音色','実績を解除すると、そのゲームの曲と音色がセットで使えるようになります。曲と音色は自由に組み合わせられます']},
@@ -1823,6 +1824,7 @@ function tick(){
   var played = {};
   S.devs.forEach(function(d, i){ if (d.on && !prev[i] && !played[d.k]){ played[d.k] = 1; SFX[d.k] && SFX[d.k](); } });
   if (S.hits.some(function(h){ return h.ok; })) SFX.puff();
+  G.abs = S.hits.map(function(h){ return {fx:h.fx, fy:h.fy, x:h.x, y:h.y, ok:h.ok, age:h.age || 1, tk:S.tick}; });   // 湯気がセンサーに吸いこまれる(ぶつかって消える)様子を、次のコマのあいだに描く
   if (S.won && !G.won){
     G.won = true; G.wonAt = performance.now();
     var first = !cleared(G.i);   // 曲は止めずにそのまま。ゴールが光るのを見せてからパネルを出す
@@ -2009,6 +2011,15 @@ function draw(now, dt){
       var r = s*(.13 + Math.min(p.age + frac, 8)*.018), a = Math.max(.25, .8 - p.age*.05);
       c.fillStyle = 'rgba(236,240,245,' + a + ')';
       c.beginPath(); c.arc(px*s+s/2 - r*.35, py*s+s/2, r*.75, 0, 7); c.arc(px*s+s/2 + r*.35, py*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
+    });
+    // センサーのマスまで入りこんでから消える(以前は1マス手前で消えて、下を通っただけで反応したように見えた)
+    (G.abs || []).forEach(function(h){
+      if (h.tk !== S.tick || h.fx === undefined) return;
+      var e = frac, go = h.ok ? 1 : .35, qx = h.fx + (h.x - h.fx)*e*go, qy = h.fy + (h.y - h.fy)*e*go + (h.ok ? .12*e : 0);
+      var r = s*(.13 + Math.min(h.age + e, 8)*.018)*(h.ok ? 1 - .75*e : 1 + .6*e), a = Math.max(.25, .8 - h.age*.05)*(1 - e);
+      if (a < .02) return;
+      c.fillStyle = 'rgba(236,240,245,' + a + ')';
+      c.beginPath(); c.arc(qx*s+s/2 - r*.35, qy*s+s/2, r*.75, 0, 7); c.arc(qx*s+s/2 + r*.35, qy*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
     });
   }
   // クリアの光
