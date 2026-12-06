@@ -412,7 +412,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生。録音は4つまで</small></p></div>
-  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存。鳴らしているときは次の小節から切りかわる）・SCALE・CHORD・BEAT<small>CHORD ON で、曲の和音の進行に合わせて音の高さがついていく。BEAT ON で曲のビートとベースを重ねる</small></p></div>
+  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存。鳴らしているときは次の小節から切りかわる）・SCALE・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
 
@@ -1439,8 +1439,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.10.0';
+var VERSION = '0.10.1';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.10.1', t:['🎛 SAMPLER で SONG のちがいがわかるようにしました。BEAT OFF のときも、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴ります','SONG を切りかえると、液晶に曲名とキー（例: KROPKI / F MAJ）が出ます。CHORD ON のときは、いま鳴っている和音の名前（例: Bm7）が液晶に出ます']},
   {d:'2026-12-07', v:'0.10.0', t:['🎛 SAMPLER でライブ演奏ができるようになりました。装置や電源をタップで ON/OFF（ダブルタップで電源の間隔・扇風機の向き）。パターンの切りかえは次の小節の頭で','● REC で演奏をまるごと録音。置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録するので、FX の TAKE ▶ で録音したときとまったく同じ演奏が再生されます（4つまで）','面のクリアのお祝いを変えました。次の小節の頭から、曲を止めずにお祝いの展開（4つ打ち・クラップ・1オクターブ上のメロディ・きらきらの裏メロ・シンバル）に入ります。クリアの前は楽器の音量と明るさを少し控えめにして、お祝いで開けます']},
   {d:'2026-12-07', v:'0.9.1', t:['クリアのあとに「次へ」で進むと、前の面で置いた装置の楽器が鳴り続けていたのを直しました。クリア後の全部の楽器の演奏は、次へ・もう一度・タイトルへで終わります']},
   {d:'2026-12-07', v:'0.9.0', t:['🎛 SAMPLER モードができました（A-03 をクリアすると、タイトルの SAMPLER から入れます）。電源から走る電気のパルスが装置に届くと音が鳴る、装置を楽器にした音楽づくり。電源のとなりが拍のあたまで、1マス離れるごとに16分音符ずつ遅れて鳴ります','上の段ほど高い音で、いつも曲のキーの中。扇風機は段ごとにちがう打楽器、風車はベース、やかんはリード、センサーは和音、電球とパネルはプラックとキラッとした音','✎ をオンにして盤をなぞると電線を引けます。パターンは4つまで自動で保存。FX の CHORD で曲の和音についていき、BEAT で曲のビートを重ねられます','はじめはデモのパターンが入っています。そのまま鳴らしながら、置きかえて遊んでください']},
@@ -1781,8 +1782,9 @@ for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function bgmVol(){ return ([0, .081, .126, .178][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
 function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValues(t); BGMG.gain.setTargetAtTime(bgmVol(), t, .25); } }   // 小・中・大（中がほかのゲームの中と同じくらい）
+var VMUL = 1;   // いま鳴らす音の大きさの倍率(サンプラーの曲の「らしさ」の層を小さく鳴らすため)
 function bnote(a, m, t, dur, type, vol, opt){
-  opt = opt || {}; if (vol < .004 || !SET.bgm) return;
+  vol *= VMUL; opt = opt || {}; if (vol < .004 || !SET.bgm) return;
   var kt = KIT, hz = opt.hz, sl = opt.slide, end;
   if (opt.drum){ if (sl && kt.kHz){ hz *= kt.kHz; sl *= kt.kHz; dur *= kt.kLen; } }
   else if (opt.ep){ vFM(a, mtof(m), t, 1, 1.1, .04, .7, vol, Math.max(.4, dur), BMEL); return; }   // エレピ(FM)
@@ -1803,7 +1805,7 @@ function bnote(a, m, t, dur, type, vol, opt){
   o.connect(g); g.connect(opt.drum ? BDRM : BMEL); o.start(t); o.stop(end + .03);
 }
 function bnoise(a, t, dur, fc, vol, hp){
-  if (vol < .004 || !SET.bgm) return;
+  vol *= VMUL; if (vol < .004 || !SET.bgm) return;
   if (KIT.nFc){ fc = Math.min(15000, fc * KIT.nFc); vol *= KIT.nVol; }
   var src = a.createBufferSource(); src.buffer = noiseBuf(a);
   var f = a.createBiquadFilter(); f.type = hp ? 'highpass' : 'bandpass'; f.frequency.value = fc;
@@ -1863,7 +1865,7 @@ function liveKinds(){ var r = {}; if (!G || !G.running || !G.S) return r; G.S.de
 function hit(t, k, amp, q){ BGM.hits.push([t, k, amp]); BGM.pat[q] = 1; }
 function bgmStep(a, i, t){
   if (G && G.smp && $('game').classList.contains('on')) smpPre(i);   // サンプラー: 録音・再生・パターンの切りかえ
-  if (i % 16 === 0 && BGM.want !== SET.song){ BGM.want = SET.song; useSong(SET.song); BGM.off = i; }   // 曲の切りかえは小節の頭で。新しい曲は1小節目から
+  if (i % 16 === 0 && BGM.want !== SET.song){ BGM.want = SET.song; useSong(SET.song); BGM.off = i; if (G && G.smp) G.lcdMsg = 'SONG ' + SONG.name + ' / ' + smpKeyName(); }   // 曲の切りかえは小節の頭で。新しい曲は1小節目から
   var j = i - (BGM.off || 0), k = j % SONG.len, bar = k >> 4, q = k % 16, c = chordAt(bar, q), S = STEPdur(), m = MEL[bar][q];
   var sh = SHALO(), ev = c[4], chg = q === 0 || CB[bar].some(function(x){ return x[0] === q; });
   if (sh && ev){ var up = ev.slice(-3); c = [up[0], up[1], up[2], c[3]]; }   // しゃろう風: 装置の楽器も 9th・13th の和音の音で鳴る
@@ -1892,6 +1894,7 @@ function bgmStep(a, i, t){
     if (q % 2 === 0) bnoise(a, t, .03, 7000, q % 4 ? .045 : .07, true);
   } else { SONG.snr(a, t, q); SONG.hat(a, t, q, cyc); }
   if (BT && SONG.extra) SONG.extra(a, t, q, bar, c, S);
+  else if (SM && !BT){ smpFlavor(a, t, q, bar, c, S, chg); VMUL = 1; }   // サンプラー: BEAT OFF でも、曲ごとの「らしさ」をうしろで小さく
   // PUMPのうねりが聞こえるように、のばした和音を薄く敷く(PUMPを上げるほど大きい)
   if (BT && K.pump > .02 && q === 0){ var pv = .02 + .05 * K.pump; bnote(a, c[0], t, S*16, 'triangle', pv, {pad:1}); bnote(a, c[1], t, S*16, 'triangle', pv*.8, {pad:1}); bnote(a, c[2], t, S*16, 'triangle', pv*.8, {pad:1}); }
   if (!BT){}
@@ -2558,7 +2561,7 @@ function renderTitle(){
   if (!G) return;
   var sn = G.smp ? null : stageNo(G.i), n = Object.keys(placedKinds()).length, dots = '';
   for (var j=0;j<16;j++) dots += '<i' + (j % 4 ? '' : ' class="b"') + '></i>';
-  $('gTitle').innerHTML = '<span class="sno">' + (G.smp ? (G.lcdSt || 'PAT ' + (SMP.cur + 1)) : bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '')) + '</span><span class="lyr">♪' + n + '<span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span></span><span class="ld" id="ld">' + dots + '</span>';
+  $('gTitle').innerHTML = '<span class="sno">' + (G.smp ? (G.lcdSt || 'PAT ' + (SMP.cur + 1)) : bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '')) + '</span><span class="lyr">' + (G.smp && SMP.chord && G.lcdCh ? G.lcdCh : '♪' + n) + '<span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span></span><span class="ld" id="ld">' + dots + '</span>';
 }
 function lcdNote(tx, ms){
   var el = $('gTitle'); if (!el) return;
@@ -3217,6 +3220,26 @@ function smpSound(a, d, t, S, sh){
   else if (d.k === 'sensor'){ [0, 2, 4].forEach(function(z, i){ bnote(a, smpNote(r, -1, sh, z), t + i * .012, S * 7, 'triangle', .11, {pad:1, role:'pad'}); }); }
   else if (d.k === 'mill'){ m = smpNote(r, -2, sh); if (SHALO()) bnote(a, m, t, S * 2.2, 'sine', .42, {bass:1}); else bnote(a, m, t, S * 2, 'triangle', .45, {role:'bass'}); }
 }
+// 曲のキーと和音の名前(液晶に出す)。ヘ長調のときは♭で書く
+var NOTEF = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+function smpNames(){ return smpScale().root % 12 === 5 ? NOTEF : NOTEN; }
+function smpKeyName(){ var s = smpScale(); return smpNames()[s.root % 12] + ' ' + ((SMP.scale || 0) === 3 ? 'PENTA' : s.seven[2] === 3 ? 'MIN' : 'MAJ'); }
+function chordName(c){
+  var r = c[3] % 12, pcs = [c[0], c[1], c[2]].concat(c[4] || []).map(function(n){ return n % 12; });
+  function has(i){ return pcs.indexOf((r + i) % 12) >= 0; }
+  var qn = has(4) ? '' : has(3) ? (has(6) && !has(7) ? 'dim' : 'm') : has(5) ? 'sus4' : '';
+  var sv = has(10) ? '7' : has(11) && qn !== 'dim' ? (qn === 'm' ? 'M7' : 'M7') : '';
+  if (qn === 'm' && sv === 'M7') sv = '';
+  return smpNames()[r] + (qn === 'sus4' ? sv + qn : qn + sv);   // C7sus4 の順
+}
+// 曲ごとの「らしさ」: BEAT OFF のときも、うしろで小さく鳴らす(SONG を変えると、ここがはっきり変わる)
+function smpFlavor(a, t, q, bar, c, S, chg){
+  VMUL = {scan:1, kropki:1, lapis:1.6, tower:2.2, photon:2.6, dchain:1.2}[SONG.id] || 1;
+  if (SONG.id === 'scan'){ if (chg || q === 10) [c[0], c[1], c[2]].forEach(function(n, z){ bnote(a, n, t + z * .02, S * (q === 10 ? 5 : 8), 'ep', q === 10 ? .045 : .075, {ep:1}); }); }   // やわらかいエレピの和音
+  else if (SONG.id === 'kropki'){ if (q === 4 || q === 12) bnoise(a, t, .12, 1900, .3); if (q % 2 === 0) bnoise(a, t, .03, 7000, q % 4 ? .09 : .14, true);   // ブラシの小さなビート
+    if (q % 4 === 0) bnote(a, c[(q >> 2) % 3] + 24, t, .9, 'sine', .09, {ring:1, role:'spark'}); }   // オルゴールの粒
+  else if (SONG.extra) SONG.extra(a, t, q, bar, c, S);   // LAPIS 遠いパッド / TOWER 3-3-2 の和音 / PHOTON 裏のつつき / D.CHAIN 低い持続音と鐘
+}
 // 曲の時計から16分音符ごとに呼ばれる(少し先の時刻 t の分を、先に計算して鳴らす)
 function smpStep(a, i, t, q, bar, S){
   if (!G || !G.smp) return;
@@ -3227,7 +3250,7 @@ function smpStep(a, i, t, q, bar, S){
     if (SMP.chord){ var c = chordAt(bar, q), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12; for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z; }
     ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
       }
-  G.smq.push({t:t, ev:ev, st:smpStatus(i)});
+  G.smq.push({t:t, ev:ev, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
 }
 function smpAudition(k, x, y){   // 置いたとき・タップしたときの試し鳴らし
@@ -3321,7 +3344,7 @@ function smpFrame(now, dt){
   var an = aNow();
   while (G.smq.length && G.smq[0].t <= an){
     var e = G.smq.shift(); G.sv = e.ev; G.svAt = now - (an - e.t) * 1000;
-    if (e.st !== G.lcdSt){ G.lcdSt = e.st; if (performance.now() > lcdNoteUntil) renderTitle(); }
+    if (e.st !== G.lcdSt || e.ch !== G.lcdCh){ G.lcdSt = e.st; G.lcdCh = e.ch; if (performance.now() > lcdNoteUntil) renderTitle(); }
     if (e.ev){
       e.ev.trig.forEach(function(d){ if (!d.m) G.bn[d.x + ',' + d.y] = 1; });
       e.ev.emit.forEach(function(c){ G.bn[c[0] + ',' + c[1]] = .8; });
