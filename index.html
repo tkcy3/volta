@@ -632,8 +632,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.3';
+var VERSION = '0.7.4';
 var UPDATES = [
+  {d:'2026-12-06', v:'0.7.4', t:['装置の絵をぜんぶ描き直しました。光（電球とパネル）は黄色、風（扇風機と風車）は青緑、湯気（やかんとセンサー）は白とオレンジで組がわかるように。出す装置には出ていく光・風・湯気、受ける装置には入ってくるしるしを付けました','ゴールは、電気が届くと黄色く灯るランプになりました']},
   {d:'2026-12-06', v:'0.7.3', t:['湯気センサーの絵を新しくしました。下があいた箱の中の羽根車が、湯気を受けるとくるくる回ります']},
   {d:'2026-12-06', v:'0.7.2', t:['湯気が湯気センサーのマスまで入りこんでから消えるようにしました（これまでは1マス手前で消えていたので、下を通っただけで反応したように見えていました）']},
   {d:'2026-12-06', v:'0.7.1', t:['遊んでいる途中でも、右上の ⚙ から設定（BGM・効果音・振動など）を変えられるようにしました','上の液晶を2段にして、ボタンが増えても面の番号やリズムの点が重ならないようにしました']},
@@ -1154,26 +1155,125 @@ function glow(c, x, y, r, col, a){
   c.globalAlpha = ga;
 }
 // 装置を描く: s=マスの大きさ、o={on, ang, d, hot}
+// 装置の絵(v0.7.4〜、ユーザー: 全部入れ替えでいい。湯気センサー B と同じ作り込み)。座標は drawDev と同じ(中心0,0、s=マスの大きさ)
+// 組みの色: 光=黄、風=青緑、湯気=白とあたたかい橙。出す装置には「出ていく」しるし、受ける装置には「入ってくる」しるし
+var NI = {};
+NI.line = function(c, w, col){ c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; };
+// 電球: 4方向に光を出すしるし(上下左右の短い線)
+NI.bulb = function(c, s, o){ var on = o.on;
+  if (on) glow(c, 0, -s*.06, s*.62, 'rgba(255,226,120,A)', .6);
+  // 4方向のしるし
+  NI.line(c, s*.045, on ? '#ffe48a' : 'rgba(246,211,101,.55)');
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){ var a = s*.4, b = s*.47; c.beginPath(); c.moveTo(v[0]*a, v[1]*a - s*.04); c.lineTo(v[0]*b, v[1]*b - s*.04); c.stroke(); });
+  // ガラス
+  c.beginPath(); c.arc(0, -s*.1, s*.2, Math.PI*.78, Math.PI*2.22); c.lineTo(s*.09, s*.13); c.lineTo(-s*.09, s*.13); c.closePath();
+  var g = c.createRadialGradient(-s*.06, -s*.16, s*.02, 0, -s*.1, s*.24);
+  if (on){ g.addColorStop(0, '#fffbe6'); g.addColorStop(1, '#ffd65c'); } else { g.addColorStop(0, '#e7ecf1'); g.addColorStop(1, '#9aa6b2'); }
+  c.fillStyle = g; c.fill(); NI.line(c, s*.025, on ? '#fff3c2' : '#c9d2db'); c.stroke();
+  // フィラメント
+  NI.line(c, s*.025, on ? '#c56a10' : '#6b717a');
+  c.beginPath(); c.moveTo(-s*.05, s*.1); c.lineTo(-s*.05, -s*.08); c.lineTo(-s*.02, -s*.12); c.lineTo(s*.02, -s*.08); c.lineTo(s*.05, -s*.12); c.lineTo(s*.05, s*.1); c.stroke();
+  // 口金
+  c.fillStyle = '#9aa0a8'; rr(c, -s*.1, s*.13, s*.2, s*.13, s*.03); c.fill();
+  NI.line(c, s*.02, '#6b717a'); for (var i=0;i<2;i++){ c.beginPath(); c.moveTo(-s*.1, s*.17 + i*s*.045); c.lineTo(s*.1, s*.15 + i*s*.045); c.stroke(); }
+  c.fillStyle = '#4b5058'; c.beginPath(); c.arc(0, s*.29, s*.04, 0, 7); c.fill();
+};
+// ソーラーパネル: 光を受ける面(青いセル)と銀の枠。左上の角に黄色い「受ける」しるし
+NI.solar = function(c, s, o){ var on = o.on, lit = o.lit;
+  if (on || lit) glow(c, 0, -s*.02, s*.6, 'rgba(255,226,120,A)', on ? .5 : .3);
+  c.fillStyle = '#6b717a'; c.fillRect(-s*.035, s*.18, s*.07, s*.14); rr(c, -s*.16, s*.3, s*.32, s*.06, s*.02); c.fill();
+  c.save(); c.transform(1, 0, -.18, 1, 0, 0);
+  rr(c, -s*.33, -s*.3, s*.66, s*.5, s*.05); c.fillStyle = '#c3c9d0'; c.fill();
+  var g = c.createLinearGradient(0, -s*.27, 0, s*.17);
+  if (on || lit){ g.addColorStop(0, '#5a8ed8'); g.addColorStop(1, '#2d5aa0'); } else { g.addColorStop(0, '#3e64a0'); g.addColorStop(1, '#22406f'); }
+  c.fillStyle = g; rr(c, -s*.3, -s*.27, s*.6, s*.44, s*.03); c.fill();
+  NI.line(c, s*.018, 'rgba(200,220,255,.55)');
+  for (var q=1;q<4;q++){ c.beginPath(); c.moveTo(-s*.3 + q*s*.15, -s*.27); c.lineTo(-s*.3 + q*s*.15, s*.17); c.stroke(); }
+  c.beginPath(); c.moveTo(-s*.3, -s*.05); c.lineTo(s*.3, -s*.05); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,' + (lit || on ? .45 : .2) + ')'; c.beginPath(); c.moveTo(-s*.3, -s*.27); c.lineTo(-s*.12, -s*.27); c.lineTo(-s*.3, s*.0); c.closePath(); c.fill();
+  c.restore();
+  // 受けるしるし(左上から入ってくる短い光)
+  NI.line(c, s*.04, on || lit ? '#ffe48a' : 'rgba(246,211,101,.55)');
+  c.beginPath(); c.moveTo(-s*.45, -s*.44); c.lineTo(-s*.36, -s*.35); c.stroke();
+  c.beginPath(); c.moveTo(-s*.3, -s*.47); c.lineTo(-s*.25, -s*.4); c.stroke();
+};
+// 扇風機: 青緑の羽根と、向いている方へ出ていく風の線
+NI.fan = function(c, s, o){ var on = o.on, d = o.d || 1;
+  if (on) glow(c, 0, -s*.03, s*.55, 'rgba(127,211,200,A)', .4);
+  c.fillStyle = '#6b717a'; c.fillRect(-s*.035, s*.2, s*.07, s*.12); rr(c, -s*.16, s*.3, s*.32, s*.06, s*.02); c.fill();
+  c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); c.fillStyle = '#2f3a40'; c.fill();
+  c.save(); c.translate(0, -s*.03); c.rotate(o.ang || 0);
+  c.fillStyle = on ? '#b8f0e8' : '#7fb8b0';
+  for (var b=0;b<3;b++){ c.rotate(Math.PI*2/3); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(s*.1, -s*.04, s*.1, -s*.2, 0, -s*.22); c.bezierCurveTo(-s*.06, -s*.16, -s*.04, -s*.06, 0, 0); c.fill(); }
+  c.restore();
+  NI.line(c, s*.02, 'rgba(200,210,220,.45)');   // 前のあみ
+  for (var k=0;k<6;k++){ var a = k*Math.PI/3; c.beginPath(); c.moveTo(0, -s*.03); c.lineTo(Math.cos(a)*s*.26, -s*.03 + Math.sin(a)*s*.26); c.stroke(); }
+  c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); NI.line(c, s*.04, '#a9b2bb'); c.stroke();
+  c.beginPath(); c.arc(0, -s*.03, s*.05, 0, 7); c.fillStyle = '#e8e6e1'; c.fill();
+  // 出ていく風(向きの矢印もかねる)
+  NI.line(c, s*.04, on ? '#9ff0e4' : '#7fd3c8');
+  [[-s*.13, .85], [s*.07, 1]].forEach(function(w){ c.beginPath(); c.moveTo(d*s*.3, w[0]); c.quadraticCurveTo(d*s*.38, w[0] - s*.03, d*s*.46*w[1], w[0]); c.stroke(); });
+  c.fillStyle = on ? '#9ff0e4' : '#7fd3c8'; c.beginPath(); c.moveTo(d*s*.49, -s*.03); c.lineTo(d*s*.37, -s*.1); c.lineTo(d*s*.37, s*.04); c.closePath(); c.fill();
+};
+// 風車: 青緑と白の羽根。両側に「入ってくる」風のしるし
+NI.mill = function(c, s, o){ var on = o.on;
+  if (on) glow(c, 0, -s*.08, s*.55, 'rgba(127,211,200,A)', .45);
+  NI.line(c, s*.055, '#8a9099'); c.beginPath(); c.moveTo(0, -s*.08); c.lineTo(0, s*.36); c.stroke();
+  c.save(); c.translate(0, -s*.08); c.rotate(o.ang || 0);
+  var cols = on ? ['#f4fffd','#7fd3c8','#f4fffd','#4fb3a6'] : ['#dfe6e5','#6fb8ae','#dfe6e5','#4a9a90'];
+  for (var m=0;m<4;m++){ c.rotate(Math.PI/2); c.beginPath(); c.moveTo(0,0); c.lineTo(0, -s*.3); c.quadraticCurveTo(s*.2, -s*.24, s*.16, -s*.12); c.closePath(); c.fillStyle = cols[m]; c.fill(); }
+  c.restore();
+  c.beginPath(); c.arc(0, -s*.08, s*.045, 0, 7); c.fillStyle = '#f2c14e'; c.fill();
+  NI.line(c, s*.035, on ? '#9ff0e4' : 'rgba(127,211,200,.6)');   // 入ってくる風
+  [-1, 1].forEach(function(sd){ c.beginPath(); c.moveTo(sd*s*.47, s*.14); c.quadraticCurveTo(sd*s*.4, s*.1, sd*s*.33, s*.14); c.stroke(); });
+};
+// やかん: 下に赤い火、上に出ていく湯気
+NI.kettle = function(c, s, o){ var on = o.on;
+  if (on) glow(c, 0, s*.2, s*.5, 'rgba(255,138,92,A)', .5);
+  NI.line(c, s*.04, '#9aa0a8'); c.beginPath(); c.arc(0, -s*.1, s*.13, Math.PI*1.12, Math.PI*1.88); c.stroke();
+  c.beginPath(); c.moveTo(s*.2, s*.06); c.lineTo(s*.37, -s*.12); c.lineTo(s*.41, -s*.08); c.lineTo(s*.27, s*.15); c.closePath(); c.fillStyle = '#b9bec6'; c.fill();
+  c.beginPath(); c.moveTo(-s*.27, s*.3); c.bezierCurveTo(-s*.33, -s*.06, -s*.18, -s*.1, 0, -s*.1); c.bezierCurveTo(s*.18, -s*.1, s*.33, -s*.06, s*.27, s*.3); c.closePath();
+  var g = c.createLinearGradient(-s*.27, 0, s*.27, 0); g.addColorStop(0, '#aeb4bc'); g.addColorStop(.4, '#e4e8ec'); g.addColorStop(1, '#a3a9b1');
+  c.fillStyle = g; c.fill();
+  c.fillStyle = on ? '#ff8a5c' : '#7a5a50'; rr(c, -s*.31, s*.28, s*.62, s*.08, s*.03); c.fill();
+  if (on){ c.fillStyle = 'rgba(255,190,120,.9)'; for (var f=-1; f<=1; f++){ c.beginPath(); c.moveTo(f*s*.14 - s*.04, s*.38); c.quadraticCurveTo(f*s*.14, s*.3, f*s*.14 + s*.04, s*.38); c.fill(); } }
+  c.beginPath(); c.arc(0, -s*.11, s*.04, 0, 7); c.fillStyle = '#6b717a'; c.fill();
+  NI.line(c, s*.04, on ? 'rgba(240,246,250,.95)' : 'rgba(205,214,224,.6)');   // 出ていく湯気
+  for (var w=-1; w<=1; w+=2){ var x0 = w*s*.09, ph = (o.t || 0)*5 + w;
+    c.beginPath(); c.moveTo(x0, -s*.27); c.bezierCurveTo(x0 + s*.05*Math.sin(ph), -s*.32, x0 - s*.05, -s*.37, x0, -s*.45); c.stroke(); }
+};
+// 電源: 金色の枠のプレートに稲妻。差しこみ口の2つ穴
+NI.src = function(c, s, o){ var on = o.on;
+  if (on) glow(c, 0, 0, s*.62, 'rgba(246,211,101,A)', .45);
+  rr(c, -s*.37, -s*.37, s*.74, s*.74, s*.15); var g = c.createLinearGradient(0, -s*.37, 0, s*.37); g.addColorStop(0, '#4a4f57'); g.addColorStop(1, '#30343a'); c.fillStyle = g; c.fill();
+  NI.line(c, s*.055, on ? '#f6d365' : '#b39540'); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.08)'; rr(c, -s*.3, -s*.31, s*.6, s*.12, s*.06); c.fill();
+  c.beginPath(); c.moveTo(s*.06,-s*.25); c.lineTo(-s*.13,s*.05); c.lineTo(0,s*.05); c.lineTo(-s*.06,s*.27); c.lineTo(s*.14,-s*.04); c.lineTo(s*.01,-s*.04); c.closePath();
+  c.fillStyle = on ? '#ffe48a' : '#d4b04e'; c.fill();
+};
+// ゴール: 信号灯のような丸いランプ。電気が届くと黄色く灯る
+NI.tgt = function(c, s, o){ var on = o.on;
+  if (on){ glow(c, 0, 0, s*.72, 'rgba(255,228,138,A)', .6);
+    NI.line(c, s*.045, 'rgba(255,228,138,.9)');
+    for (var i=0;i<8;i++){ var a = i*Math.PI/4 + (o.t||0)*.6; c.beginPath(); c.moveTo(Math.cos(a)*s*.41, Math.sin(a)*s*.41); c.lineTo(Math.cos(a)*s*.48, Math.sin(a)*s*.48); c.stroke(); } }
+  c.beginPath(); c.arc(0, 0, s*.34, 0, 7); var g = c.createLinearGradient(0, -s*.34, 0, s*.34); g.addColorStop(0, '#c9ced5'); g.addColorStop(1, '#7d838c'); c.fillStyle = g; c.fill();
+  c.beginPath(); c.arc(0, 0, s*.26, 0, 7);
+  var lg = c.createRadialGradient(-s*.07, -s*.08, s*.02, 0, 0, s*.26);
+  if (on){ lg.addColorStop(0, '#fffbe0'); lg.addColorStop(1, '#f6c344'); } else { lg.addColorStop(0, '#6b717a'); lg.addColorStop(1, '#3b4048'); }
+  c.fillStyle = lg; c.fill();
+  NI.line(c, s*.02, on ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.12)');   // レンズの格子
+  c.save(); c.beginPath(); c.arc(0, 0, s*.26, 0, 7); c.clip();
+  for (var k=-2;k<=2;k++){ c.beginPath(); c.moveTo(k*s*.1, -s*.3); c.lineTo(k*s*.1, s*.3); c.stroke(); c.beginPath(); c.moveTo(-s*.3, k*s*.1); c.lineTo(s*.3, k*s*.1); c.stroke(); }
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,' + (on ? .55 : .18) + ')'; c.beginPath(); c.ellipse(-s*.09, -s*.1, s*.07, s*.04, -.6, 0, 7); c.fill();
+};
+
 function drawDev(c, k, x, y, s, o){
   o = o || {};
   c.save(); c.translate(x, y);
   var on = o.on;
-  if (k === 'src'){
-    if (on) glow(c, 0, 0, s*.62, 'rgba(246,211,101,A)', .35);
-    rr(c, -s*.36, -s*.36, s*.72, s*.72, s*.14); c.fillStyle = '#3b4048'; c.fill();
-    c.lineWidth = s*.06; c.strokeStyle = on ? '#f6d365' : '#8a9099'; c.stroke();
-    c.beginPath(); c.moveTo(s*.06,-s*.27); c.lineTo(-s*.13,s*.04); c.lineTo(0,s*.04); c.lineTo(-s*.06,s*.27); c.lineTo(s*.14,-s*.05); c.lineTo(s*.01,-s*.05); c.closePath();
-    c.fillStyle = on ? '#ffe48a' : '#c9a94a'; c.fill();
-  } else if (k === 'tgt'){
-    if (on){ glow(c, 0, 0, s*.7, 'rgba(255,228,138,A)', .55);
-      c.strokeStyle = 'rgba(255,228,138,.9)'; c.lineWidth = s*.045; c.lineCap = 'round';
-      for (var i=0;i<8;i++){ var a = i*Math.PI/4 + (o.t||0)*.6; c.beginPath(); c.moveTo(Math.cos(a)*s*.4, Math.sin(a)*s*.4); c.lineTo(Math.cos(a)*s*.48, Math.sin(a)*s*.48); c.stroke(); }
-    }
-    c.beginPath(); c.arc(0, 0, s*.33, 0, 7); c.fillStyle = '#3b4048'; c.fill();
-    c.lineWidth = s*.06; c.strokeStyle = on ? '#ffe48a' : '#b9bec6'; c.stroke();
-    c.beginPath(); c.arc(0, 0, s*.17, 0, 7); c.fillStyle = on ? '#fff1b8' : '#555b64'; c.fill();
-    if (!on){ c.lineWidth = s*.035; c.strokeStyle = '#b9bec6'; c.beginPath(); c.arc(0,0,s*.24,0,7); c.stroke(); }
-  } else if (k === 'block'){
+  if (NI[k]){ NI[k](c, s, o); c.restore(); return; }   // 電源・ゴール・電球・パネル・扇風機・風車・やかん(v0.7.4〜の新しい絵)
+  if (k === 'block'){
     // れんがの壁: マスいっぱいの、盛り上がったかたまり
     c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, -s*.47, -s*.43, s*.94, s*.92, s*.1); c.fill();
     rr(c, -s*.47, -s*.47, s*.94, s*.9, s*.1); c.fillStyle = '#8c5f4e'; c.fill();
@@ -1190,55 +1290,6 @@ function drawDev(c, k, x, y, s, o){
     }
     c.restore();
     rr(c, -s*.47, -s*.47, s*.94, s*.9, s*.1); c.lineWidth = s*.035; c.strokeStyle = '#5b3d32'; c.stroke();
-  } else if (k === 'bulb'){
-    if (on) glow(c, 0, -s*.06, s*.62, 'rgba(255,228,138,A)', .6);
-    c.fillStyle = '#8a9099'; rr(c, -s*.12, s*.17, s*.24, s*.17, s*.04); c.fill();
-    c.strokeStyle = '#6b717a'; c.lineWidth = s*.03; c.beginPath(); c.moveTo(-s*.12, s*.23); c.lineTo(s*.12, s*.23); c.moveTo(-s*.12, s*.29); c.lineTo(s*.12, s*.29); c.stroke();
-    c.beginPath(); c.arc(0, -s*.06, s*.25, Math.PI*.78, Math.PI*2.22); c.closePath();
-    c.fillStyle = on ? '#fff1b0' : 'rgba(216,221,227,.18)'; c.fill();
-    c.lineWidth = s*.045; c.strokeStyle = on ? '#ffe48a' : '#c9ced5'; c.stroke();
-    c.strokeStyle = on ? '#e8a83a' : '#9aa0a8'; c.lineWidth = s*.03; c.beginPath(); c.moveTo(-s*.07, s*.12); c.lineTo(-s*.05,-s*.06); c.lineTo(0,-s*.12); c.lineTo(s*.05,-s*.06); c.lineTo(s*.07, s*.12); c.stroke();
-  } else if (k === 'solar'){
-    if (on) glow(c, 0, 0, s*.62, 'rgba(246,211,101,A)', .35);
-    c.fillStyle = '#6b717a'; c.fillRect(-s*.03, s*.18, s*.06, s*.18); c.fillRect(-s*.16, s*.32, s*.32, s*.05);
-    rr(c, -s*.36, -s*.28, s*.72, s*.48, s*.05); c.fillStyle = o.lit ? '#3d6aa8' : '#284a78'; c.fill();
-    c.lineWidth = s*.035; c.strokeStyle = o.lit ? '#ffe48a' : '#7fa7d9'; c.stroke();
-    c.lineWidth = s*.02; c.strokeStyle = 'rgba(160,195,240,.6)'; c.beginPath();
-    for (var q=1;q<4;q++){ c.moveTo(-s*.36 + q*s*.18, -s*.28); c.lineTo(-s*.36 + q*s*.18, s*.2); }
-    c.moveTo(-s*.36, -s*.04); c.lineTo(s*.36, -s*.04); c.stroke();
-    if (o.lit){ c.fillStyle = 'rgba(255,244,190,.45)'; rr(c, -s*.36, -s*.28, s*.72, s*.48, s*.05); c.fill(); }
-  } else if (k === 'fan'){
-    var d = o.d || 1;
-    if (on) glow(c, 0, 0, s*.55, 'rgba(190,225,255,A)', .25);
-    c.fillStyle = '#6b717a'; c.fillRect(-s*.04, s*.2, s*.08, s*.14); c.fillRect(-s*.17, s*.32, s*.34, s*.06);
-    c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); c.fillStyle = '#3b4048'; c.fill();
-    c.save(); c.translate(0, -s*.03); c.rotate(o.ang || 0);
-    c.fillStyle = on ? '#cfe8ff' : '#aab3bd';
-    for (var b=0;b<3;b++){ c.rotate(Math.PI*2/3); c.beginPath(); c.ellipse(0, -s*.12, s*.075, s*.12, 0, 0, 7); c.fill(); }
-    c.restore();
-    c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); c.lineWidth = s*.045; c.strokeStyle = '#9aa0a8'; c.stroke();
-    c.beginPath(); c.arc(0, -s*.03, s*.05, 0, 7); c.fillStyle = '#e8e6e1'; c.fill();
-    // 向きの矢印
-    c.fillStyle = '#f2c14e'; c.beginPath();
-    c.moveTo(d*s*.47, -s*.03); c.lineTo(d*s*.35, -s*.14); c.lineTo(d*s*.35, s*.08); c.closePath(); c.fill();
-  } else if (k === 'mill'){
-    if (on) glow(c, 0, -s*.06, s*.55, 'rgba(246,211,101,A)', .35);
-    c.strokeStyle = '#8a9099'; c.lineWidth = s*.06; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(0, -s*.06); c.lineTo(0, s*.38); c.stroke();
-    c.save(); c.translate(0, -s*.06); c.rotate(o.ang || 0);
-    var cols = ['#e8e6e1','#7fc8c0','#e8e6e1','#f0a27a'];
-    for (var m=0;m<4;m++){ c.rotate(Math.PI/2); c.beginPath(); c.moveTo(0,0); c.lineTo(0, -s*.3); c.lineTo(s*.16, -s*.14); c.closePath(); c.fillStyle = cols[m]; c.fill(); }
-    c.restore();
-    c.beginPath(); c.arc(0, -s*.06, s*.045, 0, 7); c.fillStyle = '#f2c14e'; c.fill();
-  } else if (k === 'kettle'){
-    if (on) glow(c, 0, s*.22, s*.5, 'rgba(255,138,92,A)', .45);
-    c.lineWidth = s*.045; c.strokeStyle = '#9aa0a8';
-    c.beginPath(); c.arc(0, -s*.14, s*.14, Math.PI*1.1, Math.PI*1.9); c.stroke();
-    c.beginPath(); c.moveTo(s*.2, s*.02); c.lineTo(s*.38, -s*.16); c.lineTo(s*.4, -s*.11); c.lineTo(s*.26, s*.12); c.closePath(); c.fillStyle = '#b9bec6'; c.fill();
-    c.beginPath(); c.moveTo(-s*.26, s*.3); c.quadraticCurveTo(-s*.32, -s*.12, 0, -s*.12); c.quadraticCurveTo(s*.32, -s*.12, s*.26, s*.3); c.closePath();
-    c.fillStyle = '#c9ced5'; c.fill();
-    c.fillStyle = on ? '#ff8a5c' : '#7a8089'; rr(c, -s*.3, s*.27, s*.6, s*.08, s*.03); c.fill();
-    c.beginPath(); c.arc(0, -s*.13, s*.04, 0, 7); c.fillStyle = '#6b717a'; c.fill();
   } else if (k === 'sensor'){   // 湯気センサー(v0.7.3〜、ユーザーが3案から B を選択): 下があいた箱の中の羽根車が、湯気を受けて回る
     if (on) glow(c, 0, -s*.04, s*.55, 'rgba(160,225,255,A)', .5);
     rr(c, -s*.33, -s*.36, s*.66, s*.6, s*.1); c.fillStyle = o.hot ? '#4a7090' : '#3e5f7a'; c.fill();
