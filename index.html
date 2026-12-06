@@ -64,6 +64,13 @@ button:active{transform:scale(.95)}
 .kpanel.smpm .smpOnly{display:grid}
 .kpanel .krow.k5{grid-template-columns:40px repeat(5,minmax(0,1fr))}
 .kpanel .krow.k5 b{grid-row:auto}
+.kpanel .krow.k6{grid-template-columns:40px repeat(4,minmax(0,.7fr)) repeat(2,minmax(0,1.25fr))}
+.kpanel .krow.k6 b{grid-row:auto}
+.tools button .recDot{width:22px;height:22px;border-radius:50%;background:#6d2a25;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.tools button.recArm .recDot{background:#c9473d;animation:recBl .5s steps(2) infinite}
+.tools button.recOn .recDot{background:#ff5f4f;box-shadow:0 0 10px #ff5f4f;animation:recBl 1s steps(2) infinite}
+.tools button.recOn small,.tools button.recArm small{color:#ff8a7f}
+@keyframes recBl{50%{opacity:.35}}
 .kpanel .krow.k3 b{grid-row:auto}
 .chap{margin-bottom:16px}
 .chapHead{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:18px;font-weight:800}
@@ -402,8 +409,10 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>扇風機の風で風車がベースを鳴らす<small>風は1マスずつ進むので、離すほど遅れて鳴る</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>やかんはリード、センサーは和音<small>湯気は1マスずつ昇る。風が吹くと流される</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサーは、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
-  <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。電源をタップで間隔（1小節・2拍・1拍・8分）、扇風機をタップで向き、ほかの装置はタップで試し鳴らし</small></p></div>
-  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存）・SCALE・CHORD・BEAT<small>CHORD ON で、曲の和音の進行に合わせて音の高さがついていく。BEAT ON で曲のビートとベースを重ねる</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生。録音は4つまで</small></p></div>
+  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存。鳴らしているときは次の小節から切りかわる）・SCALE・CHORD・BEAT<small>CHORD ON で、曲の和音の進行に合わせて音の高さがついていく。BEAT ON で曲のビートとベースを重ねる</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
 
@@ -566,6 +575,7 @@ var VE = (function(){
    ・扇風機: 鳴ると風が1コマ1マス進む(4マスまで)。風車に届いたら風車が鳴る(届くまでのマスの数だけ遅れる)
    ・やかん: 鳴ると湯気を1つ。湯気は1コマ1マス昇り、風の中では流される。センサーに入ったらセンサーが鳴る
    ・パネル・風車・センサー: 鳴ると、乗っている電線へ新しいパルスを流す(連鎖)
+   ・m = ミュート(電源は送らない、装置は鳴らないが光・風・湯気・パルスはそのまま)
    ・音の高さは縦の位置(下が低い)。扇風機だけは段ごとにちがう打楽器(下からキック・タム・スネア…) */
 var VS = (function(){
   var W = 8, H = 12, REACH = 4, MAXP = 32;
@@ -616,7 +626,7 @@ var VS = (function(){
     });
     // 4. 電源: 次のコマで となりのマスに届くように送り出す
     pat.parts.forEach(function(p){
-      if (p.k !== 'src') return;
+      if (p.k !== 'src' || p.m) return;   // m = OFF にした電源は送らない
       var r = RATES[p.r || 0];
       if ((n + 1) % r === 0){ var s = {}; s[key(p.x, p.y)] = 1; S.pulses.push({f:[[p.x, p.y]], seen:s}); ev.emit.push([p.x, p.y]); }
     });
@@ -654,7 +664,7 @@ var VS = (function(){
   }
   // 保存用(文字列)⇔ 動かす用(真偽の2次元)
   function unpack(sv){ return {wire:sv.wire.map(function(r){ return r.split('').map(function(ch){ return ch !== '.'; }); }), parts:sv.parts}; }
-  function pack(wire, parts){ return {wire:wire.map(function(r){ return r.map(function(b){ return b ? 'a' : '.'; }).join(''); }), parts:parts.map(function(p){ var o = {k:p.k, x:p.x, y:p.y}; if (p.d && p.d !== 1) o.d = p.d; if (p.r) o.r = p.r; return o; })}; }
+  function pack(wire, parts){ return {wire:wire.map(function(r){ return r.map(function(b){ return b ? 'a' : '.'; }).join(''); }), parts:parts.map(function(p){ var o = {k:p.k, x:p.x, y:p.y}; if (p.d && p.d !== 1) o.d = p.d; if (p.r) o.r = p.r; if (p.m) o.m = 1; return o; })}; }
   return {W:W, H:H, REACH:REACH, RATES:RATES, CONS:CONS, PROD:PROD, blank:blank, newState:newState, step:step, unpack:unpack, pack:pack};
 })();
 
@@ -1429,8 +1439,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.9.1';
+var VERSION = '0.10.0';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.10.0', t:['🎛 SAMPLER でライブ演奏ができるようになりました。装置や電源をタップで ON/OFF（ダブルタップで電源の間隔・扇風機の向き）。パターンの切りかえは次の小節の頭で','● REC で演奏をまるごと録音。置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録するので、FX の TAKE ▶ で録音したときとまったく同じ演奏が再生されます（4つまで）','面のクリアのお祝いを変えました。次の小節の頭から、曲を止めずにお祝いの展開（4つ打ち・クラップ・1オクターブ上のメロディ・きらきらの裏メロ・シンバル）に入ります。クリアの前は楽器の音量と明るさを少し控えめにして、お祝いで開けます']},
   {d:'2026-12-07', v:'0.9.1', t:['クリアのあとに「次へ」で進むと、前の面で置いた装置の楽器が鳴り続けていたのを直しました。クリア後の全部の楽器の演奏は、次へ・もう一度・タイトルへで終わります']},
   {d:'2026-12-07', v:'0.9.0', t:['🎛 SAMPLER モードができました（A-03 をクリアすると、タイトルの SAMPLER から入れます）。電源から走る電気のパルスが装置に届くと音が鳴る、装置を楽器にした音楽づくり。電源のとなりが拍のあたまで、1マス離れるごとに16分音符ずつ遅れて鳴ります','上の段ほど高い音で、いつも曲のキーの中。扇風機は段ごとにちがう打楽器、風車はベース、やかんはリード、センサーは和音、電球とパネルはプラックとキラッとした音','✎ をオンにして盤をなぞると電線を引けます。パターンは4つまで自動で保存。FX の CHORD で曲の和音についていき、BEAT で曲のビートを重ねられます','はじめはデモのパターンが入っています。そのまま鳴らしながら、置きかえて遊んでください']},
   {d:'2026-12-07', v:'0.8.0', t:['面が50になりました。BANK B〜E に10面ずつ、40面を追加。BANK が進むほど盤が広く、つなぐ装置も多くなります','タイトルの A〜E のボタンで BANK を切りかえられます','四すみにねじのある装置は、最初から置いてあって動かせません。うまく使ってつないでください']},
@@ -1768,7 +1779,8 @@ var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[]
 ORDER.forEach(function(k){ BGM.lv[k] = 0; });
 for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-function bgmVol(){ return [0, .081, .126, .178][SET.bgm] || 0; }   // 小・中・大（中がほかのゲームの中と同じくらい）
+function bgmVol(){ return ([0, .081, .126, .178][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
+function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValues(t); BGMG.gain.setTargetAtTime(bgmVol(), t, .25); } }   // 小・中・大（中がほかのゲームの中と同じくらい）
 function bnote(a, m, t, dur, type, vol, opt){
   opt = opt || {}; if (vol < .004 || !SET.bgm) return;
   var kt = KIT, hz = opt.hz, sl = opt.slide, end;
@@ -1850,6 +1862,7 @@ function placedKinds(){ var r = {}; if (G && $('game').classList.contains('on'))
 function liveKinds(){ var r = {}; if (!G || !G.running || !G.S) return r; G.S.devs.forEach(function(d){ if (d.on) r[d.k] = 1; }); return r; }
 function hit(t, k, amp, q){ BGM.hits.push([t, k, amp]); BGM.pat[q] = 1; }
 function bgmStep(a, i, t){
+  if (G && G.smp && $('game').classList.contains('on')) smpPre(i);   // サンプラー: 録音・再生・パターンの切りかえ
   if (i % 16 === 0 && BGM.want !== SET.song){ BGM.want = SET.song; useSong(SET.song); BGM.off = i; }   // 曲の切りかえは小節の頭で。新しい曲は1小節目から
   var j = i - (BGM.off || 0), k = j % SONG.len, bar = k >> 4, q = k % 16, c = chordAt(bar, q), S = STEPdur(), m = MEL[bar][q];
   var sh = SHALO(), ev = c[4], chg = q === 0 || CB[bar].some(function(x){ return x[0] === q; });
@@ -1857,13 +1870,15 @@ function bgmStep(a, i, t){
   var SM = !!(G && G.smp && $('game').classList.contains('on')), BT = !SM || SMP.beat;   // サンプラー中は、曲のビートは BEAT ON のときだけ
   var pl = SM ? {} : placedKinds(), live = SM ? {} : liveKinds(), np = Object.keys(live).length, hot = np > 0 || BGM.clear > 0;
   var cyc = hot ? 1 : Math.floor(j / SONG.len) % CYCLES;
-  if (BGM.clear > 0) BGM.clear--;
+  if (BGM.clear > 0){ BGM.clear--; if (!BGM.clear){ BGM.fest = 0; bgmLift(t); } }
+  var festIn = false;
+  if (BGM.clear > 0 && !BGM.fest && q === 0){ BGM.fest = 1; festIn = true; }   // お祝いの展開は次の小節の頭から(曲は止めない)
   BGM.sim.push(t); if (BGM.sim.length > 64) BGM.sim.shift();
   BGM.pat[q] = 0;
-  // 楽器の大きさ: 置いたら0.8(すぐ鳴る)、動いたら1.0、クリア後は全部1.0
-  ORDER.forEach(function(kk){ var tg = BGM.clear > 0 || live[kk] ? 1 : pl[kk] ? .8 : 0, v = BGM.lv[kk];
+  // 楽器の大きさ: 置いたら0.7(すぐ鳴る)、動いたら0.85、クリア後は全部1.0(クリアの前は少し余裕を残しておき、お祝いで開ける)
+  ORDER.forEach(function(kk){ var tg = BGM.clear > 0 ? 1 : live[kk] ? .85 : pl[kk] ? .7 : 0, v = BGM.lv[kk];
     BGM.lv[kk] = v < tg ? Math.min(tg, v + .34) : Math.max(tg, v - .2); });
-  if (BLP && q % 2 === 0) BLP.frequency.setTargetAtTime(500 + 4500 * Math.min(1, K.tone + np * .07 + (BGM.clear > 0 ? .3 : 0)), t, .08);
+  if (BLP && q % 2 === 0) BLP.frequency.setTargetAtTime(500 + 4500 * (BGM.clear > 0 ? Math.min(1, K.tone + .5) : Math.min(.8, K.tone + np * .07)), t, .08);   // 音の明るさも、クリアまでは8割まで
   BGM.q.push([t, q]); if (BGM.q.length > 64) BGM.q.shift();
   var L = BGM.lv, v;
   // 土台のビート
@@ -1910,7 +1925,17 @@ function bgmStep(a, i, t){
     if (q === 0){ bnote(a, c[1] + 12, t, S*15, 'triangle', .2*v); bnote(a, c[2] + 12, t, S*15, 'triangle', .15*v); hit(t, 'sensor', 1, q); }
     if (m > 0 && cyc !== 3) bnote(a, m + 12, t + S, S*.5, 'p25', .09*v);
   }
-  if (BGM.clear > 128 && q === 0 && bar % 4 === 0) bnoise(a, t, .6, 7000, .14, true);
+  // お祝いの展開: 4つ打ち・裏のオープンハット・2拍4拍のクラップ・メロディを1オクターブ上に・きらきらの裏メロ・4小節ごとのシンバル
+  if (BGM.clear > 0 && !BGM.fest && q >= 12 && !SM){ bnoise(a, t, .07, 1800, .12 + (q - 12) * .05); bnote(a, 0, t, .09, 'triangle', .16 + (q - 12) * .04, {hz:200 - (q - 12) * 25, slide:110, drum:true}); }   // 小節の最後: 次の小節へ入るフィル
+  if (BGM.fest && !SM){
+    if (q === 0 && (festIn || bar % 4 === 0)){ bnoise(a, t, 1.4, 6000, .2, true); bnoise(a, t, .35, 3000, .08); }
+    if (q % 4 === 0 && !kk){ if (sh) bnote(a, 0, t, .28, 'sine', .45, {hz:105, slide:46, drum:true}); else bnote(a, 0, t, .11, 'triangle', .6, {hz:mtof(52), slide:38, drum:true});
+      if (PUMP && K.pump > .01){ var dp2 = .9 * Math.pow(K.pump, .6); PUMP.gain.setValueAtTime(1 - dp2, t); PUMP.gain.setTargetAtTime(1, t + .012, S * .9); } }
+    if (q % 4 === 2) bnoise(a, t, .14, 7500, .11, true);
+    if (q === 4 || q === 12){ bnoise(a, t, .02, 1500, .22); bnoise(a, t + .012, .02, 1500, .18); bnoise(a, t + .024, .08, 1300, .22); }
+    if (m > 0 && cyc !== 3) bnote(a, m + 12, t, S * bhold(MEL[bar], q) * .5, 'p25', .16, {blip:true});
+    if (q % 2 === 1) bnote(a, c[(q >> 1) % 3] + 24, t, S * .5, 'p25', .06, {role:'spark'});
+  }
   if (SM) smpStep(a, i, t, q, bar, S);
 }
 function bgmTick(){
@@ -2533,7 +2558,7 @@ function renderTitle(){
   if (!G) return;
   var sn = G.smp ? null : stageNo(G.i), n = Object.keys(placedKinds()).length, dots = '';
   for (var j=0;j<16;j++) dots += '<i' + (j % 4 ? '' : ' class="b"') + '></i>';
-  $('gTitle').innerHTML = '<span class="sno">' + (G.smp ? 'PAT ' + (SMP.cur + 1) : bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '')) + '</span><span class="lyr">♪' + n + '<span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span></span><span class="ld" id="ld">' + dots + '</span>';
+  $('gTitle').innerHTML = '<span class="sno">' + (G.smp ? (G.lcdSt || 'PAT ' + (SMP.cur + 1)) : bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '')) + '</span><span class="lyr">♪' + n + '<span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span></span><span class="ld" id="ld">' + dots + '</span>';
 }
 function lcdNote(tx, ms){
   var el = $('gTitle'); if (!el) return;
@@ -2568,7 +2593,7 @@ function drawKnob(cv, f){
     var w = document.createElement('div'); w.className = 'kn'; w.innerHTML = '<canvas></canvas><b>' + d.lab + '</b>'; box.appendChild(w);
     var cv = w.querySelector('canvas'), f = function(){ return (K[d.k] - d.min) / (d.max - d.min); }, dr = null, lastTap = 0;
     drawKnob(cv, f());
-    w.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); w.setPointerCapture(e.pointerId); dr = {y:e.clientY, f:f(), moved:false};
+    w.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if (smpLocked()) return; w.setPointerCapture(e.pointerId); dr = {y:e.clientY, f:f(), moved:false};
       longStart(d.lab, KDESC[d.k]);
       var now = performance.now(); if (now - lastTap < 300){ K[d.k] = d.def; changed(d); drawKnob(cv, f()); } lastTap = now; });
     w.addEventListener('pointermove', function(e){ if (!dr) return;
@@ -2585,7 +2610,7 @@ function drawKnob(cv, f){
   bassUI();
   $('kBass').addEventListener('pointerdown', function(e){ e.stopPropagation(); longStart('BASS', KDESC.bass); });
   ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $('kBass').addEventListener(ev, longCancel); });
-  $('kBass').onclick = function(){ if (longFired) return; K.bass = K.bass ? 0 : 1; bassUI(); saveSet(); lcdNote(K.bass ? 'BASS ON' : 'RHYTHM ONLY', 900); };
+  $('kBass').onclick = function(){ if (longFired || smpLocked()) return; K.bass = K.bass ? 0 : 1; bassUI(); saveSet(); lcdNote(K.bass ? 'BASS ON' : 'RHYTHM ONLY', 900); };
   // 曲(SONG)と音色(KIT)の切りかえ。遊んでいる途中でもOK
   [['song', 'SONG', SONGS], ['kit', 'KIT', KITS]].forEach(function(g){
     var row = document.createElement('div'); row.className = 'krow'; row.id = 'kr_' + g[0];
@@ -2597,7 +2622,7 @@ function drawKnob(cv, f){
         if (owned(g[0], i)) longStart(g[1] + ' ' + x.name, x.desc); else longStart('🔒 ' + g[1], achFor(g[0], i).t + 'すると使えるようになる'); });
       ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ bt.addEventListener(ev, longCancel); });
       bt.onclick = function(){
-        if (longFired) return;
+        if (longFired || smpLocked()) return;
         if (!owned(g[0], i)){ kinfo('🔒 ' + g[1], achFor(g[0], i).t + 'すると使えるようになる'); return; }
         if (SET.newIt) delete SET.newIt[g[0] + i];
         if (g[0] === 'song'){ SET.song = i; lcdNote('SONG ' + (i + 1) + ' ' + x.name, 1200); }
@@ -2634,7 +2659,7 @@ function drawKnob(cv, f){
   syncTab();
   box.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
 })();
-function leaveGame(){ if (G && G.smp){ shareSmp(); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
+function leaveGame(){ if (G && G.smp){ stopRun(true); shareSmp(); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
 
 function counts(){ // 残りの数
   if (G.smp){ var inf = {src:99, wire:99}; ORDER.forEach(function(k){ inf[k] = 99; }); return inf; }   // サンプラーは置き放題
@@ -2649,7 +2674,8 @@ function renderTray(){
     $('tray').className = 'smp'; $('tray').innerHTML = hs;
     Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 46, {d:1}); });
     $('tUndo').classList.toggle('dis', !G.hist.length); $('tRedo').classList.toggle('dis', !G.redo.length);
-    $('tReset').classList.toggle('dis', !G.parts.length && !smpWires());
+    $('tReset').classList.remove('dis'); $('tReset').classList.toggle('recOn', REC.on); $('tReset').classList.toggle('recArm', REC.arm);
+    $('tReset').querySelector('small').textContent = REC.on ? 'REC 止める' : REC.arm ? 'REC 待機' : 'REC';
     return;
   }
   var left = counts(), h = '';
@@ -2719,16 +2745,19 @@ function startRun(){
 }
 function stopRun(silent){
   if (!G || !G.running) return;
+  if (G.smp){ if (REC.on) smpRecEnd(BGM.step - REC.i0); REC.arm = false; REC.on = false; if (PLAY.on) smpPlayEnd(); PLAY.arm = -1; G.patQ = null; G.uiDirty = 1; G.lcdSt = null; }
   G.running = false; G.S = null; G.sv = null; setRun(false);
-  BGM.clear = 0;   // クリア後の「全部の楽器」は、止めたら(もう一度・次へ・タイトルへ)終わり。次の面に前の面の楽器を持ちこまない
+  if (BGM.clear){ BGM.clear = 0; BGM.fest = 0; bgmLift(AC ? AC.currentTime : 0); }   // クリア後の「全部の楽器」は、止めたら(もう一度・次へ・タイトルへ)終わり。次の面に前の面の楽器を持ちこまない
   if (!silent) SFX.stop();
   $('msg').classList.remove('on');
 }
 $('tRun').onclick = function(){ if (!G) return; if (G.running) stopRun(); else startRun(); };
 function editStop(){ if (!G.smp) stopRun(true); }   // サンプラーは鳴らしたまま置きかえられる
-$('tUndo').onclick = function(){ if (!G || !G.hist.length) return; editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
-$('tRedo').onclick = function(){ if (!G || !G.redo.length) return; editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
-$('tReset').onclick = function(){ if (!G || (!G.parts.length && !(G.smp && smpWires()))) return; editStop(); snapshot(); G.parts = []; if (G.smp) G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); };
+$('tUndo').onclick = function(){ if (!G || !G.hist.length || smpLocked()) return; editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
+$('tRedo').onclick = function(){ if (!G || !G.redo.length || smpLocked()) return; editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
+function smpClear(){ snapshot(); G.parts = []; G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); }
+$('tReset').onclick = function(){ if (G && G.smp){ smpRecTap(); return; }
+  if (!G || (!G.parts.length && !(G.smp && smpWires()))) return; editStop(); snapshot(); G.parts = []; if (G.smp) G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); };
 
 function tick(){
   var S = G.S, prev = {};
@@ -2745,7 +2774,7 @@ function tick(){
     SV.clr[G.st.id] = SV.clr[G.st.id] || Date.now(); save();
     var got = checkAch(true);
     shareClear(first); refreshA2H();
-    setTimeout(function(){ BGM.clear = 256; if (G && G.won && G.running) showWin(first, got); }, 650);
+    setTimeout(function(){ BGM.clear = 256; BGM.fest = 0; bgmLift(AC ? AC.currentTime : 0); if (G && G.won && G.running) showWin(first, got); }, 650);
   }
 }
 function showWin(first, got){
@@ -3018,6 +3047,7 @@ function down(e, from, k, part){
 $('tray').addEventListener('pointerdown', function(e){
   if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
   var sl = e.target.closest('.slot'); if (!sl || !G) return;
+  if (smpLocked()) return;
   var k = sl.dataset.k;
   if (G.smp && k === 'wire'){ e.preventDefault(); G.pen = !G.pen; SFX.flip(); vib(8); renderTray(); lcdNote(G.pen ? '✎ なぞって電線' : '✎ OFF', 1100); return; }
   down(e, 'tray', k, null);
@@ -3026,6 +3056,7 @@ $('board').addEventListener('pointerdown', function(e){
   if (!G) return;
   if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
   var cell = boardCell(e.clientX, e.clientY); if (!cell) return;
+  if (smpLocked()) return;
   if (G.smp && G.pen){   // 電線を引く(電線の上から始めたら消す)
     e.preventDefault(); press = {from:'pen', mode:!G.B.wire[cell[1]][cell[0]], snap:gsave(), ch:false, x:e.clientX, y:e.clientY, moved:true};
     penAt(cell); return; }
@@ -3095,8 +3126,18 @@ function up(e){
   }
   if (p.long || p.moved) return;
   // タップ
-  if (p.from === 'board' && G.smp && p.k === 'src'){ snapshot(); p.part.r = ((p.part.r || 0) + 1) % 4; SFX.flip(); vib(10); lcdNote('⚡ ' + RATEN[p.part.r], 1000); commit(); return; }
-  if (p.from === 'board' && G.smp && p.k !== 'fan'){ smpAudition(p.k, p.part.x, p.part.y); lcdNote((SINFO[p.k] || [''])[0] + ' ' + smpLabel(p.k, p.part.y), 900); return; }
+  if (p.from === 'board' && G.smp){   // サンプラー: タップで ON/OFF、ダブルタップで設定(電源の間隔・扇風機の向き・ほかは試し鳴らし)
+    var nt = performance.now(), lt = G.lastTap;
+    if (lt && lt.part === p.part && nt - lt.t < 320){
+      G.lastTap = null; p.part.m = lt.m0;
+      if (p.k === 'src') lcdNote('⚡ ' + RATEN[p.part.r = ((p.part.r || 0) + 1) % 4], 1000);
+      else if (p.k === 'fan'){ p.part.d = -(p.part.d || 1); lcdNote('扇風機 ' + (p.part.d > 0 ? '→' : '←'), 800); }
+      else { smpAudition(p.k, p.part.x, p.part.y); lcdNote((SINFO[p.k] || [''])[0] + ' ' + smpLabel(p.k, p.part.y), 900); }
+      SFX.flip(); vib(10); commit(); return;
+    }
+    G.lastTap = {part:p.part, t:nt, m0:p.part.m ? 1 : 0};
+    snapshot(); p.part.m = p.part.m ? 0 : 1; vib(8); lcdNote((SINFO[p.k] || [''])[0] + (p.part.m ? ' OFF' : ' ON'), 700); commit(); return;
+  }
   if (p.from === 'board' && p.k === 'fan'){
     editStop(); snapshot(); p.part.d = -(p.part.d || 1); SFX.flip(); vib(10); commit();
     if (G.smp) smpAudition('fan', p.part.x, p.part.y);
@@ -3110,7 +3151,8 @@ window.addEventListener('pointercancel', function(){ if (press) clearTimeout(pre
 var SMP_KEY = 'volta_smp_v1';
 var SMP_DEMO = {"wire":[".....aaa",".....a.a",".....a.a",".....a.a",".a...a.a",".....a.a",".....a.a",".....a.a",".....a.a","..a....a","..a....a","a.a.a..a"],"parts":[{"k":"src","x":0,"y":10,"r":1},{"k":"fan","x":0,"y":11},{"k":"mill","x":2,"y":11},{"k":"fan","x":2,"y":9},{"k":"mill","x":5,"y":9},{"k":"src","x":0,"y":4,"r":3},{"k":"fan","x":1,"y":4},{"k":"src","x":5,"y":11},{"k":"kettle","x":4,"y":11},{"k":"sensor","x":4,"y":4},{"k":"src","x":6,"y":11},{"k":"bulb","x":7,"y":11},{"k":"bulb","x":7,"y":9},{"k":"bulb","x":7,"y":7},{"k":"bulb","x":7,"y":4},{"k":"bulb","x":7,"y":2},{"k":"bulb","x":6,"y":0},{"k":"bulb","x":5,"y":1},{"k":"bulb","x":5,"y":3},{"k":"solar","x":6,"y":4},{"k":"solar","x":6,"y":2}]};
 var SMP = lsGet(SMP_KEY, null);
-if (!SMP || !SMP.pats) SMP = {cur:0, pats:[SMP_DEMO], scale:0, chord:1, beat:0};
+if (!SMP || typeof SMP !== 'object') SMP = {};
+if (!Array.isArray(SMP.pats)) SMP.pats = [SMP_DEMO];
 for (var spi=0; spi<4; spi++) if (!SMP.pats[spi] || !SMP.pats[spi].wire || SMP.pats[spi].wire.length !== VS.H) SMP.pats[spi] = spi ? VS.blank() : SMP_DEMO;   // 壊れた・足りないパターンは作り直す
 if (!(SMP.cur >= 0 && SMP.cur < 4)) SMP.cur = 0;
 if (SMP.chord == null) SMP.chord = 1;
@@ -3123,11 +3165,11 @@ var DRUMS = ['KICK', 'LO TOM', 'SNARE', 'CLAP', 'RIM', 'HI TOM', 'SNAP', 'HAT', 
 var NOTEN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 var SOCT = {bulb:0, solar:1, kettle:1, sensor:-1, mill:-2};   // 装置ごとの音域(オクターブ)
 var SINFO = {
-  src:   ['電源', '決まった間隔で電気のパルスを送り出す。タップで間隔を変える(1小節・2拍・1拍・8分)'],
+  src:   ['電源', '決まった間隔で電気のパルスを送り出す。タップで ON/OFF、ダブルタップで間隔(1小節・2拍・1拍・8分)'],
   wire:  ['電線', 'パルスが1コマ1マス進む道。下の ✎ をオンにして、なぞって引く・消す'],
   bulb:  ['電球', 'パルスが届くとプラックの音。光が当たったパネルも同時に鳴る'],
   solar: ['ソーラーパネル', '光を浴びるとキラッと高い音。電線の上なら、そこへパルスを流す'],
-  fan:   ['扇風機', '段ごとにちがう打楽器(下からキック・ロータム・スネア・クラップ・リム・ハイタム・スナップ・ハイハット・シェイカー・オープンハット・カウベル・クラッシュ)。風が風車を鳴らす。タップで向き'],
+  fan:   ['扇風機', '段ごとにちがう打楽器(下からキック・ロータム・スネア・クラップ・リム・ハイタム・スナップ・ハイハット・シェイカー・オープンハット・カウベル・クラッシュ)。風が風車を鳴らす。タップで ON/OFF、ダブルタップで向き'],
   mill:  ['風車', '風を受けるとベースを鳴らす。電線の上なら、そこへパルスを流す'],
   kettle:['やかん', 'パルスが届くとリードの音。湯気を1つ出す'],
   sensor:['湯気センサー', '湯気を受けると和音を鳴らす。電線の上なら、そこへパルスを流す']
@@ -3183,14 +3225,14 @@ function smpStep(a, i, t, q, bar, S){
     ev = VS.step(G.sm, {wire:G.B.wire, parts:G.parts}, i);
     var sh = 0;
     if (SMP.chord){ var c = chordAt(bar, q), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12; for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z; }
-    ev.trig.forEach(function(d){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; });
-  }
-  G.smq.push({t:t, ev:ev});
+    ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
+      }
+  G.smq.push({t:t, ev:ev, st:smpStatus(i)});
   if (G.smq.length > 64) G.smq.shift();
 }
 function smpAudition(k, x, y){   // 置いたとき・タップしたときの試し鳴らし
   var a = AC; if (!a || !SET.bgm || k === 'src') return;
-  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), 0);
+  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), 0);   // OFF の装置でも試し鳴らしは鳴る
   G.bn[x + ',' + y] = 1;
 }
 function startSampler(){
@@ -3200,14 +3242,17 @@ function startSampler(){
        parts:o.parts.map(smpPart), hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), runs:0, undos:0,
        pen:false, sm:VS.newState(), smq:[], bn:{}, rays:[], sv:null, svAt:0};
   BGM.clear = 0; $('msg').classList.remove('on'); $('kpanel').classList.add('smpm'); smpUI();
+  if (!$('tReset').dataset.html) $('tReset').dataset.html = $('tReset').innerHTML;
+  $('tReset').innerHTML = '<i class="recDot"></i><small>REC</small>';
   show('game'); layout(); renderTray(); renderTitle(); setRun(false); hideHand();
   startRun();   // 入ったらすぐ鳴らす
   if (!SET.bgm) lcdNote('♪ が OFF。右上の ♪ で音を出す', 3200);
   if (!SMP.seen){ SMP.seen = 1; smpSave(); setTimeout(function(){ if (G && G.smp && !document.querySelector('.ov.on')) openOv('smpHelpOv'); }, 4500); }
 }
-function smpPart(p){ return {k:p.k, x:p.x, y:p.y, d:p.d || 1, r:p.r || 0}; }
+function smpPart(p){ return {k:p.k, x:p.x, y:p.y, d:p.d || 1, r:p.r || 0, m:p.m ? 1 : 0}; }
 function smpLoad(sv){ var o = VS.unpack(sv); G.B.wire = o.wire; G.parts = o.parts.map(smpPart); }
 function smpPat(i){
+  if (G.running){ G.patQ = i; smpUI(); lcdNote('→ PAT ' + (i + 1) + ' 次の小節から', 1000); return; }
   SMP.cur = i; smpLoad(SMP.pats[i] || VS.blank()); G.hist = []; G.redo = []; G.sm = VS.newState(); G.smq = [];
   smpSave(); renderTray(); renderTitle(); smpUI(); lcdNote('PAT ' + (i + 1), 900);
 }
@@ -3225,24 +3270,33 @@ function shareSmp(){
 // FX パネルのサンプラー用の段: パターン(自動で保存)・SCALE・CHORD・BEAT
 (function(){
   var box = $('kpanel'), kinfo = box.querySelector('.kinfo');
-  var r1 = document.createElement('div'); r1.className = 'krow k5 smpOnly';
-  r1.innerHTML = '<b>PAT</b><button data-p="0">1</button><button data-p="1">2</button><button data-p="2">3</button><button data-p="3">4</button><button data-p="demo">DEMO</button>';
+  var r1 = document.createElement('div'); r1.className = 'krow k6 smpOnly';
+  r1.innerHTML = '<b>PAT</b><button data-p="0">1</button><button data-p="1">2</button><button data-p="2">3</button><button data-p="3">4</button><button data-p="demo">DEMO</button><button data-p="clear">CLEAR</button>';
+  var r3 = document.createElement('div'); r3.className = 'krow k5 smpOnly';
+  r3.innerHTML = '<b>TAKE</b><button data-t="0">1</button><button data-t="1">2</button><button data-t="2">3</button><button data-t="3">4</button><button data-t="play">▶</button>';
   var r2 = document.createElement('div'); r2.className = 'krow k3 smpOnly';
   r2.innerHTML = '<b>MODE</b><button id="sScale"></button><button id="sChord"></button><button id="sBeat"></button>';
-  box.insertBefore(r1, kinfo); box.insertBefore(r2, kinfo);
+  box.insertBefore(r1, kinfo); box.insertBefore(r2, kinfo); box.insertBefore(r3, kinfo);
   var DESC = {
     p:['PAT', '4つのパターンを切りかえ。置いた装置と電線は、それぞれ自動で保存される'],
     demo:['DEMO', 'いまのパターンをデモの形にもどす(戻るで取り消せる)'],
+    clear:['CLEAR', 'いまのパターンの装置と電線をぜんぶ消す(戻るで取り消せる)'],
+    t:['TAKE', '録音した演奏。番号で選んで ▶ で再生。左下の ● REC で、次の小節から選んだ番号(うまっていれば空いている番号)に録音する'],
+    play:['▶ TAKE', '選んだ TAKE を次の小節から再生。置き方・ON/OFF・つまみ・曲の切りかえまで、録音したときとまったく同じに鳴る。■ で止めると、元の盤にもどる'],
     sScale:['SCALE', '音階。AUTO は曲のキーのまま、MAJ は明るい長調、MIN は切ない短調、PENTA はどう置いても外れにくい5音'],
     sChord:['CHORD', 'ON にすると、曲の和音の進行に合わせて音の高さがついていく。同じ置き方でも小節ごとに響きが変わる'],
     sBeat:['BEAT', 'ON にすると、いまの曲のビート(と BASS ON ならベースと和音)を重ねる']
   };
   Array.prototype.forEach.call(box.querySelectorAll('.smpOnly button'), function(bt){
-    var dk = bt.id || (bt.dataset.p === 'demo' ? 'demo' : 'p'), dd = DESC[dk];
+    var dk = bt.id || (bt.dataset.t ? (bt.dataset.t === 'play' ? 'play' : 't') : bt.dataset.p === 'demo' || bt.dataset.p === 'clear' ? bt.dataset.p : 'p'), dd = DESC[dk];
     bt.addEventListener('pointerdown', function(e){ e.stopPropagation(); KP.longStart(dd[0], dd[1]); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ bt.addEventListener(ev, KP.longCancel); });
     bt.onclick = function(){
       if (KP.fired() || !G || !G.smp) return;
+      if (dk === 't'){ if (!PLAY.on && PLAY.arm < 0) SMP.tk = +bt.dataset.t; KP.kinfo('TAKE ' + (SMP.tk + 1), SMP.tinfo[SMP.tk] ? SMP.tinfo[SMP.tk].bars + '小節。▶ で再生' : 'まだ空。● REC で録音'); smpSave(); smpUI(); return; }
+      if (dk === 'play'){ smpTakePlay(); smpUI(); return; }
+      if (smpLocked()) return;
+      if (dk === 'clear'){ smpClear(); lcdNote('CLEAR', 800); KP.kinfo(dd[0], dd[1]); return; }
       if (dk === 'p'){ if (+bt.dataset.p !== SMP.cur) smpPat(+bt.dataset.p); }
       else if (dk === 'demo'){ snapshot(); smpLoad(SMP_DEMO); commit(); lcdNote('DEMO', 900); }
       else if (dk === 'sScale'){ SMP.scale = ((SMP.scale || 0) + 1) % 4; lcdNote('SCALE ' + SCNAME[SMP.scale], 900); }
@@ -3252,7 +3306,10 @@ function shareSmp(){
     };
   });
   window.smpUI = function(){
-    Array.prototype.forEach.call(r1.querySelectorAll('button[data-p]'), function(bt){ bt.className = bt.dataset.p === String(SMP.cur) ? 'on' : ''; });
+    Array.prototype.forEach.call(r1.querySelectorAll('button[data-p]'), function(bt){ bt.className = bt.dataset.p === String(G && G.patQ != null ? G.patQ : SMP.cur) ? 'on' : ''; });
+    Array.prototype.forEach.call(r3.querySelectorAll('button[data-t]'), function(bt){
+      if (bt.dataset.t === 'play'){ bt.textContent = PLAY.on || PLAY.arm >= 0 ? '■' : '▶'; bt.className = PLAY.on || PLAY.arm >= 0 ? 'on' : ''; return; }
+      var n = +bt.dataset.t; bt.className = (n === SMP.tk ? 'on' : '') + (SMP.tinfo[n] ? '' : ' lock'); bt.innerHTML = (n + 1) + (SMP.tinfo[n] ? '<i>' + SMP.tinfo[n].bars + '</i>' : ''); });
     $('sScale').textContent = 'SCALE ' + SCNAME[SMP.scale || 0];
     $('sChord').textContent = 'CHORD ' + (SMP.chord ? 'ON' : 'OFF'); $('sChord').className = SMP.chord ? 'on' : '';
     $('sBeat').textContent = 'BEAT ' + (SMP.beat ? 'ON' : 'OFF'); $('sBeat').className = SMP.beat ? 'on' : '';
@@ -3264,12 +3321,15 @@ function smpFrame(now, dt){
   var an = aNow();
   while (G.smq.length && G.smq[0].t <= an){
     var e = G.smq.shift(); G.sv = e.ev; G.svAt = now - (an - e.t) * 1000;
+    if (e.st !== G.lcdSt){ G.lcdSt = e.st; if (performance.now() > lcdNoteUntil) renderTitle(); }
     if (e.ev){
-      e.ev.trig.forEach(function(d){ G.bn[d.x + ',' + d.y] = 1; });
+      e.ev.trig.forEach(function(d){ if (!d.m) G.bn[d.x + ',' + d.y] = 1; });
       e.ev.emit.forEach(function(c){ G.bn[c[0] + ',' + c[1]] = .8; });
       e.ev.rays.forEach(function(r){ G.rays.push({r:r, t:now}); });
     }
   }
+  if (G.uiDirty){ G.uiDirty = 0; renderTray(); smpUI(); renderTitle(); }
+  if (G.lcdMsg){ lcdNote(G.lcdMsg, 1600); G.lcdMsg = null; }
   var f = Math.pow(.86, dt * 60);
   Object.keys(G.bn).forEach(function(k){ G.bn[k] *= f; if (G.bn[k] < .01) delete G.bn[k]; });
   G.rays = G.rays.filter(function(x){ return now - x.t < 420; });
@@ -3337,11 +3397,14 @@ function drawSmp(now, dt){
       c.beginPath(); c.arc(cx, cy, s*(.45 + (1 - bn)*.5), 0, 7); c.stroke(); c.restore(); }
     var scl = 1 + bn*.24;
     if (scl > 1.001){ c.save(); c.translate(cx, cy + s*.1); c.scale(scl, scl); c.translate(-cx, -cy - s*.1); }
-    drawDev(c, d.k, cx, cy, s, {on:bn > .3 || (d.k === 'src' && G.running), d:d.d, ang:G.angs[key], lit:d.k === 'solar' && bn > .3, hot:d.k === 'sensor' && bn > .1, t:T});
+    if (d.m) c.globalAlpha = .32;   // OFF にした装置・電源はうすく
+    drawDev(c, d.k, cx, cy, s, {on:!d.m && (bn > .3 || (d.k === 'src' && G.running)), d:d.d, ang:G.angs[key], lit:d.k === 'solar' && bn > .3, hot:d.k === 'sensor' && bn > .1, t:T});
+    c.globalAlpha = 1;
     if (scl > 1.001) c.restore();
+    if (d.m && d.k !== 'src'){ c.font = '800 ' + Math.max(8, Math.round(s*.2)) + 'px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(17,18,20,.85)'; rr(c, cx - s*.27, d.y*s + s*.7, s*.54, s*.24, s*.06); c.fill(); c.fillStyle = '#ec8a80'; c.fillText('OFF', cx, d.y*s + s*.89); }
     if (d.k === 'src'){ c.font = '800 ' + Math.max(8, Math.round(s*.2)) + 'px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.fillStyle = '#17150d'; rr(c, cx - s*.3, d.y*s + s*.72, s*.6, s*.24, s*.06); c.fill();
-      c.fillStyle = '#f2c14e'; c.fillText(RATEL[d.r || 0], cx, d.y*s + s*.91); }
+      c.fillStyle = d.m ? '#ec8a80' : '#f2c14e'; c.fillText(d.m ? 'OFF' : RATEL[d.r || 0], cx, d.y*s + s*.91); }
   });
   // 湯気
   if (ev) ev.puffs.forEach(function(p){
@@ -3357,6 +3420,104 @@ function drawSmp(now, dt){
     c.beginPath(); c.arc(qx*s+s/2 - r*.35, qy*s+s/2, r*.75, 0, 7); c.arc(qx*s+s/2 + r*.35, qy*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
   });
 }
+
+/* ---------- サンプラー: ライブ演奏の録音と再生 ----------
+   音そのものではなく「どの16分音符で、盤・つまみ・設定がどう変わったか」を記録する。
+   動きは16分音符ごとに決まった計算なので、同じ時点に同じ変化を当てれば、まったく同じ演奏が再現できる */
+var REC = {arm:false, on:false, stop:false, i0:0, slot:0, start:null, ev:[], last:null};
+var PLAY = {arm:-1, on:false, i0:0, slot:0, take:null, n:0, back:null};
+var TAKE_KEY = 'volta_smp_take', REC_MAX = 128 * 16;
+SMP.tinfo = SMP.tinfo || [null, null, null, null];
+if (typeof SMP.tk !== 'number') SMP.tk = 0;
+function smpSnap(){
+  return {p:JSON.stringify(VS.pack(G.B.wire, G.parts)), k:JSON.stringify(K),
+          s:JSON.stringify({song:SET.song, kit:SET.kit, sc:SMP.scale || 0, ch:SMP.chord ? 1 : 0, bt:SMP.beat ? 1 : 0, old:SET.bgmOld ? 1 : 0})};
+}
+function smpApply(f, v){
+  var o = JSON.parse(v);
+  if (f === 'p') smpLoad(o);
+  else if (f === 'k'){ Object.keys(o).forEach(function(z){ K[z] = o[z]; }); setCrush(); }
+  else { SET.song = o.song; SET.kit = o.kit; KIT = KITS[o.kit] || KITS[0]; SMP.scale = o.sc; SMP.chord = o.ch; SMP.beat = o.bt; SET.bgmOld = o.old ? 1 : 0; setCrush(); }
+}
+function smCopy(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach(function(g){ g.t0 -= i0; }); return c; }
+function smBack(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach(function(g){ g.t0 += i0; }); return c; }
+// 曲の時計の16分音符ごと(鳴らす計算の前)に呼ばれる
+function smpPre(i){
+  if (!G || !G.smp) return;
+  var bar0 = i % 16 === 0;
+  // パターンの切りかえ(鳴らしているときは次の小節の頭で)
+  if (G.patQ != null && (bar0 || !G.running)){ var pq = G.patQ; G.patQ = null; smpLoad(SMP.pats[pq] || VS.blank()); SMP.cur = pq; G.hist = []; G.redo = []; smpSave(); G.uiDirty = 1; }
+  // 録音
+  if (REC.on){
+    var off = i - REC.i0;
+    if (REC.stop || off >= REC_MAX){ smpRecEnd(off); }
+    else { var sn = smpSnap(); ['p', 'k', 's'].forEach(function(f){ if (sn[f] !== REC.last[f]){ REC.ev.push([off, f, sn[f]]); REC.last[f] = sn[f]; } }); }
+  } else if (REC.arm && bar0){
+    var sn0 = smpSnap(), sw = BGM.want !== SET.song;
+    REC.arm = false; REC.on = true; REC.stop = false; REC.i0 = i; REC.ev = []; REC.last = sn0;
+    REC.start = {p:sn0.p, k:sn0.k, s:sn0.s, j:sw ? 0 : i - (BGM.off || 0), sm:smCopy(G.sm, i)};   // j = 曲の頭からの位置(和音・くり返しの回数まで同じにする)
+    G.uiDirty = 1;
+  }
+  // 再生
+  if (PLAY.on){
+    var o2 = i - PLAY.i0, T = PLAY.take;
+    if (o2 >= T.len){ smpPlayEnd(); return; }
+    while (PLAY.n < T.ev.length && T.ev[PLAY.n][0] <= o2){ var e = T.ev[PLAY.n++]; smpApply(e[1], e[2]); }
+    if (bar0) G.uiDirty = 1;
+  } else if (PLAY.arm >= 0 && bar0){
+    var tk = lsGet(TAKE_KEY + PLAY.arm, null);
+    if (!tk){ PLAY.arm = -1; return; }
+    PLAY.back = smpSnap(); PLAY.slot = PLAY.arm; PLAY.arm = -1; PLAY.on = true; PLAY.i0 = i; PLAY.take = tk; PLAY.n = 0;
+    smpApply('s', tk.start.s); smpApply('k', tk.start.k); smpApply('p', tk.start.p);
+    useSong(SET.song); BGM.want = SET.song; BGM.off = i - tk.start.j;
+    G.sm = smBack(tk.start.sm, i); G.lock = true; G.uiDirty = 1;
+  }
+}
+function smpRecEnd(len){
+  REC.on = false; REC.stop = false;
+  if (len < 16){ G.uiDirty = 1; G.lcdMsg = 'REC 短すぎ(1小節未満)'; return; }
+  var tk = {v:1, len:len, start:REC.start, ev:REC.ev, at:Date.now()};
+  lsSet(TAKE_KEY + REC.slot, tk);
+  SMP.tinfo[REC.slot] = {bars:Math.round(len / 16), at:tk.at}; SMP.tk = REC.slot; smpSave();
+  G.uiDirty = 1; G.lcdMsg = 'TAKE ' + (REC.slot + 1) + ' 保存 ' + Math.round(len / 16) + '小節';
+}
+function smpPlayEnd(){
+  if (!PLAY.on) return;
+  PLAY.on = false; G.lock = false;
+  var b = PLAY.back; PLAY.back = null;
+  if (b){ smpApply('s', b.s); smpApply('k', b.k); smpApply('p', b.p); }
+  G.sm = VS.newState(); G.uiDirty = 1; G.lcdMsg = 'TAKE ' + (PLAY.slot + 1) + ' おわり';
+}
+function pad3(n){ return ('00' + n).slice(-3); }
+function smpStatus(i){   // 液晶の左: いまの状態(録音中は何小節目か)
+  if (PLAY.on) return '▶TK' + (PLAY.slot + 1) + ' ' + pad3(Math.floor((i - PLAY.i0) / 16) + 1);
+  if (PLAY.arm >= 0) return '▶TK' + (PLAY.arm + 1) + ' ---';
+  if (REC.on) return '●REC ' + pad3(Math.floor((i - REC.i0) / 16) + 1);
+  if (REC.arm) return '●REC ---';
+  return 'PAT ' + (SMP.cur + 1);
+}
+// REC ボタン(サンプラーのときは、いちばん左のボタンがこれになる)
+function smpRecTap(){
+  if (!G || !G.smp) return;
+  if (PLAY.on || PLAY.arm >= 0){ lcdNote('TAKE 再生中は録音できない', 1200); return; }
+  if (REC.on){ REC.stop = true; vib(15); lcdNote('■ REC おわり', 900); return; }
+  if (REC.arm){ REC.arm = false; G.uiDirty = 1; lcdNote('REC やめ', 800); return; }
+  var slot = SMP.tk;
+  if (SMP.tinfo[slot]){ for (var z=0;z<4;z++) if (!SMP.tinfo[(SMP.tk + z) % 4]){ slot = (SMP.tk + z) % 4; break; } }
+  function go(){ REC.slot = slot; SMP.tk = slot; REC.arm = true; if (!G.running) startRun(); vib(15); G.uiDirty = 1; smpUI();
+    lcdNote('● 次の小節から TAKE ' + (slot + 1) + ' に録音', 1600); }
+  if (SMP.tinfo[slot]) ask('TAKE ' + (slot + 1) + ' に上書き', 'TAKE 1〜4 がうまっています。TAKE ' + (slot + 1) + '(' + SMP.tinfo[slot].bars + '小節)を消して、新しく録音します', '上書きして録音', go);
+  else go();
+}
+function smpTakePlay(){
+  if (!G || !G.smp) return;
+  if (PLAY.on){ smpPlayEnd(); return; }
+  if (PLAY.arm >= 0){ PLAY.arm = -1; G.uiDirty = 1; return; }
+  if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
+  if (!SMP.tinfo[SMP.tk]){ lcdNote('TAKE ' + (SMP.tk + 1) + ' は空', 1000); return; }
+  PLAY.arm = SMP.tk; if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から TAKE ' + (SMP.tk + 1), 1400);
+}
+function smpLocked(){ if (G && G.smp && (PLAY.on || PLAY.arm >= 0)){ lcdNote('TAKE 再生中。■ で止める', 1100); return true; } return false; }
 
 /* ---------- 指のお手本(チュートリアル面) ---------- */
 var guideT = 0;
