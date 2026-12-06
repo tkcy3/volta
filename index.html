@@ -51,6 +51,13 @@ button:active{transform:scale(.95)}
 .chapHead canvas{width:30px;height:30px}
 .chapHead .pr{margin-left:auto;font-size:15px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .lvGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}
+.banks{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.banks .bkb{flex:1;max-width:52px;height:34px;padding:0;border-radius:9px;font:800 15px ui-monospace,Menlo,Consolas,monospace;background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22;box-shadow:0 3px 0 #16181b;color:#c9ccd1;position:relative}
+.banks .bkb.on{background:#17150d;border:2px solid #0e0d08;color:#f2c14e;text-shadow:0 0 6px rgba(242,193,78,.6);box-shadow:0 3px 0 #16181b,0 0 10px rgba(242,193,78,.25)}
+.banks .bkb.lk{color:#5d636c}
+.banks .bkb.on.lk{color:#a88d45;text-shadow:none}
+.banks .bkb.done::after{content:'';position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#f2c14e;box-shadow:0 0 4px #f2c14e}
+@media (max-height:720px){.banks{margin-bottom:8px}.banks .bkb{height:30px;font-size:14px}}
 .lvGrid button{position:relative;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;background:var(--cell);border-color:var(--btn);font-size:22px;font-weight:800;overflow:visible}
 .lvGrid button.lk{opacity:.3;pointer-events:none;border-color:var(--line)}
 .lvGrid button.go{border-color:var(--accent);color:var(--accent)}
@@ -363,7 +370,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>風をあてて発電<small>風は4マス先まで。タップで向きを変える</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>湯気をあてて発電<small>湯気は上へ昇る。風が吹くと流される</small></p></div>
   <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>上の液晶か FX をタップ ＝ つまみ<small>TEMPO は曲と電気の流れる速さ。長押しで説明。実績を解除すると曲(SONG)と音色(KIT)が増える</small></p></div>
-  <div class="ex" style="border:none"><p style="font-size:16px">長押しで 装置の説明<small>置いた装置はドラッグで動かせる。重ねると入れかわる。盤の外へ出すと戻る</small></p></div>
+  <div class="ex" style="border:none"><p style="font-size:16px">長押しで 装置の説明<small>置いた装置はドラッグで動かせる。重ねると入れかわる。盤の外へ出すと戻る。四すみにねじのある装置は最初から置いてあって動かせない</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
 
@@ -638,18 +645,661 @@ var STAGES = [
    '..c...b',
    'ccc....'], src:[0,0], tgt:[1,5],
   inv:{bulb:1, solar:1, fan:1, mill:1, kettle:1, sensor:1},
-  sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:4},{k:'fan',x:6,y:8,d:-1},{k:'mill',x:2,y:8},{k:'kettle',x:0,y:9},{k:'sensor',x:0,y:5}]}
+  sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:4},{k:'fan',x:6,y:8,d:-1},{k:'mill',x:2,y:8},{k:'kettle',x:0,y:9},{k:'sensor',x:0,y:5}]},
+
+ {id:'c2s01', map:[
+   'eee...',
+   '..dddd',
+   '.....c',
+   '.....c',
+   'b..ccc',
+   'bb#.#.',
+   '..##..',
+   'aaaa..'], src:[0,7], tgt:[2,1],
+  inv:{bulb:1, mill:1, fan:1, kettle:1},
+  fixed:[{k:'solar',x:1,y:5},{k:'sensor',x:5,y:1}],
+  sol:[{k:'bulb',x:1,y:7},{k:'mill',x:3,y:4},{k:'fan',x:0,y:4,d:1},{k:'kettle',x:5,y:3}]},
+
+ {id:'c2s02', map:[
+   'a.bbbcc',
+   'a..#bc.',
+   'a....c#',
+   'a....#.',
+   'a......',
+   '...d...',
+   '...d...',
+   '#.ee...',
+   '...e...'], src:[0,4], tgt:[5,2],
+  inv:{fan:2, sensor:1, kettle:1},
+  fixed:[{k:'mill',x:2,y:0}],
+  sol:[{k:'fan',x:0,y:0,d:1},{k:'sensor',x:6,y:0},{k:'kettle',x:4,y:1},{k:'fan',x:3,y:0,d:1}]},
+
+ {id:'c2s03', map:[
+   '.....d',
+   '....dd',
+   '..b.cc',
+   '..b..c',
+   '..bee.',
+   '......',
+   'a.....',
+   'aaa..#'], src:[0,6], tgt:[4,1],
+  inv:{solar:1, bulb:1, mill:1, fan:1, kettle:1},
+  fixed:[{k:'sensor',x:5,y:0}],
+  sol:[{k:'solar',x:2,y:4},{k:'bulb',x:2,y:7},{k:'mill',x:4,y:2},{k:'fan',x:2,y:2,d:1},{k:'kettle',x:5,y:3}]},
+
+ {id:'c2s04', map:[
+   '.......',
+   '.....#.',
+   'aa...ee',
+   'a...b.#',
+   'a...b.#',
+   'ccccbbb',
+   'c...b..',
+   '.......',
+   '..dddd.'], src:[0,4], tgt:[0,6],
+  inv:{mill:1, fan:2, sensor:1, kettle:1},
+  sol:[{k:'mill',x:4,y:3},{k:'fan',x:0,y:3,d:1},{k:'sensor',x:3,y:5},{k:'kettle',x:4,y:6},{k:'fan',x:6,y:5,d:-1}]},
+
+ {id:'c2s05', map:[
+   '...#dd',
+   '....cc',
+   '.b..c.',
+   '.b..ce',
+   '.b...e',
+   '..#..e',
+   '.....e',
+   'aaa...'], src:[0,7], tgt:[5,0],
+  inv:{solar:1, bulb:1, fan:1, sensor:1, kettle:1},
+  fixed:[{k:'mill',x:4,y:3}],
+  sol:[{k:'solar',x:1,y:4},{k:'bulb',x:1,y:7},{k:'fan',x:1,y:3,d:1},{k:'sensor',x:4,y:0},{k:'kettle',x:4,y:2}]},
+
+ {id:'c2s06', map:[
+   '.e.....',
+   '.e#.bcc',
+   '.ed#bfc',
+   '.ed#bbc',
+   '..d...c',
+   '..#...#',
+   'aaaaa..',
+   '....#..',
+   '....#..'], src:[0,6], tgt:[2,2],
+  inv:{solar:1, bulb:1, kettle:1, mill:1, fan:1},
+  fixed:[{k:'sensor',x:5,y:1}],
+  sol:[{k:'solar',x:4,y:1},{k:'bulb',x:4,y:6},{k:'kettle',x:5,y:3},{k:'mill',x:2,y:4},{k:'fan',x:6,y:4,d:-1}]},
+
+ {id:'c2s07', map:[
+   'c...#..',
+   'c......',
+   'c......',
+   'c..##..',
+   'c..bb..',
+   '##.b#..',
+   'dd.b...',
+   'aa#be..',
+   'aa.be..'], src:[0,7], tgt:[0,0],
+  inv:{mill:1, fan:2, sensor:1, kettle:1},
+  sol:[{k:'mill',x:3,y:8},{k:'fan',x:0,y:8,d:1},{k:'sensor',x:0,y:4},{k:'kettle',x:3,y:6},{k:'fan',x:4,y:4,d:-1}]},
+
+ {id:'c2s08', map:[
+   '#...eee',
+   '.....fe',
+   '.....fc',
+   '...d.fc',
+   '...d.fc',
+   'a#.d#..',
+   'a.#d...',
+   'a....b.',
+   '...#.bb'], src:[0,5], tgt:[3,6],
+  inv:{solar:1, bulb:1, sensor:1, kettle:1, mill:1, fan:1},
+  sol:[{k:'solar',x:5,y:7},{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:4},{k:'kettle',x:6,y:8},{k:'mill',x:3,y:3},{k:'fan',x:6,y:3,d:-1}]},
+
+ {id:'c2s09', map:[
+   '.#d.#..',
+   '..d....',
+   '.ed....',
+   '.e.....',
+   'aaaa.b.',
+   '...c.bb',
+   '...c.b.',
+   '.ccc...',
+   '.....#.'], src:[0,4], tgt:[1,7],
+  inv:{mill:1, fan:2, sensor:1, kettle:1},
+  sol:[{k:'mill',x:5,y:4},{k:'fan',x:2,y:4,d:1},{k:'sensor',x:3,y:5},{k:'kettle',x:5,y:6},{k:'fan',x:6,y:5,d:-1}]},
+
+ {id:'c2s10', map:[
+   '.#c....',
+   'e#c..d.',
+   'e#c.#d.',
+   'e#...d.',
+   'e...#..',
+   'bbbbb#.',
+   'aa.##..',
+   'a.ff...',
+   'a......'], src:[0,8], tgt:[5,3],
+  inv:{solar:1, bulb:1, sensor:1, kettle:1, mill:1, fan:1},
+  sol:[{k:'solar',x:0,y:5},{k:'bulb',x:0,y:7},{k:'sensor',x:2,y:2},{k:'kettle',x:2,y:5},{k:'mill',x:5,y:1},{k:'fan',x:2,y:1,d:1}]},
+
+ {id:'c3s01', map:[
+   'eddd.#.',
+   'e......',
+   'e.#..#.',
+   'e......',
+   'eff....',
+   '#.ccc..',
+   'a.#.c#b',
+   'a..#c.b',
+   'a.....b',
+   '......g'], src:[0,6], tgt:[0,4],
+  inv:{solar:1, bulb:2, fan:1, kettle:1},
+  fixed:[{k:'mill',x:4,y:7},{k:'sensor',x:3,y:0},{k:'solar',x:0,y:0}],
+  sol:[{k:'solar',x:6,y:8},{k:'bulb',x:0,y:8},{k:'fan',x:6,y:7,d:-1},{k:'kettle',x:3,y:5},{k:'bulb',x:2,y:0}]},
+
+ {id:'c3s02', map:[
+   '...d..cc',
+   '...d#ec.',
+   '...d#ec.',
+   'bb.#.ec.',
+   'bb....c.',
+   'aaa.#...',
+   '........',
+   '.....#..',
+   'ff.....#',
+   'ff......'], src:[0,5], tgt:[3,2],
+  inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
+  fixed:[{k:'sensor',x:3,y:0}],
+  sol:[{k:'sensor',x:1,y:3},{k:'kettle',x:1,y:5},{k:'solar',x:6,y:4},{k:'bulb',x:0,y:4},{k:'kettle',x:6,y:1},{k:'fan',x:7,y:0,d:-1}]},
+
+ {id:'c3s03', map:[
+   'eeee...',
+   '...#.#.',
+   'ggggf..',
+   '..#.f..',
+   'ddddf..',
+   '#....#.',
+   'a##....',
+   'a#.....',
+   'a....b.',
+   '.ccccbb'], src:[0,6], tgt:[3,0],
+  inv:{solar:1, bulb:2, mill:1, fan:1, sensor:1, kettle:1},
+  fixed:[{k:'solar',x:0,y:0}],
+  sol:[{k:'solar',x:5,y:8},{k:'bulb',x:0,y:8},{k:'mill',x:4,y:9},{k:'fan',x:6,y:9,d:-1},{k:'sensor',x:3,y:4},{k:'kettle',x:3,y:9},{k:'bulb',x:0,y:4}]},
+
+ {id:'c3s04', map:[
+   '........',
+   '........',
+   '...dd..e',
+   '..cdd..e',
+   '..c.#...',
+   '..ccccc.',
+   '...#.f..',
+   'bbbb#f..',
+   'b##..f..',
+   'aaaa#f..'], src:[0,9], tgt:[4,2],
+  inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
+  fixed:[{k:'sensor',x:4,y:3}],
+  sol:[{k:'sensor',x:3,y:7},{k:'kettle',x:3,y:9},{k:'solar',x:2,y:5},{k:'bulb',x:2,y:7},{k:'kettle',x:3,y:5},{k:'fan',x:2,y:3,d:1}]},
+
+ {id:'c3s05', map:[
+   '..ff...',
+   '......#',
+   '#.....d',
+   'eee...d',
+   '#.e...d',
+   'a......',
+   'a......',
+   'a..bgg.',
+   'a.#b..c',
+   '...b.cc'], src:[0,5], tgt:[2,4],
+  inv:{solar:2, bulb:2, fan:1, sensor:1, kettle:1},
+  fixed:[{k:'mill',x:5,y:9}],
+  sol:[{k:'solar',x:3,y:7},{k:'bulb',x:0,y:7},{k:'fan',x:3,y:9,d:1},{k:'sensor',x:6,y:4},{k:'kettle',x:6,y:9},{k:'solar',x:0,y:3},{k:'bulb',x:6,y:3}]},
+
+ {id:'c3s06', map:[
+   'bbbbb...',
+   '........',
+   '...c...d',
+   'a#ccc#.d',
+   'af#..#.d',
+   'af....#.',
+   'a.e.....',
+   'a#e.....',
+   '..ee....',
+   '..#.....'], src:[0,7], tgt:[7,4],
+  inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
+  fixed:[{k:'sensor',x:7,y:2}],
+  sol:[{k:'sensor',x:0,y:0},{k:'kettle',x:0,y:3},{k:'solar',x:2,y:3},{k:'bulb',x:2,y:0},{k:'kettle',x:4,y:3},{k:'fan',x:3,y:2,d:1}]},
+
+ {id:'c3s07', map:[
+   'ee.ggg.',
+   'e.#d...',
+   'e..d...',
+   '#..d...',
+   '..#c...',
+   'a#fc.#.',
+   'a#fc#b.',
+   'a.#c.b.',
+   'a....b.',
+   '.......'], src:[0,5], tgt:[1,0],
+  inv:{bulb:2, mill:1, fan:1, sensor:1, kettle:1, solar:1},
+  fixed:[{k:'solar',x:5,y:8}],
+  sol:[{k:'bulb',x:0,y:8},{k:'mill',x:3,y:7},{k:'fan',x:5,y:7,d:-1},{k:'sensor',x:3,y:3},{k:'kettle',x:3,y:6},{k:'solar',x:0,y:2},{k:'bulb',x:3,y:2}]},
+
+ {id:'c3s08', map:[
+   '.....#..',
+   '..fb....',
+   'fffb.e..',
+   '.bbb.e..',
+   '.....ee.',
+   'a....#dd',
+   'a....#.d',
+   'aa#.c..d',
+   '....cc..',
+   '.#.ccc..'], src:[0,5], tgt:[6,5],
+  inv:{sensor:2, kettle:2, solar:1, bulb:1, fan:1},
+  sol:[{k:'sensor',x:1,y:3},{k:'kettle',x:1,y:7},{k:'solar',x:3,y:9},{k:'bulb',x:3,y:3},{k:'sensor',x:7,y:7},{k:'kettle',x:5,y:8},{k:'fan',x:4,y:7,d:1}]},
+
+ {id:'c3s09', map:[
+   '..ddddd',
+   'b.c....',
+   'b#c#.#.',
+   'b.c#eee',
+   'bb#....',
+   'g...#..',
+   'g.#....',
+   '...f...',
+   '...f...',
+   'aaaf...'], src:[0,9], tgt:[4,3],
+  inv:{solar:2, bulb:2, mill:1, fan:1, sensor:1, kettle:1},
+  sol:[{k:'solar',x:1,y:4},{k:'bulb',x:1,y:9},{k:'mill',x:2,y:3},{k:'fan',x:0,y:3,d:1},{k:'sensor',x:2,y:0},{k:'kettle',x:2,y:2},{k:'solar',x:6,y:3},{k:'bulb',x:6,y:0}]},
+
+ {id:'c3s10', map:[
+   '..#d.##.',
+   '...d.#..',
+   '...d.e.c',
+   'bb...e.c',
+   'b.f#.e.c',
+   'bbf.#ecc',
+   '..f.....',
+   '..f#....',
+   'a.......',
+   'aaaa.##.'], src:[0,8], tgt:[3,0],
+  inv:{sensor:2, kettle:2, solar:1, bulb:1, fan:1},
+  sol:[{k:'sensor',x:1,y:5},{k:'kettle',x:1,y:9},{k:'solar',x:7,y:3},{k:'bulb',x:1,y:3},{k:'sensor',x:3,y:2},{k:'kettle',x:6,y:5},{k:'fan',x:7,y:2,d:-1}]},
+
+ {id:'c4s01', map:[
+   '.........',
+   '...e..gd.',
+   'fffe..gd.',
+   '...e#..d.',
+   '....cccd.',
+   'a..#..c..',
+   'a#.b..c..',
+   'a..b.....',
+   'a..b.....',
+   'a....#...',
+   '.........',
+   '.#..hhhh.'], src:[0,9], tgt:[3,3],
+  inv:{fan:3, mill:1, kettle:1, bulb:1},
+  fixed:[{k:'mill',x:3,y:8},{k:'sensor',x:7,y:4},{k:'solar',x:3,y:1}],
+  sol:[{k:'fan',x:0,y:8,d:1},{k:'mill',x:6,y:6},{k:'fan',x:3,y:6,d:1},{k:'kettle',x:6,y:5},{k:'fan',x:4,y:4,d:1},{k:'bulb',x:7,y:1}]},
+
+ {id:'c4s02', map:[
+   '.....hhhh',
+   'gg.#.#...',
+   'g........',
+   'g........',
+   'b.......#',
+   'b.......c',
+   'b.a#f#..c',
+   'aaa#f...c',
+   '....fd..c',
+   '.#..dddd#',
+   '....dd.ee',
+   '..#..d.ee'], src:[0,7], tgt:[8,10],
+  inv:{mill:2, fan:3, bulb:1, kettle:1},
+  fixed:[{k:'solar',x:8,y:5},{k:'sensor',x:7,y:10}],
+  sol:[{k:'mill',x:0,y:6},{k:'fan',x:2,y:6,d:-1},{k:'bulb',x:0,y:5},{k:'mill',x:5,y:8},{k:'fan',x:8,y:8,d:-1},{k:'kettle',x:5,y:11},{k:'fan',x:4,y:10,d:1}]},
+
+ {id:'c4s03', map:[
+   '#.......h',
+   '........h',
+   '....gg..h',
+   '........h',
+   '.........',
+   '..b.....#',
+   'a#b...c..',
+   'a.b.#dccc',
+   'a.##.dc..',
+   '..#..d...',
+   'f.eeee..#',
+   'f.#......'], src:[0,8], tgt:[2,10],
+  inv:{mill:2, fan:3, kettle:1, solar:1, bulb:1},
+  fixed:[{k:'sensor',x:5,y:7}],
+  sol:[{k:'mill',x:2,y:7},{k:'fan',x:0,y:7,d:1},{k:'mill',x:6,y:6},{k:'fan',x:2,y:6,d:1},{k:'kettle',x:6,y:8},{k:'fan',x:8,y:7,d:-1},{k:'solar',x:5,y:10},{k:'bulb',x:5,y:8}]},
+
+ {id:'c4s04', map:[
+   '..e......',
+   '#.e......',
+   'gge......',
+   'g.e...d..',
+   '##.#d#d..',
+   'aa##ddd#c',
+   'a.b.#d.#c',
+   'a.b.#d..c',
+   'a#b.....c',
+   '.......#.',
+   '.......ff',
+   '.....hhh.'], src:[0,8], tgt:[2,0],
+  inv:{fan:3, solar:1, bulb:1, mill:1, sensor:1, kettle:1},
+  fixed:[{k:'mill',x:2,y:6}],
+  sol:[{k:'fan',x:0,y:6,d:1},{k:'solar',x:8,y:8},{k:'bulb',x:2,y:8},{k:'mill',x:5,y:7},{k:'fan',x:8,y:7,d:-1},{k:'sensor',x:2,y:3},{k:'kettle',x:4,y:4},{k:'fan',x:6,y:3,d:-1}]},
+
+ {id:'c4s05', map:[
+   '..d..eee',
+   '..dd.e..',
+   'ccc#..ff',
+   '...hhh..',
+   '.##..h.#',
+   '........',
+   'bbb.i...',
+   '.#..i...',
+   '#...i..g',
+   '.......g',
+   'aaa.....',
+   '..#.....'], src:[0,10], tgt:[7,2],
+  inv:{sensor:2, kettle:2, bulb:2, fan:1, solar:1},
+  fixed:[{k:'solar',x:2,y:0},{k:'mill',x:5,y:1}],
+  sol:[{k:'sensor',x:2,y:6},{k:'kettle',x:2,y:10},{k:'sensor',x:0,y:2},{k:'kettle',x:0,y:6},{k:'bulb',x:2,y:2},{k:'fan',x:3,y:1,d:1},{k:'solar',x:6,y:2},{k:'bulb',x:6,y:0}]},
+
+ {id:'c4s06', map:[
+   '..#......',
+   'eee...hh.',
+   '.........',
+   '##d...#..',
+   '.#d...fff',
+   '..d..c#..',
+   '....ccb..',
+   '......b..',
+   'a.....b..',
+   'a...bbb..',
+   'a...#....',
+   'a..ggg...'], src:[0,11], tgt:[0,1],
+  inv:{mill:2, fan:3, kettle:1, solar:1, bulb:1},
+  fixed:[{k:'sensor',x:4,y:6}],
+  sol:[{k:'mill',x:4,y:9},{k:'fan',x:0,y:9,d:1},{k:'kettle',x:5,y:9},{k:'fan',x:6,y:6,d:-1},{k:'mill',x:2,y:5},{k:'fan',x:5,y:5,d:-1},{k:'solar',x:2,y:1},{k:'bulb',x:2,y:3}]},
+
+ {id:'c4s07', map:[
+   'e........',
+   'e#......d',
+   'e.......d',
+   '...#.c..d',
+   '.#g..c#.#',
+   '##g..c...',
+   '..gb.cccc',
+   'a#gb...cc',
+   'a..b.....',
+   'a........',
+   '.#.......',
+   '..hhhffff'], src:[0,7], tgt:[0,0],
+  inv:{fan:3, mill:1, sensor:1, kettle:1, solar:1, bulb:1},
+  fixed:[{k:'mill',x:3,y:8}],
+  sol:[{k:'fan',x:0,y:8,d:1},{k:'mill',x:7,y:7},{k:'fan',x:3,y:7,d:1},{k:'sensor',x:8,y:3},{k:'kettle',x:7,y:6},{k:'fan',x:5,y:3,d:1},{k:'solar',x:0,y:2},{k:'bulb',x:8,y:2}]},
+
+ {id:'c4s08', map:[
+   '.........',
+   '....#....',
+   '.........',
+   'fhh.....#',
+   'fh....ggg',
+   'f........',
+   'f#....dee',
+   '..c..#de.',
+   'a#c...d#.',
+   'a#c...#..',
+   'a#c..bb..',
+   'aa..bbbb.'], src:[0,8], tgt:[7,7],
+  inv:{mill:2, fan:3, sensor:1, kettle:1, bulb:1},
+  fixed:[{k:'solar',x:6,y:8}],
+  sol:[{k:'mill',x:4,y:11},{k:'fan',x:1,y:11,d:1},{k:'sensor',x:2,y:10},{k:'kettle',x:5,y:11},{k:'fan',x:6,y:10,d:-1},{k:'bulb',x:2,y:8},{k:'mill',x:8,y:6},{k:'fan',x:6,y:6,d:1}]},
+
+ {id:'c4s09', map:[
+   '.ggh.....',
+   '.g.h.....',
+   '.g.......',
+   'f...e#..#',
+   'f...e....',
+   'f.d.e.#..',
+   'f.d.#....',
+   '..d....cc',
+   '..ddddd.c',
+   '..##.##.c',
+   'aaaa.bbb.',
+   '..#......'], src:[0,10], tgt:[4,3],
+  inv:{mill:1, fan:3, solar:1, bulb:1, sensor:1, kettle:1},
+  fixed:[{k:'mill',x:6,y:8}],
+  sol:[{k:'mill',x:5,y:10},{k:'fan',x:1,y:10,d:1},{k:'solar',x:7,y:7},{k:'bulb',x:7,y:10},{k:'fan',x:8,y:8,d:-1},{k:'sensor',x:4,y:5},{k:'kettle',x:3,y:8},{k:'fan',x:2,y:5,d:1}]},
+
+ {id:'c4s10', map:[
+   '........',
+   '.#.eeee.',
+   '.g....#f',
+   '.g...fff',
+   '.....###',
+   '..hhh#cc',
+   '#.ddd.c.',
+   '.....ic.',
+   '..#.#i..',
+   '#..#.ii#',
+   'aaaaa..b',
+   '......bb'], src:[0,10], tgt:[7,2],
+  inv:{solar:2, bulb:2, sensor:2, kettle:2, mill:1, fan:1},
+  sol:[{k:'solar',x:7,y:10},{k:'bulb',x:1,y:10},{k:'sensor',x:6,y:7},{k:'kettle',x:6,y:11},{k:'mill',x:4,y:6},{k:'fan',x:6,y:6,d:-1},{k:'sensor',x:3,y:1},{k:'kettle',x:3,y:6},{k:'solar',x:5,y:3},{k:'bulb',x:5,y:1}]},
+
+ {id:'c5s01', map:[
+   '.......#i.',
+   '........i.',
+   'fffeeee..#',
+   '.....#....',
+   '#...#.....',
+   '..#.dddggg',
+   '.......g..',
+   'a......hhh',
+   'a.......bh',
+   'a#......b.',
+   '.....c..b.',
+   '.....c..#.',
+   '##..cc....',
+   '......jjjj'], src:[0,9], tgt:[0,2],
+  inv:{bulb:2, mill:1, fan:1, sensor:2, kettle:2},
+  fixed:[{k:'solar',x:8,y:8},{k:'solar',x:2,y:2}],
+  sol:[{k:'bulb',x:0,y:8},{k:'mill',x:5,y:10},{k:'fan',x:8,y:10,d:-1},{k:'sensor',x:4,y:5},{k:'kettle',x:4,y:12},{k:'sensor',x:6,y:2},{k:'kettle',x:6,y:5},{k:'bulb',x:5,y:2}]},
+
+ {id:'c5s02', map:[
+   '#.hhh#...#',
+   '.ih#......',
+   '.i........',
+   '..........',
+   '..#....#..',
+   '....f...e.',
+   '.#..ff#.e.',
+   'a...#..#e#',
+   'a..b......',
+   'aa#b...c..',
+   '...bj..c..',
+   '..jjj..c..',
+   '.ggg......',
+   '.......ddd'], src:[0,7], tgt:[5,6],
+  inv:{sensor:1, kettle:2, fan:2, mill:1, bulb:2},
+  fixed:[{k:'solar',x:7,y:13},{k:'sensor',x:8,y:7},{k:'solar',x:4,y:5}],
+  sol:[{k:'sensor',x:3,y:8},{k:'kettle',x:1,y:9},{k:'fan',x:0,y:8,d:1},{k:'mill',x:7,y:9},{k:'fan',x:3,y:9,d:1},{k:'bulb',x:7,y:11},{k:'kettle',x:8,y:13},{k:'bulb',x:8,y:5}]},
+
+ {id:'c5s03', map:[
+   '..ii......',
+   '#.i.......',
+   '..ij......',
+   '...j...f..',
+   '.......f..',
+   '.......f..',
+   '#.ggg.....',
+   '..........',
+   'b..c......',
+   'b..c#.....',
+   'bb.c......',
+   '...c.d#e..',
+   'a.#..dhe..',
+   'aaa#.dhe.#'], src:[0,12], tgt:[7,3],
+  inv:{sensor:1, kettle:2, fan:1, solar:2, bulb:2},
+  fixed:[{k:'mill',x:3,y:8},{k:'sensor',x:7,y:5}],
+  sol:[{k:'sensor',x:1,y:10},{k:'kettle',x:1,y:13},{k:'fan',x:0,y:8,d:1},{k:'solar',x:5,y:11},{k:'bulb',x:3,y:11},{k:'solar',x:7,y:13},{k:'bulb',x:5,y:13},{k:'kettle',x:7,y:12}]},
+
+ {id:'c5s04', map:[
+   '.cccdddd..',
+   '....#.j...',
+   '.bbbbjj...',
+   '......#...',
+   '..#..eee..',
+   '...#......',
+   '..g...f...',
+   '..g#..f...',
+   '.##...f...',
+   'aaaaa.....',
+   '...hh.i..#',
+   '#..hiii...',
+   '...h......',
+   '#.........'], src:[0,9], tgt:[6,8],
+  inv:{sensor:2, kettle:2, mill:1, fan:1, bulb:2},
+  fixed:[{k:'solar',x:5,y:4},{k:'solar',x:6,y:6}],
+  sol:[{k:'sensor',x:4,y:2},{k:'kettle',x:4,y:9},{k:'sensor',x:1,y:0},{k:'kettle',x:1,y:2},{k:'mill',x:4,y:0},{k:'fan',x:2,y:0,d:1},{k:'bulb',x:5,y:0},{k:'bulb',x:6,y:4}]},
+
+ {id:'c5s05', map:[
+   '..........',
+   '.......#..',
+   '#.........',
+   '.........j',
+   '.......jjj',
+   '....d..###',
+   '....d..e..',
+   'aaa#d.ie..',
+   'a..#..ie.f',
+   'a.#......f',
+   '......hh.f',
+   '...c.....g',
+   '...cc....g',
+   '.bbb.....g'], src:[0,9], tgt:[9,10],
+  inv:{solar:1, bulb:2, sensor:2, kettle:2, mill:1, fan:1},
+  fixed:[{k:'solar',x:7,y:6}],
+  sol:[{k:'solar',x:1,y:13},{k:'bulb',x:1,y:7},{k:'sensor',x:3,y:11},{k:'kettle',x:3,y:13},{k:'sensor',x:4,y:7},{k:'kettle',x:4,y:12},{k:'bulb',x:4,y:6},{k:'mill',x:9,y:8},{k:'fan',x:7,y:8,d:1}]},
+
+ {id:'c5s06', map:[
+   '..jj.ff..e',
+   '......f..e',
+   '...#..#.#e',
+   '....#.ddde',
+   '.....#..ii',
+   '.........i',
+   '.#.#......',
+   'aaa.#..hhh',
+   'a.........',
+   'agg#ccc...',
+   '..........',
+   '...#.#....',
+   '..........',
+   '..bbbb....'], src:[0,9], tgt:[5,0],
+  inv:{solar:2, bulb:2, sensor:2, kettle:2, fan:1},
+  fixed:[{k:'mill',x:9,y:3}],
+  sol:[{k:'solar',x:2,y:13},{k:'bulb',x:2,y:7},{k:'sensor',x:4,y:9},{k:'kettle',x:4,y:13},{k:'sensor',x:6,y:3},{k:'kettle',x:6,y:9},{k:'fan',x:7,y:3,d:1},{k:'solar',x:6,y:1},{k:'bulb',x:9,y:1}]},
+
+ {id:'c5s07', map:[
+   '......dddd',
+   '#.....cjjj',
+   '..b..#c...',
+   '..b...c...',
+   '..b#.f....',
+   '..b.#fii.#',
+   '.....fi.ee',
+   '.....f...e',
+   '.#...#..#.',
+   '........g.',
+   'aaaa.#.#g.',
+   '....hh..g.',
+   '..........',
+   '..........'], src:[0,10], tgt:[5,4],
+  inv:{sensor:2, kettle:2, solar:2, bulb:2, fan:1},
+  fixed:[{k:'mill',x:5,y:7}],
+  sol:[{k:'sensor',x:2,y:5},{k:'kettle',x:2,y:10},{k:'solar',x:6,y:3},{k:'bulb',x:2,y:3},{k:'sensor',x:6,y:0},{k:'kettle',x:6,y:2},{k:'solar',x:8,y:6},{k:'bulb',x:8,y:0},{k:'fan',x:9,y:7,d:-1}]},
+
+ {id:'c5s08', map:[
+   '...ggg....',
+   '#..e...j..',
+   '...e...j..',
+   'hf.e......',
+   'hf#e...d..',
+   'hf....#d..',
+   'ii.#.ddd..',
+   '.......c..',
+   '.#.....c..',
+   '....b..c..',
+   '#...b.....',
+   'a...b.....',
+   'a....#...#',
+   'a.........'], src:[0,13], tgt:[1,5],
+  inv:{mill:1, fan:2, bulb:2, sensor:2, kettle:2},
+  fixed:[{k:'solar',x:7,y:9},{k:'solar',x:1,y:3}],
+  sol:[{k:'mill',x:4,y:11},{k:'fan',x:0,y:11,d:1},{k:'bulb',x:4,y:9},{k:'sensor',x:7,y:6},{k:'kettle',x:7,y:8},{k:'sensor',x:3,y:4},{k:'kettle',x:5,y:6},{k:'fan',x:7,y:4,d:-1},{k:'bulb',x:3,y:3}]},
+
+ {id:'c5s09', map:[
+   '..#......#',
+   '.....fff..',
+   'c.#.......',
+   'c...d.....',
+   'c##.dee...',
+   '....de....',
+   'bbb#d.#...',
+   '#...#.....',
+   'aaaaahhhh.',
+   '..#.j#....',
+   '....jg....',
+   '.i..jg....',
+   '#i#..g....',
+   '#i........'], src:[0,8], tgt:[7,1],
+  inv:{sensor:2, kettle:2, solar:1, bulb:2, mill:1, fan:1},
+  fixed:[{k:'solar',x:6,y:4}],
+  sol:[{k:'sensor',x:2,y:6},{k:'kettle',x:2,y:8},{k:'solar',x:0,y:4},{k:'bulb',x:0,y:6},{k:'mill',x:4,y:3},{k:'fan',x:0,y:3,d:1},{k:'bulb',x:4,y:4},{k:'sensor',x:5,y:1},{k:'kettle',x:5,y:5}]},
+
+ {id:'c5s10', map:[
+   '.....iii..',
+   '....#.ccc.',
+   '.....#.#..',
+   '..........',
+   '..........',
+   '......bb..',
+   'a#....b#..',
+   'a.....b...',
+   'a.#f...e..',
+   '...f..#ed.',
+   '#..f.#.edd',
+   '....gghhd.',
+   'j.#.......',
+   'jj.....#..'], src:[0,8], tgt:[3,10],
+  inv:{bulb:2, sensor:2, kettle:2, solar:1, fan:2, mill:1},
+  fixed:[{k:'solar',x:6,y:7}],
+  sol:[{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:1},{k:'kettle',x:6,y:5},{k:'solar',x:8,y:9},{k:'bulb',x:8,y:1},{k:'sensor',x:7,y:10},{k:'kettle',x:8,y:11},{k:'fan',x:9,y:10,d:-1},{k:'mill',x:3,y:8},{k:'fan',x:7,y:8,d:-1}]}
 ];
 var CHAPTERS = [
- {n:1, from:'c1s01', to:'c1s10', icons:['bulb','fan','kettle']}
+ {n:1, from:'c1s01', to:'c1s10', icons:['bulb','fan','kettle']},
+ {n:2, from:'c2s01', to:'c2s10', icons:['kettle','fan','sensor']},
+ {n:3, from:'c3s01', to:'c3s10', icons:['bulb','kettle','mill']},
+ {n:4, from:'c4s01', to:'c4s10', icons:['fan','mill','solar']},
+ {n:5, from:'c5s01', to:'c5s10', icons:['solar','sensor','fan']}
 ];
 
 </script>
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.6';
+var VERSION = '0.8.0';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.8.0', t:['面が50になりました。BANK B〜E に10面ずつ、40面を追加。BANK が進むほど盤が広く、つなぐ装置も多くなります','タイトルの A〜E のボタンで BANK を切りかえられます','四すみにねじのある装置は、最初から置いてあって動かせません。うまく使ってつないでください']},
   {d:'2026-12-07', v:'0.7.6', t:['☰ プレイ中の右上の「?」と「⚙」を、☰メニューにまとめました（遊び方・設定・ホームへ）。開いた画面を閉じるとメニューにもどります']},
   {d:'2026-12-07', v:'0.7.5', t:['🎵 BGMを少し大きくしました。ほかのゲームと同じくらいの音量になります（小・中・大それぞれ）']},
   {d:'2026-12-06', v:'0.7.4', t:['装置の絵をぜんぶ描き直しました。光（電球とパネル）は黄色、風（扇風機と風車）は青緑、湯気（やかんとセンサー）は白とオレンジで組がわかるように。出す装置には出ていく光・風・湯気、受ける装置には入ってくるしるしを付けました','ゴールは、電気が届くと黄色く灯るランプになりました']},
@@ -1359,6 +2009,7 @@ function isOpen(i){ // 解いていない面は、先頭から3つずつ開く
 }
 function nextUnsolved(){ for (var i=0;i<STAGES.length;i++) if (!cleared(i)) return i; return -1; }
 
+var homeBank = null;   // タイトル画面で見せている BANK
 function renderHome(){
   var tot = STAGES.length, cl = 0;
   for (var i=0;i<tot;i++) if (cleared(i)) cl++;
@@ -1370,8 +2021,17 @@ function renderHome(){
   var go = (last >= 0 && !cleared(last)) ? last : nu;
   if (go < 0){ $('hCont').innerHTML = '⚡ ぜんぶクリア！'; $('hCont').dataset.i = ''; }
   else { var sn = stageNo(go); $('hCont').innerHTML = '▶ ' + bankName(sn) + (cl ? ' から' : ' はじめる'); $('hCont').dataset.i = go; }
-  var html = '';
-  CHAPTERS.forEach(function(ch){
+  // BANK(章)は1つずつ見せる。上の A B C … で切りかえ(章が増えても縦にのびない)
+  if (homeBank === null || !CHAPTERS[homeBank]){
+    var gi = go >= 0 ? go : idxOf(SV.last || '');
+    homeBank = Math.max(0, CHAPTERS.findIndex(function(ch){ return gi >= idxOf(ch.from) && gi <= idxOf(ch.to); }));
+  }
+  var html = '<div class="banks">' + CHAPTERS.map(function(ch, ci){
+    var a = idxOf(ch.from), b = idxOf(ch.to), dn = 0, op = false;
+    for (var j=a;j<=b;j++){ if (cleared(j)) dn++; if (isOpen(j)) op = true; }
+    return '<button class="bkb' + (ci === homeBank ? ' on' : '') + (op ? '' : ' lk') + (dn === b-a+1 ? ' done' : '') + '" data-b="' + ci + '">' + String.fromCharCode(64 + ch.n) + '</button>';
+  }).join('') + '</div>';
+  [CHAPTERS[homeBank]].forEach(function(ch){
     var a = idxOf(ch.from), b = idxOf(ch.to), done = 0;
     for (var i=a;i<=b;i++) if (cleared(i)) done++;
     html += '<div class="chap"><div class="chapHead"><span class="bk">BANK</span><span class="no">' + String.fromCharCode(64 + ch.n) + '</span>';
@@ -1387,6 +2047,9 @@ function renderHome(){
   Array.prototype.forEach.call($('chaps').querySelectorAll('canvas[data-ico]'), function(cv){ iconCanvas(cv, cv.dataset.ico, 30); });
   Array.prototype.forEach.call($('chaps').querySelectorAll('button[data-i]'), function(b){
     b.onclick = function(){ startStage(+b.dataset.i); };
+  });
+  Array.prototype.forEach.call($('chaps').querySelectorAll('button[data-b]'), function(b){
+    b.onclick = function(){ homeBank = +b.dataset.b; SFX.place && SFX.place(); renderHome(); };
   });
   drawLogo();
 }
@@ -1698,6 +2361,7 @@ var BGM1 = {on:function(){ return !!SET.bgm; },
 /* ---------- ゲーム ---------- */
 var G = null;
 function startStage(i){
+  homeBank = null;   // もどったら、いま遊んだ面(か次の面)の BANK を見せる
   var st = STAGES[i];
   G = {i:i, st:st, B:VE.load(st), parts:(SV.wip[st.id] || []).map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }),
        hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), wonAt:0, ranFanRight:false, runs:0, undos:0};
@@ -2068,7 +2732,7 @@ function draw(now, dt){
     var key = d.x+','+d.y, a = G.angs[key] || 0;
     var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : d.k === 'sensor' ? 6 : 0) : (d.k === 'sensor' && d.hold > 0 ? 3 : 0);   // センサーの羽根車は湯気を受けると回り出す
     G.angs[key] = a + spin*dt*(d.k === 'fan' ? 1 : (d.d || 1));
-    objs.push({k:d.k, x:d.x, y:d.y, on:!!d.on, d:d.d, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0});
+    objs.push({k:d.k, x:d.x, y:d.y, on:!!d.on, d:d.d, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0, fixed:!!d.fixed || G.st.fixed && G.st.fixed.some(function(f){ return f.x === d.x && f.y === d.y; })});
   });
   objs.forEach(function(o){
     var bn = BNC[o.k] || 0, sc = 1 + bn * (o.on ? .24 : .035), cx = o.x*s+s/2, cy = o.y*s+s/2;
@@ -2082,6 +2746,10 @@ function draw(now, dt){
     }
     if (sc > 1.001){ c.save(); c.translate(cx, cy + s*.1); c.scale(sc, sc); c.translate(-cx, -cy - s*.1); }
     drawDev(c, o.k, cx, cy, s, {on:o.on, d:o.d, ang:o.ang, lit:o.lit, hot:o.hot, t:T});
+    if (o.fixed){ var br = Math.max(2.2, s*.06); c.lineWidth = Math.max(1, s*.018);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(v){ var bx = cx + v[0]*s*.36, by = cy + v[1]*s*.36;
+        c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = '#c9ced6'; c.fill(); c.strokeStyle = '#2a2d31'; c.stroke();
+        c.beginPath(); c.moveTo(bx - br*.6, by + br*.6); c.lineTo(bx + br*.6, by - br*.6); c.stroke(); }); }   // 最初から置いてある装置: 四すみのねじ(動かせない)
     if (sc > 1.001) c.restore();
   });
   // 湯気
@@ -2154,7 +2822,7 @@ function showCard(k, px, py){
   var inf = INFO[k]; if (!inf) return;
   var cd = $('card');
   iconCanvas($('cardIco'), k, 34, {d:1, on:k==='src'||k==='tgt'?false:false});
-  $('cardName').textContent = inf[0]; $('cardTx').textContent = inf[1];
+  $('cardName').textContent = inf[0]; $('cardTx').textContent = inf[1] + (press && press.fx ? '。はじめから置いてあって動かせない' : '');
   cd.style.display = 'block';
   var w = cd.offsetWidth, h = cd.offsetHeight;
   var x = Math.max(8, Math.min(window.innerWidth - w - 8, px - w/2)), y = py - h - 56;
@@ -2184,7 +2852,8 @@ $('board').addEventListener('pointerdown', function(e){
   var pi = partAt(cell[0], cell[1]);
   if (pi >= 0){ down(e, 'board', G.parts[pi].k, G.parts[pi]); return; }
   var o = occupied(cell[0], cell[1]) || (G.B.wire[cell[1]][cell[0]] ? 'wire' : null);
-  if (o){ e.preventDefault(); press = {x:e.clientX, y:e.clientY, from:'info', k:o, t:performance.now(), moved:false};
+  var fx = (G.st.fixed || []).some(function(f){ return f.x === cell[0] && f.y === cell[1]; });
+  if (o){ e.preventDefault(); press = {x:e.clientX, y:e.clientY, from:'info', k:o, t:performance.now(), moved:false, fx:fx};
     press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; showCard(press.k, press.x, press.y); } }, LONG); }
 });
 window.addEventListener('pointermove', function(e){
