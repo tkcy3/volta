@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#25282d">
+<title>VOLTA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --side:10px;
+  --bg:#25282d;--panel:#2e3238;--line:#4b5058;--cell:#30343a;--board:#282b30;--fg:#e8e6e1;--muted:#9a9fa7;--btn:#5b616a;
+  --accent:#f2c14e;--num:#4a5566;--numTx:#f1efe9;--good:#8cc79a;--err:#ec8a80;--volt:#f6d365;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+body{font-family:"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:var(--panel);border:2px solid var(--btn);border-radius:12px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.95)}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen.on{display:flex}
+#game{align-items:center}
+#game>*{width:100%;max-width:640px}
+
+/* ---------- home ---------- */
+.icoBtn{width:48px;height:48px;font-size:22px;display:flex;align-items:center;justify-content:center;padding:0}
+.homeTop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;gap:8px}
+.portalBtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;width:auto;padding:0 14px;font-size:16px;font-weight:700;text-decoration:none;color:var(--fg);background:var(--panel);border:2px solid var(--btn);border-radius:12px}
+.logo{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:68px 0 14px}
+.logo h1{margin:0;font-size:42px;letter-spacing:8px;font-weight:900;padding-left:8px}
+#logoArt{width:220px;height:54px;margin-top:6px}
+#ver{font-size:14px;color:var(--muted);margin-top:6px;background:none;border:0;padding:6px 10px}
+#ver.new{color:var(--accent);font-weight:700}
+#homeStat{font-size:17px;color:var(--muted);margin-top:2px}
+.homeBody{flex:3 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;padding:0 18px 22px;overflow:auto}
+.cont{width:100%;padding:14px;font-size:22px;font-weight:700;margin-bottom:18px;border-color:var(--num);background:var(--num);color:var(--numTx);display:flex;align-items:center;justify-content:center;gap:10px}
+.cont small{font-size:15px;font-weight:400;opacity:.85}
+.chap{margin-bottom:16px}
+.chapHead{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:18px;font-weight:800}
+.chapHead .no{width:34px;height:34px;border-radius:10px;background:var(--panel);border:2px solid var(--btn);display:flex;align-items:center;justify-content:center}
+.chapHead canvas{width:30px;height:30px}
+.chapHead .pr{margin-left:auto;font-size:15px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.lvGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}
+.lvGrid button{position:relative;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;background:var(--cell);border-color:var(--btn);font-size:22px;font-weight:800;overflow:visible}
+.lvGrid button.lk{opacity:.3;pointer-events:none;border-color:var(--line)}
+.lvGrid button.go{border-color:var(--accent);color:var(--accent)}
+.lvGrid button.cl{color:var(--fg)}
+.lvGrid .ck{position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center}
+.lvGrid .ck svg{width:12px;height:12px}
+
+/* ---------- game ---------- */
+.bar{display:flex;align-items:center;gap:8px;padding:8px var(--side);height:62px;flex:none}
+.bar .title{flex:1;min-width:0;font-size:21px;font-weight:800;border:2px solid var(--btn);border-radius:12px;height:46px;display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden}
+.bar .title canvas{width:26px;height:26px}
+#boardWrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px var(--side)}
+#board{display:block;touch-action:none;border-radius:10px}
+#tray{flex:none;display:flex;justify-content:center;gap:8px;padding:6px var(--side) 6px;touch-action:none;min-height:84px}
+.slot{position:relative;flex:0 1 72px;min-width:0;height:72px;border-radius:14px;background:var(--panel);border:2px solid var(--btn);display:flex;align-items:center;justify-content:center;touch-action:none}
+.slot canvas{width:54px;height:54px;pointer-events:none}
+.slot b{position:absolute;right:5px;bottom:2px;font-size:16px;font-weight:800;color:var(--fg);pointer-events:none}
+.slot.zero{opacity:.28}
+.slot.zero b{color:var(--muted)}
+.tools{flex:none;display:flex;justify-content:center;gap:8px;padding:4px var(--side) 12px}
+.tools button{flex:1 1 0;min-width:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;line-height:1;gap:3px;padding:0}
+.tools button small{font-size:min(12px,3.4vw);color:var(--muted);white-space:nowrap}
+.tools svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tools button.dis{opacity:.35}
+#tRun{flex:1.6 1 0;background:var(--accent);border-color:var(--accent);color:#2a2418}
+#tRun small{color:#2a2418;font-weight:700}
+#tRun svg{fill:currentColor;stroke:none;width:30px;height:30px}
+#tRun.stop{background:var(--panel);border-color:var(--accent);color:var(--accent)}
+#tRun.stop small{color:var(--accent)}
+.dock{position:relative;flex:none}
+.msg{display:none;position:absolute;left:var(--side);right:var(--side);bottom:12px;z-index:5;padding:14px 12px 12px;border-radius:16px;flex-direction:column;gap:12px;background:var(--panel);border:2px solid var(--accent);box-shadow:0 -4px 20px rgba(0,0,0,.35)}
+.msg.on{display:flex}
+.msg .tx{text-align:center;font-size:24px;font-weight:800;color:var(--accent);line-height:1.25}
+.msg .tx small{display:block;font-size:15px;color:var(--muted);font-weight:600;margin-top:2px}
+.msg .btns{display:flex;gap:10px}
+.msg .ach{text-align:center;padding:8px 10px;border-radius:12px;background:#17150d;border:1.5px solid #3a3420;color:#e9dca8;font-size:13px;line-height:1.4;animation:achIn .5s ease-out}
+.msg .ach b{display:block;color:#f6d365;font-size:16px}
+.msg .ach small{display:block;color:#8a8470;font-size:11px}
+@keyframes achIn{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.msg button{flex:1 1 0;height:58px;padding:0 12px;font-size:18px;font-weight:700}
+.msg button.go{background:var(--accent);border-color:var(--accent);color:#2a2418}
+
+
+/* ---------- サンプラー風の見た目 ---------- */
+.bar .title{cursor:pointer}
+#game .bar{position:relative;z-index:7}
+.ktab{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);height:24px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;border-radius:0 0 10px 10px;background:#17150d;border:2px solid #0e0d08;border-top:0;color:#f2c14e;font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-shadow:0 0 6px rgba(242,193,78,.6);box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.ktab:active{transform:translateX(-50%) translateY(1px)}
+.ktab i{width:10px;height:10px;border-radius:50%;background:#4a4f57;border:1.5px solid #f2c14e;position:relative;box-shadow:0 0 4px rgba(242,193,78,.5)}
+.ktab i::after{content:'';position:absolute;left:3.5px;top:0;width:1.5px;height:4px;background:#f2c14e}
+.ktab i:nth-child(2)::after{transform:rotate(50deg);transform-origin:50% 100%;top:.5px}
+.ktab i:nth-child(3)::after{transform:rotate(-40deg);transform-origin:50% 100%;top:.5px}
+.ktab.hide{display:none}
+.ktab.hint{animation:ktabHint 1.6s ease-in-out infinite}
+@keyframes ktabHint{0%,100%{box-shadow:0 4px 8px rgba(0,0,0,.4)}50%{box-shadow:0 0 14px rgba(242,193,78,.75)}}
+.bar .title .kar{font-size:.6em;opacity:.7;margin-left:-6px}
+.bar .title .ld i.p{background:#8a7434}
+.kpanel{position:absolute;left:var(--side);right:var(--side);top:6px;z-index:6;display:none;grid-template-columns:repeat(6,1fr);gap:4px;background:rgba(31,33,37,.97);border-radius:14px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.kpanel.on{display:grid}
+.kpanel .kn{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none}
+.kpanel .kn canvas{width:44px;height:44px;touch-action:none}
+.kpanel .kn b{font-size:10px;letter-spacing:1px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.kpanel .bassb{width:44px;height:44px;border-radius:10px;font-size:12px;font-weight:800;font-family:ui-monospace,Menlo,monospace;background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22;box-shadow:0 3px 0 #16181b;color:var(--muted)}
+.kpanel .bassb.on{background:linear-gradient(180deg,#7d6831,#5a4a20);color:#ffe9a0}
+.kpanel .krow{grid-column:1/-1;display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr));align-items:center;gap:5px;margin-top:5px}
+.kpanel .krow b{grid-row:span 2;font-size:10px;letter-spacing:1px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.kpanel .krow button{min-width:0;position:relative;height:30px;border-radius:9px;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.5px;white-space:nowrap;overflow:visible;background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22;box-shadow:0 3px 0 #16181b;color:#c9ccd1;touch-action:none}
+.kpanel .krow button.on{background:linear-gradient(180deg,#7d6831,#5a4a20);color:#ffe9a0;box-shadow:0 3px 0 #16181b,0 0 10px rgba(246,211,101,.35)}
+.kpanel .krow button.lock{color:#6b7079;background:#2a2d32}
+.kpanel .krow button i{position:absolute;right:-3px;top:-7px;font-style:normal;font-size:8px;padding:1px 4px;border-radius:6px;background:#f2c14e;color:#2a2410;letter-spacing:0}
+.kpanel .kinfo{grid-column:1/-1;min-height:34px;margin-top:6px;padding:5px 8px;border-radius:8px;background:#17150d;border:1.5px solid #0e0d08;color:#e9dca8;font-size:12px;line-height:1.35}
+.kpanel .kinfo b{color:#f2c14e;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:1px;margin-right:6px}
+.kpanel .kinfo span{color:#8a8470}
+.ktab.new::before{content:'NEW';position:absolute;right:-26px;top:4px;font-size:8px;padding:1px 4px;border-radius:6px;background:#f2c14e;color:#2a2410;letter-spacing:0;text-shadow:none}
+#boot{position:fixed;inset:0;z-index:90;background:#15171a;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+#boot.off{opacity:0;pointer-events:none}
+#boot .lcdb{width:min(78vw,320px);background:#17150d;border:2px solid #0e0d08;border-radius:12px;box-shadow:inset 0 2px 10px rgba(0,0,0,.8);color:#f2c14e;font-family:ui-monospace,Menlo,Consolas,monospace;text-shadow:0 0 10px rgba(242,193,78,.6);padding:18px 16px;text-align:center}
+#boot .lcdb b{display:block;font-size:30px;letter-spacing:8px;padding-left:8px}
+#boot .lcdb small{display:block;margin-top:8px;font-size:13px;letter-spacing:2px;opacity:.85;min-height:1.2em}
+.chapHead .bk{font-size:12px;letter-spacing:2px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-right:-4px}
+.bar .title .sno{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+.bar .title .sno em{font-style:normal;font-size:.8em}
+.bar .title .ld{display:grid;grid-template-columns:repeat(16,5px);gap:2px;align-items:center}
+.bar .title .ld i{height:5px;border-radius:1px;background:#3a3420}
+.bar .title .ld i.b{background:#4e4528}
+.bar .title .ld i.on{background:#f6d365;box-shadow:0 0 5px #f6d365}
+.bar .title .lyr{font-size:.8em;opacity:.9}
+.bar .title .lnote{font-size:.85em;letter-spacing:1px;white-space:nowrap}
+.bar .title .ld{flex:0 1 auto;min-width:0}
+@media (max-width:420px){.bar .title .ld{grid-template-columns:repeat(16,4px);gap:1.5px}.bar .title .ld i{height:4px}}
+#game{background:linear-gradient(180deg,#2e3136 0%,#26292d 100%)}
+.icoBtn,.tools button,.cont{background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22;box-shadow:0 3px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.09)}
+.icoBtn:active,.tools button:active,.cont:active,.slot:active,.lvGrid button:active{transform:translateY(2px);box-shadow:0 1px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.06)}
+.cont{background:linear-gradient(180deg,#56627a,#47526a);color:var(--numTx)}
+.bar .title{background:#17150d;border:2px solid #0e0d08;border-radius:8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06);color:#f2c14e;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;letter-spacing:3px;text-shadow:0 0 8px rgba(242,193,78,.55)}
+.slot{background:linear-gradient(180deg,#4a4f57,#3b3f46);border:0;border-radius:12px;box-shadow:0 3px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 0 rgba(0,0,0,.22)}
+#tRun{position:relative;background:linear-gradient(180deg,#f7d067,#e3ac3a);border:1px solid #87661c;box-shadow:0 3px 0 #75591a,inset 0 1px 0 rgba(255,255,255,.45)}
+#tRun.stop{background:linear-gradient(180deg,#464a51,#373b41);border-color:#f2c14e;box-shadow:0 3px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.09)}
+#tRun .led{position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#6b4c12;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+#tRun.stop .led{background:#ff5f4f;box-shadow:0 0 8px #ff5f4f}
+.lvGrid button{background:linear-gradient(180deg,#4a4f57,#3b3f46);border:0;box-shadow:0 3px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.09)}
+.lvGrid button.go{background:linear-gradient(180deg,#7d6831,#5a4a20);color:#ffe9a0;box-shadow:0 3px 0 #16181b,0 0 14px rgba(242,193,78,.35),inset 0 1px 0 rgba(255,236,170,.3)}
+.lvGrid button.lk{opacity:.28;box-shadow:none}
+.chapHead .no{background:#17150d;border:2px solid #0e0d08;color:#f2c14e;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-shadow:0 0 6px rgba(242,193,78,.5)}
+
+/* 縦が短い画面: 上のバー・トレイ・ボタンを低くして、盤を大きく残す(スクロールなしで全部収める) */
+@media (max-height:720px){
+  .bar{height:52px;padding:5px var(--side)}
+  .bar .icoBtn{width:42px;height:42px;font-size:19px}
+  .bar .title{height:42px;font-size:19px}
+  #boardWrap{padding:4px var(--side)}
+  #tray{min-height:68px;padding:4px var(--side)}
+  .slot{height:62px;flex-basis:64px}
+  .slot canvas{width:46px;height:46px}
+  .tools{padding:2px var(--side) 8px}
+  .tools button{height:56px}
+  .logo{padding:58px 0 10px}
+  .cont{padding:11px;font-size:20px;margin-bottom:14px}
+}
+@media (max-height:600px){
+  .bar{height:46px;padding:3px var(--side)}
+  .bar .icoBtn{width:40px;height:40px;font-size:18px}
+  .bar .title{height:40px;font-size:18px}
+  #boardWrap{padding:3px var(--side)}
+  #tray{min-height:58px;padding:3px var(--side)}
+  .slot{height:54px;flex-basis:56px;border-radius:12px}
+  .slot canvas{width:40px;height:40px}
+  .slot b{font-size:14px}
+  .tools{padding:2px var(--side) 6px}
+  .tools button{height:50px;gap:1px}
+  .tools svg{width:24px;height:24px}
+  #tRun svg{width:26px;height:26px}
+  .logo{padding:52px 0 8px}
+  .logo h1{font-size:36px}
+  #ver{margin-top:2px;padding:4px 10px}
+  .chapHead{margin-bottom:8px}
+  .lvGrid{gap:9px 8px}
+}
+/* drag ghost / long-press card / guide hand */
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:40;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#card{position:fixed;z-index:45;display:none;pointer-events:none;max-width:280px;background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#card .hd{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin-bottom:4px}
+#card .hd canvas{width:34px;height:34px}
+#card p{margin:0;font-size:15.5px;line-height:1.5}
+#hand{position:fixed;z-index:42;pointer-events:none;font-size:42px;line-height:1;display:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+
+/* sheets */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex}
+.sheet{background:var(--panel);color:var(--fg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;border-top:2px solid var(--btn)}
+.sheet h2{margin:0 0 12px;font-size:22px;text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid rgba(128,128,128,.25);font-size:18px;gap:10px}
+.seg{display:flex;gap:6px}
+.seg button{padding:8px 12px;font-size:15px;border-color:var(--muted);color:var(--muted)}
+.seg button.on{border-color:var(--accent);color:var(--accent)}
+.rowBtn{width:100%;background:none;border:0;border-bottom:1px solid rgba(128,128,128,.25);border-radius:0;text-align:left;color:var(--fg)}
+.rowBtn .rs{color:var(--muted);font-size:15px}
+.newb{display:none;margin-left:8px;font-size:12px;font-weight:800;color:#2a2418;background:var(--accent);border-radius:8px;padding:1px 6px;vertical-align:2px}
+.newb.on{display:inline-block}
+.danger{padding:8px 14px;font-size:15px;border-color:var(--err);color:var(--err)}
+.closeBtn{display:block;width:100%;margin-top:14px;padding:14px;font-size:18px;font-weight:700}
+/* ホーム画面に追加・プレイ記録(ほかのゲームと同じ) */
+.plain{background:none;border:0;color:var(--accent);font-weight:700;padding:6px 0}
+#instOv{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.instBox{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.instIcon{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.35);margin-bottom:14px}
+.instBox h1{margin:0 0 18px;font-size:30px;letter-spacing:4px;font-weight:900}
+.instLead{margin:0 0 18px;font-size:20px;font-weight:700;line-height:1.5}
+.instGo{width:100%;height:62px;font-size:21px;font-weight:800;background:var(--accent);border-color:var(--accent);color:#2a2418;border-radius:16px}
+.instFx{list-style:none;margin:4px 0 26px;padding:14px 18px;width:100%;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left}.instFx li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.5;padding:6px 0;color:var(--fg)}.instFx span{font-size:22px;width:28px;text-align:center;flex:none}
+#instSteps{width:100%;margin-top:14px}
+#instSteps .a2h{margin:4px 0}
+.instSkip{margin-top:28px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;padding:10px}
+#a2hChip{display:flex;width:min(86vw,340px);margin:14px auto 0;border:2px solid var(--btn);border-radius:14px;background:var(--panel);overflow:hidden;text-align:left}
+#a2hChip button{background:none;border:0;border-radius:0}
+#a2hGo{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px}
+#a2hGo span{font-size:24px}#a2hGo b{flex:1;font-size:16px}#a2hGo small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}#a2hGo i{font-style:normal;color:var(--muted);font-size:20px}
+#a2hX{width:48px;border-left:1px solid var(--btn)!important;color:var(--muted);font-size:16px}
+.a2g{display:flex;gap:8px;margin:4px 0 16px}
+.a2g div{flex:1;text-align:center;border:2px solid var(--btn);border-radius:12px;padding:10px 4px;font-size:15px}
+.a2g span{display:block;font-size:26px;margin-bottom:4px}
+.a2h{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.a2h b{border:2px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:17px}
+.a2h i{font-style:normal;color:var(--muted);font-size:20px}
+.a2note{text-align:center;font-size:14px;color:var(--muted);margin:6px 0 0}
+@media (max-height:720px){#a2hChip{margin-top:8px}#a2hGo{padding:6px 12px}}
+.ex{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(128,128,128,.25)}
+.ex .pair{flex:none;display:flex;align-items:center;gap:2px;font-size:18px;color:var(--muted)}
+.ex .pair canvas{width:40px;height:40px}
+.ex p{margin:0;font-size:17px;line-height:1.45}
+.ex p small{display:block;font-size:14px;color:var(--muted)}
+.upd h3{font-size:16px;margin:12px 0 4px;color:var(--accent)}
+.upd ul{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.65}
+.upd details summary{font-size:15px;color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot"><div class="lcdb"><b>VOLTA</b><small id="bootTx"></small></div></div>
+
+<!-- HOME -->
+<div id="home" class="screen on">
+  <a class="icoBtn portalBtn hidden" id="hPortal" href="/">‹ 一覧</a>
+  <div class="homeTop">
+    <button class="icoBtn" id="hHelp" aria-label="遊び方">?</button>
+    <button class="icoBtn" id="hSet" aria-label="設定">⚙</button>
+  </div>
+  <div class="logo">
+    <h1>VOLTA</h1>
+    <canvas id="logoArt"></canvas>
+    <button id="ver"></button>
+    <div id="homeStat"></div>
+    <div id="a2hChip" class="hidden"><button id="a2hGo"><span>📲</span><b>ホーム画面に追加<small>全画面ですぐ遊べる</small></b><i>›</i></button><button id="a2hX" aria-label="閉じる">✕</button></div>
+  </div>
+  <div class="homeBody">
+    <button class="cont" id="hCont"></button>
+    <div id="chaps"></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="bar">
+    <button class="icoBtn" id="gBack" aria-label="戻る">◀</button>
+    <div class="title" id="gTitle"></div>
+    <button class="ktab" id="ktab" aria-label="つまみ"><i></i><i></i><i></i>FX</button>
+    <button class="icoBtn" id="gHelp" aria-label="遊び方">?</button>
+  </div>
+  <div id="boardWrap"><canvas id="board"></canvas><div class="kpanel" id="kpanel"></div></div>
+  <div id="tray"></div>
+  <div class="dock">
+    <div class="msg" id="msg"></div>
+    <div class="tools">
+      <button id="tReset"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4.2h4.2"/></svg><small>リセット</small></button>
+      <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.5a5 5 0 0 1 0 10H11"/></svg><small>戻る</small></button>
+      <button id="tRedo"><svg viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.5a5 5 0 0 1 0 10H11"/></g></svg><small>進む</small></button>
+      <button id="tRun"><i class="led"></i><svg viewBox="0 0 24 24" id="runIco"></svg><small id="runTx">電気を流す</small></button>
+    </div>
+  </div>
+</div>
+
+<canvas id="ghost"></canvas>
+<div id="card"><div class="hd"><canvas id="cardIco" width="68" height="68"></canvas><span id="cardName"></span></div><p id="cardTx"></p></div>
+<div id="hand">👆</div>
+
+<!-- SETTINGS -->
+<div class="ov" id="setOv"><div class="sheet">
+  <h2>⚙ 設定</h2>
+  <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="0">OFF</button><button data-v="1">小</button><button data-v="2">中</button><button data-v="3">大</button></div></div>
+  <div class="row">効果音<div class="seg" data-k="se"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="row">振動<div class="seg" data-k="vib"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="row"><span>プレイ記録を送る<br><button class="plain" id="csInfo" style="font-size:14px;padding:2px 0">送信内容について ›</button></span><div class="seg" data-k="share"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <button class="row rowBtn" id="stVer"><span>📋 更新内容<span class="newb" id="stVerNew">NEW</span></span><span class="rs">v<span id="stVerNo"></span> ›</span></button>
+  <div class="row" id="a2hRow">ホーム画面に追加<button class="plain" id="a2hSet">📲 追加 ›</button></div>
+  <div class="row">記録のリセット<button class="danger" id="resetBtn">リセット</button></div>
+  <div class="row" style="border:none">すべて初期化<button class="danger" id="wipeBtn">初期化</button></div>
+  <button class="closeBtn" data-close>閉じる</button>
+</div></div>
+
+<div class="ov" id="a2hOv"><div class="sheet">
+  <h2>📲 ホーム画面に追加</h2>
+  <div class="a2g"><div><span>📱</span>全画面</div><div><span>⚡</span>すぐ起動</div><div><span>💾</span>記録もそのまま</div></div>
+  <div id="a2hSteps"></div>
+  <button class="closeBtn" data-close>閉じる</button>
+</div></div>
+
+<!-- WELCOME: はじめてブラウザで開いたときは、まずホーム画面に追加の案内(ほかのゲームと同じ) -->
+<div id="instOv" class="hidden">
+  <div class="instBox">
+    <img src="icon-192.png" alt="" class="instIcon">
+    <h1>VOLTA</h1>
+    <p class="instLead">ホーム画面にアイコンを追加して<br>アプリとして遊びましょう</p>
+    <ul class="instFx"><li><span>📱</span>フルスクリーンでプレイできます</li><li><span>⚡</span>アイコンをタップするだけで、すぐ起動</li><li><span>📶</span>電波がないところでも遊べます</li></ul>
+    <button id="instGo" class="instGo">📲 ホーム画面に追加</button>
+    <div id="instSteps"></div>
+    <button id="instSkip" class="instSkip">今はブラウザで遊ぶ</button>
+  </div>
+</div>
+
+<!-- HELP -->
+<div class="ov" id="helpOv"><div class="sheet">
+  <h2>遊び方</h2>
+  <div class="ex"><div class="pair"><canvas data-ico="src"></canvas>›<canvas data-ico="tgt"></canvas></div><p>電源からゴールまで 電気を届けよう</p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>装置は電線の上で動く<small>同じ線の上なら どこでも電気が届く</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="bulb"></canvas>›<canvas data-ico="solar"></canvas></div><p>光をあてて発電<small>光は上下左右へ まっすぐ</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>風をあてて発電<small>風は4マス先まで。タップで向きを変える</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>湯気をあてて発電<small>湯気は上へ昇る。風が吹くと流される</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>上の液晶か FX をタップ ＝ つまみ<small>TEMPO は曲と電気の流れる速さ。長押しで説明。実績を解除すると曲(SONG)と音色(KIT)が増える</small></p></div>
+  <div class="ex" style="border:none"><p style="font-size:16px">長押しで 装置の説明<small>置いた装置はドラッグで動かせる。重ねると入れかわる。盤の外へ出すと戻る</small></p></div>
+  <button class="closeBtn" data-close>OK</button>
+</div></div>
+
+<!-- CONFIRM -->
+<div class="ov" id="cfmOv"><div class="sheet">
+  <h2 id="cfmTitle"></h2>
+  <p id="cfmTx" style="margin:0 0 4px;font-size:16px;line-height:1.6;color:var(--muted);text-align:center"></p>
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="closeBtn" data-close style="margin:0">やめる</button><button class="closeBtn" id="cfmOk" style="margin:0;border-color:var(--err);color:var(--err)"></button></div>
+</div></div>
+
+<!-- UPDATES -->
+<div class="ov" id="updOv"><div class="sheet">
+  <h2>📋 更新内容</h2>
+  <div class="upd" id="updList"></div>
+  <button class="closeBtn" data-close>閉じる</button>
+</div></div>
+
+<script>
+/* ===== VOLTA engine (盤面・通電シミュレーション) ===== */
+var VE = (function(){
+  // 装置の種類
+  //  consumer: 電線から電気をもらって動く / producer: 何かを受けて電線へ電気を流す
+  var KIND = {
+    bulb:   {role:'consumer'},
+    fan:    {role:'consumer', dir:true},
+    kettle: {role:'consumer'},
+    solar:  {role:'producer'},
+    mill:   {role:'producer'},
+    sensor: {role:'producer'}
+  };
+  var WIND_REACH = 4;      // 風が届くマス数
+  var ON_DELAY = 2;        // 電気/入力を受けてから動き出すまでのコマ数
+  var PUFF_EVERY = 3;      // やかんが湯気を出す間隔
+  var SENSOR_HOLD = 6;     // 湯気を受けてから発電が続くコマ数
+  var WIN_HOLD = 3;        // 目標に電気が届き続けたら成功となるコマ数
+
+  // ステージ定義 → 盤面
+  function load(st){
+    var h = st.map.length, w = st.map[0].length;
+    var wire = [], block = [];
+    for (var y=0;y<h;y++){ wire.push([]); block.push([]);
+      for (var x=0;x<w;x++){
+        var c = st.map[y][x];
+        wire[y].push(/[a-z]/.test(c) ? c : null);
+        block[y].push(c === '#');
+      }
+    }
+    return {w:w, h:h, wire:wire, block:block, src:st.src, tgt:st.tgt, fixed:st.fixed||[]};
+  }
+
+  // 置かれた物すべて(固定物+プレイヤーの装置)を1マス1つで引けるように
+  function objMap(B, parts){
+    var m = [];
+    for (var y=0;y<B.h;y++){ m.push([]); for (var x=0;x<B.w;x++) m[y].push(B.block[y][x] ? {k:'block'} : null); }
+    m[B.src[1]][B.src[0]] = {k:'src'};
+    m[B.tgt[1]][B.tgt[0]] = {k:'tgt'};
+    var all = B.fixed.concat(parts);
+    for (var i=0;i<all.length;i++){ var p = all[i]; m[p.y][p.x] = p; }
+    return m;
+  }
+
+  function newState(B, parts){
+    var devs = [];
+    var all = B.fixed.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1,fixed:true}; })
+      .concat(parts.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }));
+    for (var i=0;i<all.length;i++){ var d = all[i]; d.t = 0; d.on = false; d.hold = 0; d.cnt = 0; devs.push(d); }
+    return {B:B, devs:devs, obj:objMap(B, devs), puffs:[], tick:0, powered:{}, rays:[], winds:[], tgtT:0, won:false, hits:[]};
+  }
+
+  function inside(B,x,y){ return x>=0 && y>=0 && x<B.w && y<B.h; }
+
+  // 1コマ進める
+  function step(S){
+    var B = S.B, obj = S.obj, devs = S.devs;
+    S.tick++;
+    // 1. 電気が来ている回路
+    var pw = {};
+    pw[B.wire[B.src[1]][B.src[0]]] = true;
+    for (var i=0;i<devs.length;i++){ var d = devs[i];
+      if (KIND[d.k].role === 'producer' && d.on){ var c = B.wire[d.y][d.x]; if (c) pw[c] = true; }
+    }
+    S.powered = pw;
+    // 2. 電気で動く装置
+    for (i=0;i<devs.length;i++){ d = devs[i];
+      if (KIND[d.k].role !== 'consumer') continue;
+      var c2 = B.wire[d.y][d.x];
+      d.t = (c2 && pw[c2]) ? d.t+1 : 0;
+      d.on = d.t >= ON_DELAY;
+    }
+    // 3. 光と風
+    var lit = {}, spun = {}, wind = {};
+    S.rays = []; S.winds = [];
+    for (i=0;i<devs.length;i++){ d = devs[i]; if (!d.on) continue;
+      if (d.k === 'bulb'){
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){
+          var x = d.x+v[0], y = d.y+v[1], n = 0;
+          while (inside(B,x,y) && !obj[y][x]){ x += v[0]; y += v[1]; n++; }
+          var hit = inside(B,x,y) ? obj[y][x] : null;
+          if (hit && hit.k === 'solar') lit[x+','+y] = true;
+          S.rays.push({x:d.x,y:d.y,dx:v[0],dy:v[1],n:n,hit:!!hit});
+        });
+      } else if (d.k === 'fan'){
+        var x = d.x+d.d, y = d.y, n = 0;
+        while (n < WIND_REACH && inside(B,x,y) && !obj[y][x]){ wind[x+','+y] = d.d; x += d.d; n++; }
+        if (n < WIND_REACH && inside(B,x,y) && obj[y][x] && obj[y][x].k === 'mill') spun[x+','+y] = true;
+        S.winds.push({x:d.x,y:d.y,d:d.d,n:n});
+      }
+    }
+    // 4. 湯気: 動かしてから、やかんが出す
+    var hitSensor = {}, keep = [];
+    S.hits = [];
+    for (i=0;i<S.puffs.length;i++){ var p = S.puffs[i];
+      var wd = wind[p.x+','+p.y];
+      var nx = p.x + (wd ? wd : 0), ny = p.y + (wd ? 0 : -1);
+      if (!inside(B,nx,ny)) continue;
+      var o = obj[ny][nx];
+      if (o){ if (o.k === 'sensor') hitSensor[nx+','+ny] = true; S.hits.push({x:nx,y:ny,ok:o.k==='sensor'}); continue; }
+      p.px = p.x; p.py = p.y; p.x = nx; p.y = ny; p.age++;
+      keep.push(p);
+    }
+    S.puffs = keep;
+    for (i=0;i<devs.length;i++){ d = devs[i];
+      if (d.k !== 'kettle') continue;
+      if (d.on){ if (d.cnt % PUFF_EVERY === 0) S.puffs.push({x:d.x,y:d.y,px:d.x,py:d.y,age:0,id:Math.random()}); d.cnt++; }
+      else d.cnt = 0;
+    }
+    // 5. 受けて発電する装置
+    for (i=0;i<devs.length;i++){ d = devs[i];
+      if (KIND[d.k].role !== 'producer') continue;
+      var key = d.x+','+d.y, inp;
+      if (d.k === 'solar') inp = !!lit[key];
+      else if (d.k === 'mill') inp = !!spun[key];
+      else { if (hitSensor[key]) d.hold = SENSOR_HOLD; inp = d.hold > 0; if (d.hold > 0) d.hold--; }
+      d.t = inp ? d.t+1 : 0;
+      d.on = d.t >= ON_DELAY;
+    }
+    // 6. 目標
+    var tc = B.wire[B.tgt[1]][B.tgt[0]];
+    var tp = !!pw[tc];
+    for (i=0;i<devs.length;i++){ d = devs[i]; if (KIND[d.k].role==='producer' && d.on && B.wire[d.y][d.x]===tc) tp = true; }
+    S.tgtOn = tp;
+    S.tgtT = tp ? S.tgtT+1 : 0;
+    if (S.tgtT >= WIN_HOLD) S.won = true;
+    return S;
+  }
+
+  function solves(st, parts, maxT){
+    var S = newState(load(st), parts);
+    for (var t=0;t<(maxT||150);t++){ step(S); if (S.won) return S.tick; }
+    return 0;
+  }
+
+  return {KIND:KIND, WIND_REACH:WIND_REACH, load:load, newState:newState, step:step, solves:solves, objMap:objMap};
+})();
+
+/* ===== VOLTA stages =====
+   map: '.' 空き  a〜f 電線(同じ文字どうしがつながった1本の回路)  '#' 壁
+   src: 電源 [x,y]  tgt: 目標 [x,y](どちらも電線の上)
+   inv: 使える装置  sol: 想定解(確認用)  guide: 指アニメの手順(チュートリアル面だけ)
+   id はステージ固有。順番を入れかえたり途中に足してもセーブが壊れないよう、決して使い回さない */
+var STAGES = [
+ {id:'c1s01', map:[
+   '.....',
+   'aaa..',
+   '.....',
+   '..bbb',
+   '.....'], src:[0,1], tgt:[4,3],
+  inv:{bulb:1, solar:1},
+  sol:[{k:'bulb',x:2,y:1},{k:'solar',x:2,y:3}], guide:true},
+
+ {id:'c1s02', map:[
+   'a....',
+   'a....',
+   'a...b',
+   '....b',
+   '....b'], src:[0,0], tgt:[4,4],
+  inv:{fan:1, mill:1},
+  sol:[{k:'fan',x:0,y:2,d:1},{k:'mill',x:4,y:2}], guide:true},
+
+ {id:'c1s03', map:[
+   '.bbb.',
+   '.....',
+   '.....',
+   '.....',
+   '.....',
+   'aaa..'], src:[0,5], tgt:[1,0],
+  inv:{kettle:1, sensor:1},
+  sol:[{k:'kettle',x:2,y:5},{k:'sensor',x:2,y:0}], guide:true},
+
+ {id:'c1s04', map:[
+   'aaa...',
+   '......',
+   '......',
+   '..bbbb',
+   '......',
+   '......',
+   '....cc'], src:[0,0], tgt:[4,6],
+  inv:{bulb:2, solar:2},
+  sol:[{k:'bulb',x:2,y:0},{k:'solar',x:2,y:3},{k:'bulb',x:5,y:3},{k:'solar',x:5,y:6}]},
+
+ {id:'c1s05', map:[
+   'aaaa...',
+   '.......',
+   '.......',
+   '...b...',
+   '...b...',
+   '...b..c',
+   '.....cc'], src:[0,0], tgt:[5,6],
+  inv:{bulb:1, solar:1, fan:1, mill:1},
+  sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:3},{k:'fan',x:3,y:5,d:1},{k:'mill',x:6,y:5}]},
+
+ {id:'c1s06', map:[
+   '.......',
+   '.......',
+   'a....cc',
+   'a......',
+   'a......',
+   'a......',
+   'a......',
+   'aaa....'], src:[0,7], tgt:[6,2],
+  inv:{kettle:1, fan:1, sensor:1},
+  sol:[{k:'kettle',x:2,y:7},{k:'fan',x:0,y:2,d:1},{k:'sensor',x:5,y:2}]},
+
+ {id:'c1s07', map:[
+   '......',
+   '.....a',
+   'c....a',
+   'c....a',
+   'c....a',
+   '.....a',
+   '.....a',
+   '..aaaa'], src:[5,7], tgt:[0,4],
+  inv:{kettle:1, fan:1, sensor:1},
+  sol:[{k:'kettle',x:3,y:7},{k:'fan',x:5,y:2,d:-1},{k:'sensor',x:0,y:2}], flipGuide:true},
+
+ {id:'c1s08', map:[
+   '.......',
+   '....ccc',
+   '.......',
+   '.......',
+   '.......',
+   'a......',
+   'a......',
+   'a......',
+   'aaa....'], src:[0,8], tgt:[6,1],
+  inv:{kettle:1, fan:1, sensor:1},
+  sol:[{k:'kettle',x:1,y:8},{k:'fan',x:0,y:5,d:1},{k:'sensor',x:5,y:1}]},
+
+ {id:'c1s09', map:[
+   '.......',
+   'dcccc..',
+   'd......',
+   'd.#....',
+   '.......',
+   '..bbb..',
+   '.......',
+   '.......',
+   '.......',
+   'aaa....'], src:[0,9], tgt:[0,3],
+  inv:{bulb:1, solar:1, kettle:1, sensor:1, fan:1, mill:1},
+  sol:[{k:'bulb',x:2,y:9},{k:'solar',x:2,y:5},{k:'kettle',x:4,y:5},{k:'sensor',x:4,y:1},{k:'fan',x:1,y:1,d:-1},{k:'mill',x:0,y:1}]},
+
+ {id:'c1s10', map:[
+   'aaaa...',
+   '.......',
+   '.##....',
+   '.......',
+   'd..bbbb',
+   'dd....b',
+   '......b',
+   '......b',
+   '..c...b',
+   'ccc....'], src:[0,0], tgt:[1,5],
+  inv:{bulb:1, solar:1, fan:1, mill:1, kettle:1, sensor:1},
+  sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:4},{k:'fan',x:6,y:8,d:-1},{k:'mill',x:2,y:8},{k:'kettle',x:0,y:9},{k:'sensor',x:0,y:5}]}
+];
+var CHAPTERS = [
+ {n:1, from:'c1s01', to:'c1s10', icons:['bulb','fan','kettle']}
+];
+
+</script>
+<script>
+(function(){
+'use strict';
+var VERSION = '0.6.0';
+var UPDATES = [
+  {d:'2026-12-06', v:'0.6.0', t:['曲(SONG)と音色(KIT)が、ゲームポータルの5本のゲームの音楽をリスペクトしたものになりました。KROPKI・LAPIS・たわーばとる・PHOTON・Dungeon Chain のメロディと和音を VOLTA のリズムで鳴らす曲と、それぞれのゲームの音(オルゴール・ガラス・マレット・鐘・おばけの声)の音色','実績を解除すると、そのゲームの曲と音色がセットで使えるようになります。曲と音色は自由に組み合わせられます']},
+  {d:'2026-12-06', v:'0.5.0', t:['実績を解除すると、新しい曲(SONG)と音色のセット(KIT)が使えるようになりました。曲も音色も3つずつ','FX のパネルで、遊んでいる途中でも曲と音色を切りかえられます','つまみやボタンを長押しすると説明が出ます','PUMP のうねりがはっきり聞こえるようにしました']},
+  {d:'2026-12-06', v:'0.4.3', t:['クリアの瞬間も曲が止まらず、そのまま流れるようにしました','電気が届いて動いている装置が、音に合わせて大きく跳ねて光があふれるようにしました']},
+  {d:'2026-12-06', v:'0.4.2', t:['クリアの瞬間の音を、ドラムの連打がだんだん速くなって盛り上がる形に変えました','クリアのときなど画面が忙しいときでも、音がとぎれにくくなりました']},
+  {d:'2026-12-06', v:'0.4.1', t:['音に合わせた装置の動きを、置いただけのときは控えめに、電気が届いたら派手にしました','電気が通った電線のパッドが、電気の流れに合わせて光ります','液晶の下に「FX」のつまみのボタンを付けました']},
+  {d:'2026-12-06', v:'0.4.0', t:['音がサンプラーになりました。装置を置くとその楽器が鳴りだし、音に合わせて跳ねます','上の液晶をタップすると、つまみ(TEMPO・TONE・SWING・LO-FI・PUMP・BASS)で音をいじれます','電気の流れが曲のリズムに乗るようになりました。TEMPOで速さも変わります','章はBANK A〜、面はパッド番号になりました']},
+  {d:'2026-12-06', v:'0.3.0', t:['BGMが新しくなりました。装置を動かすと、その装置の楽器が鳴りはじめます','効果音をパッドを叩く音と電気の音にしました','上の表示が曲に合わせて光ります']},
+  {d:'2026-12-06', v:'0.2.3', t:['「進む」ボタンを付けました','BGMの音をやわらかくして、少し静かにしました']},
+  {d:'2026-12-06', v:'0.2.2', t:['BGMを少しゆっくりにしました']},
+  {d:'2026-12-06', v:'0.2.1', t:['BGMを新しい曲「回路スキャン」にしました。少しずつ形を変えながら流れ、ときどきひと休みします']},
+  {d:'2026-12-06', v:'0.2.0', t:['BGMができました(チップチューン)。設定で音量を変えられます','盤とボタンを、音楽機材のパッドのような見た目にしました','いちばん大きい盤を 10×14 にしました']},
+  {d:'2026-12-06', v:'0.1.4', t:['縦が短いスマホでも、盤ができるだけ大きく見えるようにしました']},
+  {d:'2026-12-06', v:'0.1.3', t:['置いてある装置の上に重ねると、入れかわるようにしました']},
+  {d:'2026-12-06', v:'0.1.2', t:['壁を、ひと目でわかるれんがの壁にしました']},
+  {d:'2026-12-06', v:'0.1.1', t:['電球の光を、角のないやわらかい光にしました']},
+  {d:'2026-12-06', v:'0.1.0', t:['VOLTA の試作版ができました。第1章の10面で遊べます']}
+];
+var TICK = 170;
+var $ = function(id){ return document.getElementById(id); };
+var DPR = Math.min(window.devicePixelRatio || 1, 3);
+
+/* ---------- 保存 ---------- */
+var SAVE_KEY = 'volta_v1', SET_KEY = 'volta_set_v1', VER_KEY = 'volta_seen_ver';
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+var SV = lsGet(SAVE_KEY, {clr:{}, wip:{}, flip:{}});
+SV.clr = SV.clr || {}; SV.wip = SV.wip || {}; SV.flip = SV.flip || {}; SV.ins = SV.ins || {};
+var SET = lsGet(SET_KEY, {se:1, vib:1, bgm:2});
+if (SET.bgm == null) SET.bgm = 2;
+var wiping = false;
+function save(){ if (!wiping) lsSet(SAVE_KEY, SV); }
+function saveSet(){ if (!wiping) lsSet(SET_KEY, SET); }
+
+/* ---------- 文言 ---------- */
+var INFO = {
+  src:   ['電源', '電気を流すと、つながった電線に電気が走りだす'],
+  tgt:   ['ゴール', 'ここに電気を届ければクリア！'],
+  wire:  ['電線', '同じ線の上なら、どこでも電気が届く'],
+  block: ['壁', '光も風も湯気も通さない'],
+  bulb:  ['電球', '電気が来るとピカッと光る。光は上下左右へまっすぐ飛ぶ'],
+  solar: ['ソーラーパネル', '光を浴びると発電して、乗っている電線に電気を流す'],
+  fan:   ['扇風機', '電気が来ると、向いている方へ4マス先まで風を送る。タップで向きを変えられる'],
+  mill:  ['風車', '風を受けてくるくる回ると発電する'],
+  kettle:['やかん', '電気が来るとお湯がわいて、湯気がもくもく上へ昇る。風が吹くと流される'],
+  sensor:['湯気センサー', '湯気を受けると発電する']
+};
+var ORDER = ['bulb','solar','fan','mill','kettle','sensor'];
+
+/* ---------- 効果音 ---------- */
+var AC = null, MASTER = null, BGMG = null, BLP = null, BMEL = null, BDRM = null, MIX = null, PUMP = null, CRUSH = null, PULSE = {};
+function actx(){
+  if (!AC){ var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    AC = new C(); MASTER = AC.createGain(); MASTER.gain.value = .5; MASTER.connect(AC.destination);
+    // BGMの通り道: 楽器(BMEL)→音色フィルタ(BLP)→PUMP(キックで沈むうねり)┐
+    //                打楽器(BDRM)──────────────────────────┴→ MIX → LO-FI → 音量(BGMG)
+    BGMG = AC.createGain(); BGMG.gain.value = 0; BGMG.connect(AC.destination);
+    CRUSH = AC.createGain(); crushOut(AC);
+    MIX = AC.createGain(); MIX.connect(CRUSH);
+    PUMP = AC.createGain(); PUMP.connect(MIX);
+    BLP = AC.createBiquadFilter(); BLP.type = 'lowpass'; BLP.frequency.value = 2000; BLP.Q.value = .7; BLP.connect(PUMP);
+    BMEL = AC.createGain(); BMEL.connect(BLP);
+    BDRM = AC.createGain(); BDRM.connect(MIX); }
+  if (AC.state === 'suspended' && !document.hidden) AC.resume();
+  return AC;
+}
+function ac(){ return SET.se ? actx() : null; }
+// ファミコン風の矩形波(デューティ比 12.5% / 25% / 50%)
+function pulseWave(a, d){
+  if (PULSE[d]) return PULSE[d];
+  var n = 48, re = new Float32Array(n), im = new Float32Array(n);
+  for (var i=1;i<n;i++) re[i] = 2/(i*Math.PI)*Math.sin(i*Math.PI*d);
+  return (PULSE[d] = a.createPeriodicWave(re, im));
+}
+function setType(a, o, type){
+  if (type === 'p12') o.setPeriodicWave(pulseWave(a, .125));
+  else if (type === 'p25') o.setPeriodicWave(pulseWave(a, .25));
+  else if (type === 'p50') o.setPeriodicWave(pulseWave(a, .5));
+  else o.type = type || 'sine';
+}
+function tone(f, dur, type, vol, when, f2){
+  var a = ac(); if (!a) return;
+  var t = a.currentTime + (when||0), o = a.createOscillator(), g = a.createGain();
+  setType(a, o, type); o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, fc, vol, when, q){
+  var a = ac(); if (!a) return;
+  var t = a.currentTime + (when||0), n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+  for (var i=0;i<n;i++) ch[i] = Math.random()*2-1;
+  var s = a.createBufferSource(); s.buffer = buf;
+  var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fc; f.Q.value = q || 1.2;
+  var g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur*.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(MASTER); s.start(t);
+}
+function nz(dur, fc, vol, when, kind, sweep){   // すぐ鳴る雑音(打楽器・電気の音)
+  var a = ac(); if (!a) return;
+  var t = a.currentTime + (when||0), n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+  for (var i=0;i<n;i++) ch[i] = Math.random()*2-1;
+  var src = a.createBufferSource(); src.buffer = buf;
+  var f = a.createBiquadFilter(); f.type = kind || 'bandpass'; f.frequency.setValueAtTime(fc, t); if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
+  var g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(MASTER); src.start(t);
+}
+/* 効果音: サンプラーのパッドを叩く音と、電気・機械の音(Dungeon Chainの鈴や駆け上がりと別の音にする) */
+var SFX = {
+  pick: function(){ nz(.03, 8500, .12, 0, 'highpass'); tone(660, .04, 'p25', .05, .01, 990); },                       // 閉じたハイハット
+  place: function(){ tone(1750, .022, 'p25', .09); nz(.035, 3200, .16); tone(190, .05, 'sine', .22, 0, 120); },        // パッドを叩く(リムショット)
+  back: function(){ nz(.03, 2400, .12); tone(330, .06, 'p25', .05, 0, 220); },
+  flip: function(){ nz(.012, 4200, .25); tone(2600, .01, 'square', .05); nz(.012, 3600, .2, .06); tone(2200, .01, 'square', .04, .06); },  // リレーのカチカチ
+  run: function(){ nz(.02, 2500, .3); tone(120, .02, 'square', .08); tone(60, .45, 'sawtooth', .045, .03, 62); tone(120, .45, 'sawtooth', .02, .03, 121); },  // スイッチを入れてブーン
+  stop: function(){ nz(.02, 2000, .25); tone(120, .25, 'sawtooth', .04, 0, 50); },
+  bulb: function(){ tone(120, .06, 'sawtooth', .07); nz(.06, 4800, .08); tone(1760, .22, 'triangle', .07, .06); },     // ジッと点く
+  fan: function(){ nz(.5, 250, .08, 0, 'bandpass', 1400); tone(55, .5, 'p25', .03, 0, 110); },                       // モーターが回りだす
+  kettle: function(){ for (var j=0;j<4;j++) tone(300 + j*90, .05, 'sine', .07, j*.06, 600 + j*120); tone(1900, .4, 'sine', .035, .25, 2300); },
+  power: function(){ nz(.012, 4200, .22); tone(400, .12, 'p25', .07, .02, 1600); nz(.1, 6000, .05, .03, 'highpass'); }, // カチッ+ビュイッ
+  puff: function(){ nz(.12, 2600, .02, 0, 'bandpass'); },
+  win: function(){ tone(110, .55, 'sawtooth', .07, 0, 880); nz(.55, 400, .06, 0, 'bandpass', 5000);
+    [69,76,81,85,88].forEach(function(m){ tone(mtof(m), .35, 'p25', .07, .55); }); nz(.25, 3000, .12, .55); tone(110, .4, 'triangle', .2, .55);
+    [93,98].forEach(function(m, i){ tone(mtof(m), .12, 'p25', .05, .85 + i*.08); }); },
+  ng: function(){ tone(196, .1, 'p25', .05); }
+};
+SFX.solar = SFX.mill = SFX.sensor = SFX.power;
+function vib(ms){ if (SET.vib) try { navigator.vibrate && navigator.vibrate(ms || 15); } catch(e){} }
+
+/* ---------- BGM: サンプラー「回路スキャン」(ニ長調・オリジナル) ----------
+   ・土台のビート(キック・リム・ハイハット、BASS ON ならベースラインと和音)がいつも流れる
+   ・装置を盤に置くと、その装置の楽器(サンプル)がすぐ鳴りはじめ、アイコンが音に合わせて小さく跳ねる
+   ・電気を流すと、動いた装置の楽器が大きくなり音がひらく。電気の流れ(1コマ)は16分音符1つ = 曲のリズムに乗る
+   ・クリアの瞬間は直前の音を細かく刻んでくり返し(ループ)、止めてからジャン。そのあと全部の楽器が16小節鳴る
+   ・つまみ(液晶をタップ): TEMPO=曲と電気の流れる速さ / TONE=音色 / SWING=はね / LO-FI=古いサンプラーの荒れ / PUMP=キックに合わせたうねり
+   ・聞き疲れ対策: 8小節×6周でメロディの出方を変える(休む周・1オクターブ下の周)。電気を流している間とクリア後は全部 */
+var KN = [
+  {k:'tempo', lab:'TEMPO', min:50, max:110, def:80,  fmt:function(v){ return 'BPM ' + Math.round(v); }},
+  {k:'tone',  lab:'TONE',  min:0,  max:1,   def:.6,  fmt:function(v){ return 'TONE ' + Math.round(v*100); }},
+  {k:'swing', lab:'SWING', min:0,  max:1,   def:.3,  fmt:function(v){ return 'SWING ' + Math.round(v*100); }},
+  {k:'lofi',  lab:'LO-FI', min:0,  max:1,   def:.3,  fmt:function(v){ return 'LO-FI ' + Math.round(v*100); }},
+  {k:'pump',  lab:'PUMP',  min:0,  max:1,   def:.4,  fmt:function(v){ return 'PUMP ' + Math.round(v*100); }}
+];
+// つまみ・ボタンを長押ししたときの説明
+var KDESC = {
+  tempo:'曲の速さ。電気が流れる速さも一緒に変わる',
+  tone:'音の明るさ。左でこもった音、右でキラキラした音',
+  swing:'リズムのはね。右に回すほど「タッタ、タッタ」とはずむ',
+  lofi:'古いサンプラーのざらついた音。右に回すほど荒れて、レコードのパチパチも鳴る',
+  pump:'キックが鳴るたびに、ほかの音がグッと沈んでふわっと戻る。右に回すほど大きくうねる',
+  bass:'ベースと和音のON/OFF。OFFにするとリズムだけになる'
+};
+var K = SET.k = SET.k || {};
+KN.forEach(function(d){ if (typeof K[d.k] !== 'number') K[d.k] = d.def; });
+if (K.bass == null) K.bass = 1;
+function STEPdur(){ return 60 / K.tempo / 4; }
+/* ---------- 曲(SONG)と音色のセット(KIT) ----------
+   SCAN と CHIP は VOLTA の音。ほかの5つは、ゲームポータルの5本(KROPKI・LAPIS・たわーばとる・PHOTON・Dungeon Chain)の
+   BGM をリスペクトしてアレンジしたもの。曲はそれぞれのメロディと和音(しゃろうさんリスペクト版の和音)を、VOLTA のリズムに乗せた
+   曲: CB(小節ごとの和音 [[16分の位置, [和音の3音, ベース]], ...])、MEL(16分ごと。0=休み、-1=のばす)、ドラムの刻み、おまけの音
+   どの曲でも、装置の楽器の役目(電球=分散和音、パネル=キラッ、扇風機=ハイハット、やかん=メロディ…)は同じ
+   音色: 楽器の役目(メロディ・分散和音・キラッ・和音・ベース)ごとに、そのゲームでよく鳴っている音に置きかえる */
+var PORTAL_SONGS = {"kropki":{"CB":[[[0,[57,60,64,41]]],[[0,[60,64,67,45]]],[[0,[57,60,62,46]]],[[0,[58,62,65,48]]],[[0,[57,60,64,41]]],[[0,[53,57,60,38]]],[[0,[58,62,65,43]]],[[0,[58,62,65,48]],[8,[55,61,65,45]]],[[0,[53,57,60,38]]],[[0,[55,60,64,45]]],[[0,[57,60,62,46]]],[[0,[57,60,64,41]],[8,[57,60,63,42]]],[[0,[58,62,65,43]]],[[0,[58,62,64,48]]],[[0,[57,60,64,41]],[8,[53,57,60,38]]],[[0,[58,64,69,48]],[8,[58,65,67,48]]]],"MEL":[[84,-1,-1,-1,81,-1,-1,-1,77,-1,-1,-1,0,0,0,0],[81,-1,-1,-1,84,-1,-1,-1,88,-1,-1,-1,86,-1,-1,-1],[86,-1,-1,-1,0,0,84,-1,82,-1,-1,-1,0,0,0,0],[84,-1,-1,-1,79,-1,-1,-1,0,0,0,0,0,0,0,0],[89,-1,-1,-1,88,-1,-1,-1,84,-1,-1,-1,81,-1,-1,-1],[86,-1,-1,-1,0,0,0,0,81,-1,-1,-1,0,0,0,0],[82,-1,-1,-1,84,-1,-1,-1,86,-1,-1,-1,82,-1,-1,-1],[84,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0],[86,-1,-1,-1,89,-1,-1,-1,88,-1,-1,-1,86,-1,-1,-1],[84,-1,-1,-1,0,0,0,0,88,-1,-1,-1,0,0,0,0],[89,-1,-1,-1,86,-1,-1,-1,82,-1,-1,-1,84,-1,-1,-1],[81,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0],[79,-1,-1,-1,82,-1,-1,-1,86,-1,-1,-1,84,-1,-1,-1],[82,-1,-1,-1,81,-1,-1,-1,79,-1,-1,-1,0,0,0,0],[77,-1,-1,-1,81,-1,-1,-1,84,-1,-1,-1,89,-1,-1,-1],[88,-1,-1,-1,0,0,0,0,89,-1,-1,-1,0,0,0,0]]},"lapis":{"CB":[[[0,[59,62,66,43]]],[[0,[57,61,64,42]]],[[0,[55,59,62,40]]],[[0,[55,59,64,45]]],[[0,[59,62,66,43]]],[[0,[58,61,64,42]]],[[0,[57,61,62,47]]],[[0,[54,59,62,45]]]],"MEL":[[78,-1,-1,-1,-1,-1,-1,-1,0,0,76,-1,-1,-1,-1,-1],[0,0,0,0,73,-1,-1,-1,-1,-1,-1,-1,0,0,0,0],[74,-1,-1,-1,-1,-1,76,-1,-1,-1,-1,-1,78,-1,-1,-1],[0,0,0,0,0,0,0,0,76,-1,-1,-1,-1,-1,-1,-1],[81,-1,-1,-1,-1,-1,-1,-1,78,-1,-1,-1,-1,-1,-1,-1],[0,0,0,0,76,-1,-1,-1,-1,-1,73,-1,-1,-1,-1,-1],[74,-1,-1,-1,-1,-1,-1,-1,73,-1,-1,-1,-1,-1,-1,-1],[0,0,0,0,69,-1,-1,-1,-1,-1,-1,-1,0,0,0,0]]},"tower":{"CB":[[[0,[57,60,62,46]]],[[0,[58,62,64,46]],[8,[55,60,64,45]]],[[0,[53,57,60,38]]],[[0,[58,62,65,43]],[8,[58,62,64,48]]],[[0,[57,60,62,46]]],[[0,[55,60,64,45]],[12,[54,57,60,50]]],[[0,[58,62,65,43]],[8,[58,62,64,48]]],[[0,[57,60,64,41]],[8,[57,60,63,41]]]],"MEL":[[81,-1,0,0,84,-1,0,0,86,-1,84,-1,81,-1,0,0],[86,-1,0,0,84,-1,81,-1,79,-1,0,0,81,-1,0,0],[77,-1,0,0,79,-1,81,-1,84,-1,0,0,86,-1,0,0],[84,-1,0,0,0,0,81,-1,79,-1,0,0,0,0,0,0],[81,-1,84,-1,86,-1,0,0,89,-1,0,0,86,-1,84,-1],[84,-1,0,0,81,-1,0,0,79,-1,81,-1,0,0,0,0],[86,-1,0,0,84,-1,0,0,81,-1,79,-1,77,-1,0,0],[79,-1,0,0,81,-1,0,0,79,-1,0,0,0,0,0,0]]},"photon":{"CB":[[[0,[53,57,60,41]]],[[0,[53,57,59,43]]],[[0,[52,56,60,40]]],[[0,[57,60,64,45]]],[[0,[50,53,57,38]]],[[0,[53,57,58,46]]],[[0,[55,58,62,43]]],[[0,[55,61,65,45]]]],"MEL":[[65,-1,69,-1,72,-1,76,-1,77,-1,84,-1,81,-1,84,-1],[65,-1,69,-1,71,-1,76,-1,77,-1,83,-1,81,-1,83,-1],[64,-1,68,-1,72,-1,74,-1,76,-1,84,-1,80,-1,84,-1],[69,-1,72,-1,76,-1,79,-1,81,-1,88,-1,84,-1,88,-1],[62,-1,65,-1,69,-1,72,-1,74,-1,81,-1,77,-1,81,-1],[65,-1,69,-1,70,-1,74,-1,77,-1,82,-1,81,-1,82,-1],[67,-1,70,-1,74,-1,77,-1,79,-1,86,-1,82,-1,86,-1],[67,-1,73,-1,77,-1,82,-1,79,-1,77,-1,85,-1,77,-1]]},"dchain":{"CB":[[[0,[60,64,68,45]]],[[0,[57,60,64,41]]],[[0,[59,64,67,48]]],[[0,[59,65,68,43]]],[[0,[60,64,68,45]],[8,[60,64,71,44]]],[[0,[60,64,67,43]],[8,[57,60,64,41]]],[[0,[56,62,65,40]]],[[0,[56,60,62,40]],[8,[56,62,64,46]]]],"MEL":[[76,-1,-1,-1,72,-1,74,-1,76,-1,-1,-1,74,-1,72,-1],[69,-1,-1,-1,72,-1,-1,-1,77,-1,76,-1,74,-1,72,-1],[79,-1,-1,-1,76,-1,-1,-1,72,-1,74,-1,76,-1,-1,-1],[74,-1,-1,-1,71,-1,-1,-1,67,-1,-1,-1,71,-1,74,-1],[76,-1,77,-1,76,-1,74,-1,72,-1,-1,-1,69,-1,-1,-1],[72,-1,-1,-1,74,-1,72,-1,69,-1,-1,-1,65,-1,-1,-1],[68,-1,-1,-1,71,-1,-1,-1,74,-1,-1,-1,76,-1,-1,-1],[76,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0]]}};
+function chOf(CH, PROG){ return PROG.map(function(n){ return [[0, CH[n]]]; }); }
+var SONGS = [
+  {id:'scan', name:'SCAN', desc:'VOLTA の曲。ピコピコ明るいニ長調',
+   CB:chOf({ D:[62,66,69,38], E:[64,68,71,40], Bm:[59,62,66,47], A:[57,61,64,45], G:[59,62,67,43] }, ['D','E','Bm','A','D','E','G','A']),
+   MEL:[[0,0,0,0, 78,0,78,0, 0,0,81,0, 85,0,0,0],[0,0,0,0, 80,0,76,0, 0,0,71,0, 76,0,0,0],
+        [0,0,0,0, 78,0,81,0, 0,0,86,0, 85,0,83,0],[81,0,0,0, 76,0,0,0, 73,0,0,0, 69,0,73,0],
+        [86,0,85,0, 81,0,78,0, 81,0,0,0, 74,0,0,0],[80,0,83,0, 88,0,83,0, 80,0,0,0, 76,0,0,0],
+        [79,0,83,0, 86,0,83,0, 79,0,81,0, 83,0,86,0],[85,0,81,0, 76,0,81,0, 85,-1,-1,-1, 0,0,0,0]],
+   kick:function(q, bar){ return q === 0 || q === 8 || (q === 10 && bar % 2); },
+   snr:function(a, t, q){ if (q === 4 || q === 12){ bnoise(a, t, .018, 2600, .22); bnote(a, 0, t, .015, 'p25', .06, {hz:1900, drum:true}); } },
+   hat:function(a, t, q, cyc){ if (cyc !== 5 || q % 4 === 2){ if (q % 2 === 0) bnoise(a, t, q % 4 === 2 ? .045 : .02, 8000, q % 4 === 2 ? .13 : .08, true); else bnoise(a, t, .015, 9000, .05, true); } }},
+  {id:'kropki', name:'KROPKI', desc:'KROPKI のオルゴールの曲を VOLTA のリズムで。16小節のヘ長調',
+   CB:PORTAL_SONGS.kropki.CB, MEL:PORTAL_SONGS.kropki.MEL,
+   kick:function(q){ return q === 0 || q === 6; },   // ブラシのような小さなビート
+   snr:function(a, t, q){ if (q === 4 || q === 12){ bnoise(a, t, .12, 1900, .16); bnote(a, 0, t, .08, 'triangle', .1, {hz:mtof(52), drum:true}); } },
+   hat:function(a, t, q, cyc){ if (q % 2 === 0) bnoise(a, t, .03, 7000, q % 4 ? .05 : .08, true); }},
+  {id:'lapis', name:'LAPIS', desc:'LAPIS の宇宙のチルな曲を VOLTA のリズムで。ニ長調',
+   CB:PORTAL_SONGS.lapis.CB, MEL:PORTAL_SONGS.lapis.MEL,
+   kick:function(q){ return q === 0 || q === 6; },
+   snr:function(a, t, q){ if (q === 4 || q === 12) bnoise(a, t, .12, 1900, .13); },
+   hat:function(a, t, q, cyc){ if (q % 2 === 0) bnoise(a, t, .03, 7000, q % 4 ? .04 : .065, true); },
+   extra:function(a, t, q, bar, c, S){ if (q === 0) bnote(a, c[0] + 12, t, S*16, 'triangle', .05, {pad:1}); }},   // 遠いパッド
+  {id:'tower', name:'TOWER', desc:'たわーばとるのかわいい4つ打ちの曲を VOLTA のリズムで。指パッチンつき',
+   CB:PORTAL_SONGS.tower.CB, MEL:PORTAL_SONGS.tower.MEL,
+   kick:function(q){ return q % 4 === 0; },
+   snr:function(a, t, q){ if (q === 4 || q === 12){ bnoise(a, t, .05, 2600, .2); bnoise(a, t, .012, 5200, .12); } },   // 指パッチン
+   hat:function(a, t, q, cyc){ if (q % 4 === 2) bnoise(a, t, .04, 7000, .09, true); },
+   extra:function(a, t, q, bar, c, S){ if (q === 0 || q === 6 || q === 12){ bnote(a, c[0], t, S*.9, 'p50', .05); bnote(a, c[1], t + .008, S*.9, 'p50', .045); bnote(a, c[2], t + .016, S*.9, 'p50', .045); } }},   // 3-3-2 で鳴る和音
+  {id:'photon', name:'PHOTON', desc:'PHOTON の鐘の分散和音と切ない和音を VOLTA のリズムで。後半はボス戦の和音',
+   CB:PORTAL_SONGS.photon.CB, MEL:PORTAL_SONGS.photon.MEL,
+   kick:function(q){ return q === 0 || q === 8; },
+   snr:function(a, t, q){ if (q === 4 || q === 12) bnoise(a, t, .03, 3200, .1); },
+   hat:function(a, t, q, cyc){ if (q % 4 === 2) bnoise(a, t, .05, 7500, .1, true); else if (q % 2) bnoise(a, t, .03, 7500, .045, true); },
+   extra:function(a, t, q, bar, c, S){ if (q === 6 || q === 11){ bnote(a, c[0] + 12, t, S*.8, 'p50', .05); bnote(a, c[1] + 12, t + .012, S*.8, 'p50', .045); bnote(a, c[2] + 12, t + .024, S*.8, 'p50', .045); } }},   // エレピの裏のつつき
+  {id:'dchain', name:'D.CHAIN', desc:'Dungeon Chain の少しこわい曲を VOLTA のリズムで。イ短調',
+   CB:PORTAL_SONGS.dchain.CB, MEL:PORTAL_SONGS.dchain.MEL,
+   kick:function(q){ return q === 0; },   // ハーフタイムの重いビート
+   snr:function(a, t, q){ if (q === 8){ bnoise(a, t, .16, 1300, .3); bnote(a, 0, t, .08, 'triangle', .2, {hz:170, slide:130, drum:true}); } },
+   hat:function(a, t, q, cyc){ if (q % 4 === 0) bnoise(a, t, .035, 7000, q === 8 ? .04 : .07, true); },
+   extra:function(a, t, q, bar, c, S){
+     if (q === 0) bnote(a, 0, t, S*16, 'sine', .14, {hz:mtof(33), drum:true, flat:1});   // ずっと鳴っている低いA
+     if (q === 0 && bar === 0){ [[1, .09, 3.2], [2.4, .035, 2.2], [3.9, .02, 1.4]].forEach(function(r){ bnote(a, 0, t, r[2], 'sine', r[1], {hz:mtof(57) * r[0], drum:true, ring:1}); }); }   // 遠い鐘
+   }}
+];
+
+/* 音色のセット。v(a, 音, 時刻, 長さ, 大きさ, 役目, 出口) を持つものは、その役目の音をそのゲームの音に置きかえる */
+var WOWN = {};
+function wowTo(a, o, depth){   // テープの音程のゆらぎ(しゃろうさんリスペクトの3本と同じ、ゆっくりした2つの波)
+  if (!depth) return;
+  var w = WOWN[depth];
+  if (!w){ w = a.createGain(); w.gain.value = 1; [[.47, depth], [.17, depth * .7]].forEach(function(p){ var l = a.createOscillator(), g = a.createGain(); l.frequency.value = p[0]; g.gain.value = p[1]; l.connect(g); g.connect(w); l.start(); }); WOWN[depth] = w; }
+  try { w.connect(o.detune); } catch (e) {}
+}
+function vEnv(g, t, att, peak, dec){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); return t + att + dec; }
+function vOsc(a, type, f, t, att, peak, dec, dst, wow){
+  var o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; wowTo(a, o, wow);
+  var end = vEnv(g, t, att, peak, dec); o.connect(g); g.connect(dst); o.start(t); o.stop(end + .05); return o;
+}
+function vFM(a, f, t, ratio, i0, i1, it, peak, dec, dst, wow){   // エレピ・鐘(FM): 鳴りはじめだけ明るく、すぐ丸くなる
+  var c = a.createOscillator(), m = a.createOscillator(), mg = a.createGain(), g = a.createGain();
+  c.frequency.value = f; m.frequency.value = f * ratio; mg.gain.setValueAtTime(f * i0, t); mg.gain.exponentialRampToValueAtTime(f * i1, t + it);
+  m.connect(mg); mg.connect(c.frequency); wowTo(a, c, wow);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .012); g.gain.exponentialRampToValueAtTime(peak * .45, t + Math.min(.45, dec * .5)); g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+  c.connect(g); g.connect(dst); c.start(t); m.start(t); c.stop(t + dec + .05); m.stop(t + dec + .05);
+}
+function vLP(a, fr, dst){ var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fr; f.connect(dst); return f; }
+function vSine(a, f, t, att, peak, dur, dst, wow){   // 長さどおりにのびて消える音
+  var o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; wowTo(a, o, wow);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur * .7)); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .05);
+  o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + .1);
+}
+var KITS = [
+  {id:'chip', name:'CHIP', desc:'VOLTA の音。ファミコンのようなピコピコ'},
+  {id:'mbox', g:0.72, name:'MBOX', desc:'KROPKI のオルゴールとやわらかいエレピ。テープのゆらぎつき', kLen:1.5, kHz:.7, nFc:.8, nVol:.65,
+   v:function(a, m, t, d, vol, r, o){ var f = mtof(m);
+     if (r === 'lead' || r === 'spark'){ vOsc(a, 'sine', f, t, .005, vol * 1.5, Math.min(1.6, Math.max(.6, d * 3)), o, 6); vOsc(a, 'sine', f * 2, t, .005, vol * .3, .6, o, 6); }
+     else if (r === 'arp' || r === 'pad') vFM(a, f, t, 1, 1.1, .04, .7, vol * (r === 'pad' ? 1.6 : 1.3), Math.max(.4, r === 'pad' ? d + .5 : d * 2), o, 6);
+     else vSine(a, f, t, .03, vol * 1.4, d, o, 6); }},
+  {id:'glass', g:0.74, name:'GLASS', desc:'LAPIS のガラスのような高い音と、遠くでひびくエレピ', kLen:1.3, kHz:.68, nFc:.8, nVol:.55,
+   v:function(a, m, t, d, vol, r, o){ var f = mtof(m);
+     if (r === 'lead' || r === 'spark'){ vOsc(a, 'sine', f, t, .02, vol * 1.4, Math.min(2.6, Math.max(.9, d * 2.5)), o, 5); vOsc(a, 'sine', f * 3.01, t, .01, vol * .2, .8, o, 5); }
+     else if (r === 'arp') vFM(a, f, t, 1, 1.1, .05, .9, vol * 1.2, Math.max(.5, d * 2.2), o, 5);
+     else if (r === 'pad'){ [-7, 7].forEach(function(dt){ var x = a.createOscillator(), g = a.createGain(), lp = vLP(a, 700, o); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = dt;
+       g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol * .4, t + d * .45); g.gain.linearRampToValueAtTime(.0001, t + d + .6); x.connect(g); g.connect(lp); x.start(t); x.stop(t + d + .7); }); }
+     else vSine(a, f, t, .05, vol * 1.4, d, o, 5); }},
+  {id:'mallet', g:0.8, name:'MALLET', desc:'たわーばとるの木のマレットと、はじけるような和音', kLen:1.8, kHz:.64, nFc:1, nVol:.9,
+   v:function(a, m, t, d, vol, r, o){ var f = mtof(m);
+     if (r === 'lead' || r === 'spark'){ vOsc(a, 'sine', f, t, .004, vol * 1.6, .42, o); vOsc(a, 'sine', f * 4, t, .002, vol * .26, .08, o); vOsc(a, 'triangle', f * 2, t, .003, vol * .2, .16, o); }
+     else if (r === 'arp'){ var lp = a.createBiquadFilter(), g = a.createGain(); lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(600, t + .22);
+       vEnv(g, t, .006, vol * 1.1, .34); lp.connect(g); g.connect(o);
+       ['square', 'triangle'].forEach(function(ty, k){ var x = a.createOscillator(); x.type = ty; x.frequency.value = f * (k ? 1.004 : 1); x.connect(lp); x.start(t); x.stop(t + .4); }); }
+     else if (r === 'pad') vSine(a, f, t, .12, vol * 1.2, d, o);
+     else return false; }},   // ベースはそのまま
+  {id:'bell', g:0.5, name:'BELL', desc:'PHOTON の鐘と、広がるのこぎり波の和音', kLen:1.4, kHz:.73, nFc:1, nVol:.8,
+   v:function(a, m, t, d, vol, r, o){ var f = mtof(m);
+     if (r === 'lead' || r === 'spark' || r === 'arp') vFM(a, f, t, 2, 1.3, .02, .6, vol * 1.5, Math.max(.6, Math.min(1.4, d * 3)), o);
+     else if (r === 'pad'){ [-8, 8].forEach(function(dt){ var x = a.createOscillator(), g = a.createGain(), lp = vLP(a, 900, o); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = dt;
+       g.gain.setValueAtTime(.0001, t); g.gain.setTargetAtTime(vol * .45, t, Math.min(.3, d * .2)); g.gain.setTargetAtTime(.0001, t + d, .15); x.connect(g); g.connect(lp); x.start(t); x.stop(t + d + .8); }); }
+     else { var lp2 = vLP(a, 500, o); vSine(a, f, t, .01, vol * 1.5, d, lp2); vOsc(a, 'triangle', f * 2, t, .01, vol * .35, d, lp2); } }},
+  {id:'ghost', g:0.52, name:'GHOST', desc:'Dungeon Chain のゆれる「おばけの声」と、金属っぽいエレピ', kLen:2.5, kHz:.67, nFc:.7, nVol:.9,
+   v:function(a, m, t, d, vol, r, o){ var f = mtof(m);
+     if (r === 'lead'){   // テルミンのようなおばけの声: 下からぬるっと入り、のばすと大きくゆれる
+       var lp = vLP(a, 1400, o), g = a.createGain(), x = a.createOscillator(), x2 = a.createOscillator(), g2 = a.createGain(), lf = a.createOscillator(), lg = a.createGain(), dd = Math.max(.25, d);
+       x.frequency.value = f; x2.frequency.value = f * 2; g2.gain.value = .12;
+       [x, x2].forEach(function(y){ y.detune.setValueAtTime(-140, t); y.detune.linearRampToValueAtTime(0, t + .16); wowTo(a, y, 9); });
+       lf.frequency.value = 4.6; lg.gain.setValueAtTime(0, t); lg.gain.setTargetAtTime(24, t + .25, .15); lf.connect(lg); lg.connect(x.detune); lg.connect(x2.detune);
+       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * 1.3, t + .06); g.gain.setTargetAtTime(.0001, t + dd, .07);
+       x.connect(g); x2.connect(g2); g2.connect(g); g.connect(lp);
+       [x, x2, lf].forEach(function(y){ y.start(t); y.stop(t + dd + .4); }); }
+     else if (r === 'arp' || r === 'spark') vFM(a, f, t, 3.5, .9, .02, .35, vol * 1.2, Math.max(.4, d * 2), o, 9);
+     else if (r === 'pad'){ var lp3 = vLP(a, 700, o), x3 = a.createOscillator(), g3 = a.createGain(); x3.type = 'triangle'; x3.frequency.value = f; wowTo(a, x3, 9);
+       g3.gain.setValueAtTime(.0001, t); g3.gain.linearRampToValueAtTime(vol * 1.1, t + Math.min(.6, d * .4)); g3.gain.linearRampToValueAtTime(.0001, t + d + .4); x3.connect(g3); g3.connect(lp3); x3.start(t); x3.stop(t + d + .5); }
+     else { var lp4 = vLP(a, 600, o); vSine(a, f, t, .02, vol * 1.5, d, lp4); vOsc(a, 'triangle', f * 2, t, .02, vol * .25, d * .6, lp4); } }}
+];
+
+// 実績: 解除すると、そのゲームの曲と音色がセットで使えるようになる(番号は SONGS・KITS の並びと同じ)
+var ACH = [
+  {id:'c2',   t:'2つの面をクリア',             give:1, test:function(){ return clearCount() >= 2; }},
+  {id:'c4',   t:'4つの面をクリア',             give:2, test:function(){ return clearCount() >= 4; }},
+  {id:'c6',   t:'6つの面をクリア',             give:3, test:function(){ return clearCount() >= 6; }},
+  {id:'fast', t:'TEMPO 100 以上でクリア',      give:4, test:function(w){ return w && K.tempo >= 99.5; }},
+  {id:'bnkA', t:'BANK A の10面をぜんぶクリア', give:5, test:function(){ return CHAPTERS[0] && chapterDone(CHAPTERS[0]); }}
+];
+var GAMEN = ['', 'KROPKI', 'LAPIS', 'たわーばとる', 'PHOTON', 'Dungeon Chain'];
+SV.ach = SV.ach || {};
+function clearCount(){ return Object.keys(SV.clr).length; }
+function chapterDone(ch){ var a = -1, b = -1; STAGES.forEach(function(s, i){ if (s.id === ch.from) a = i; if (s.id === ch.to) b = i; });
+  if (a < 0) return false; for (var i=a; i<=b; i++) if (!SV.clr[STAGES[i].id]) return false; return true; }
+function achFor(type, i){ for (var j=0;j<ACH.length;j++) if (ACH[j].give === i) return ACH[j]; return null; }
+function owned(type, i){ if (i === 0) return true; var x = achFor(type, i); return !!(x && SV.ach[x.id]); }
+// 実績を調べる。新しく解除したものを返す(w=いまクリアした)
+function checkAch(w){
+  var got = [];
+  ACH.forEach(function(x){ if (!SV.ach[x.id] && x.test(w)){ SV.ach[x.id] = Date.now(); got.push(x); SET.newIt = SET.newIt || {}; SET.newIt['song' + x.give] = 1; SET.newIt['kit' + x.give] = 1; } });
+  if (got.length){ save(); saveSet(); if (window.syncTab) syncTab(); }
+  return got;
+}
+function itemName(i){ return GAMEN[i] + ' の曲と音色'; }
+function fixPick(){   // 使えない曲・音色(前の版の RELAY などを含む)を選んでいたら、はじめのものに戻す
+  if (typeof SET.song !== 'number' || !SONGS[SET.song] || !owned('song', SET.song)) SET.song = 0;
+  if (typeof SET.kit !== 'number' || !KITS[SET.kit] || !owned('kit', SET.kit)) SET.kit = 0;
+  if (SET.newIt) Object.keys(SET.newIt).forEach(function(k){ var n = +k.replace(/\D/g, ''); if (!owned('', n)) delete SET.newIt[k]; });
+  KIT = KITS[SET.kit];
+}
+if (!SET.v5){ SET.v5 = 1; SET.newIt = {}; }   // 前の版の曲・音色の NEW 印は消す
+var SONG, CB, MEL, KIT = KITS[0];
+fixPick();
+function useSong(i){ SONG = SONGS[i]; CB = SONG.CB; MEL = SONG.MEL; SONG.len = MEL.length * 16; }
+function chordAt(bar, q){ var r = CB[bar][0][1]; CB[bar].forEach(function(x){ if (x[0] <= q) r = x[1]; }); return r; }
+useSong(SET.song);
+var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[], sim:[], pat:[], want:SET.song};
+ORDER.forEach(function(k){ BGM.lv[k] = 0; });
+for (var pi=0; pi<16; pi++) BGM.pat.push(0);
+function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function bgmVol(){ return [0, .055, .085, .12][SET.bgm] || 0; }
+function bnote(a, m, t, dur, type, vol, opt){
+  opt = opt || {}; if (vol < .004 || !SET.bgm) return;
+  var kt = KIT, hz = opt.hz, sl = opt.slide, end;
+  if (opt.drum){ if (sl && kt.kHz){ hz *= kt.kHz; sl *= kt.kHz; dur *= kt.kLen; } }
+  else if (kt.v){   // 音色のセット: 楽器の役目を見て、そのゲームの音で鳴らす
+    var role = opt.pad || (type === 'triangle' && dur > .6) ? 'pad' : opt.blip ? 'lead' : m < 60 ? 'bass' : m >= 84 ? 'spark' : 'arp';
+    if (kt.v(a, m, t, dur, vol * (kt.g || 1), role, BMEL) !== false) return;
+  }
+  var o = a.createOscillator(), g = a.createGain();
+  setType(a, o, type);
+  if (opt.blip){ o.frequency.setValueAtTime(mtof(m + 12), t); o.frequency.setValueAtTime(mtof(m), t + .018); }
+  else o.frequency.setValueAtTime(hz || mtof(m), t);
+  if (sl) o.frequency.exponentialRampToValueAtTime(sl, t + dur);
+  if (opt.ring){ end = t + dur; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, end); }   // 鐘
+  else if (opt.flat){ end = t + dur; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * .3); g.gain.linearRampToValueAtTime(0, end); }   // ふわっと入ってのびる
+  else { end = t + dur; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + dur*.72); g.gain.linearRampToValueAtTime(0, end); }
+  o.connect(g); g.connect(opt.drum ? BDRM : BMEL); o.start(t); o.stop(end + .03);
+}
+function bnoise(a, t, dur, fc, vol, hp){
+  if (vol < .004 || !SET.bgm) return;
+  if (KIT.nFc){ fc = Math.min(15000, fc * KIT.nFc); vol *= KIT.nVol; }
+  var src = a.createBufferSource(); src.buffer = noiseBuf(a);
+  var f = a.createBiquadFilter(); f.type = hp ? 'highpass' : 'bandpass'; f.frequency.value = fc;
+  var g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(BDRM); src.start(t, Math.random() * (1.9 - dur), dur + .01);
+}
+var NBUF = null;   // 雑音の素は一度だけ作って使い回す(毎回作ると重い)
+function noiseBuf(a){
+  if (!NBUF){ var n = a.sampleRate * 2; NBUF = a.createBuffer(1, n, a.sampleRate); var ch = NBUF.getChannelData(0); for (var i=0;i<n;i++) ch[i] = Math.random()*2-1; }
+  return NBUF;
+}
+function bhold(row, j){ var n = 1; while (j + n < row.length && row[j + n] === -1) n++; return n; }
+/* LO-FI: サンプリングの細かさを落とす+音の段階を減らす+少し歪ませる+レコードのパチパチ。回しても音量はほぼ同じ */
+var CR = {hold:1, step:0, drive:1, comp:1, crk:0};
+function setCrush(){
+  var f = K.lofi;
+  CR.hold = 1 + 11 * Math.pow(f, 1.5);
+  CR.step = f < .02 ? 0 : 2 / Math.pow(2, 13 - 9 * Math.pow(f, 1.2));
+  CR.drive = 1 + f * 2; CR.comp = 1 / (1 + f * 1.3); CR.crk = f;
+  if (CRW) CRW.port.postMessage(CR);
+}
+// LO-FIの計算そのもの(音の専用スレッドでも、予備の処理でも同じ式)
+var CRUSH_SRC = 'function crushRun(x, y, P, M){ var h = P.hold, st = P.step, dr = P.drive, nd = Math.tanh(dr), cp = P.comp, ck = P.crk;' +
+  ' for (var i=0;i<y.length;i++){ var xi = x ? x[i] : 0; M.acc += 1;' +
+  '  if (M.acc >= h){ M.acc -= h; var v = xi; if (dr > 1.01) v = Math.tanh(v * dr) / nd; M.held = st ? Math.round(v / st) * st : v; }' +
+  '  var o = (h > 1.01 || st ? M.held : xi) * cp;' +
+  '  if (ck > .02){ if (Math.random() < .00025 * ck) M.pop = (Math.random() < .5 ? -1 : 1) * .05 * ck; o += M.pop + (Math.random()*2-1) * .0025 * ck; M.pop *= .6; }' +
+  '  y[i] = o; } }';
+var crushRun = new Function(CRUSH_SRC + ' return crushRun;')();
+var CRW = null, CRSP = null;   // CRW=音の専用スレッドで動くLO-FI / CRSP=使えない端末用の予備
+function crushOut(a){
+  setCrush();
+  // まず予備でつなぐ(画面の処理が重いと音がとぎれやすい)
+  var M = {acc:0, held:0, pop:0};
+  CRSP = a.createScriptProcessor(2048, 1, 1);
+  CRSP.onaudioprocess = function(e){ crushRun(e.inputBuffer.getChannelData(0), e.outputBuffer.getChannelData(0), CR, M); };
+  CRUSH.connect(CRSP); CRSP.connect(BGMG);
+  // 専用スレッドが使えれば乗りかえる(画面がどれだけ重くても音はとぎれない)
+  try {
+    if (!a.audioWorklet || typeof AudioWorkletNode === 'undefined') return;
+    var code = CRUSH_SRC + ' class CrushP extends AudioWorkletProcessor { constructor(){ super(); this.P = {hold:1, step:0, drive:1, comp:1, crk:0}; this.M = {acc:0, held:0, pop:0};' +
+      ' var me = this; this.port.onmessage = function(e){ me.P = e.data; }; }' +
+      ' process(i, o){ var x = i[0] && i[0][0], y = o[0][0]; crushRun(x, y, this.P, this.M); return true; } } registerProcessor("crush", CrushP);';
+    var url = URL.createObjectURL(new Blob([code], {type:'application/javascript'}));
+    // 読み込み方を2通り試す(ページの置き場所によって使えるほうが違う)
+    a.audioWorklet.addModule(url).catch(function(){ return a.audioWorklet.addModule('data:application/javascript;charset=utf-8,' + encodeURIComponent(code)); }).then(function(){
+      var n = new AudioWorkletNode(a, 'crush', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1], channelCount:1, channelCountMode:'explicit'});
+      CRW = n; n.port.postMessage(CR);
+      n.connect(BGMG); CRUSH.connect(n);
+      CRUSH.disconnect(CRSP); CRSP.disconnect(); CRSP.onaudioprocess = null; CRSP = null;
+    }).catch(function(e){ window.__wkerr = String(e); });
+  } catch (e) {}
+}
+// 盤に置いてある装置の種類 / 電気を流していて動いている装置の種類
+function placedKinds(){ var r = {}; if (G && $('game').classList.contains('on')) G.parts.concat(G.B.fixed).forEach(function(p){ r[p.k] = 1; }); return r; }
+function liveKinds(){ var r = {}; if (!G || !G.running || !G.S) return r; G.S.devs.forEach(function(d){ if (d.on) r[d.k] = 1; }); return r; }
+function hit(t, k, amp, q){ BGM.hits.push([t, k, amp]); BGM.pat[q] = 1; }
+function bgmStep(a, i, t){
+  if (i % 16 === 0 && BGM.want !== SET.song){ BGM.want = SET.song; useSong(SET.song); BGM.off = i; }   // 曲の切りかえは小節の頭で。新しい曲は1小節目から
+  var j = i - (BGM.off || 0), k = j % SONG.len, bar = k >> 4, q = k % 16, c = chordAt(bar, q), S = STEPdur(), m = MEL[bar][q];
+  var pl = placedKinds(), live = liveKinds(), np = Object.keys(live).length, hot = np > 0 || BGM.clear > 0;
+  var cyc = hot ? 1 : Math.floor(j / SONG.len) % CYCLES;
+  if (BGM.clear > 0) BGM.clear--;
+  BGM.sim.push(t); if (BGM.sim.length > 64) BGM.sim.shift();
+  BGM.pat[q] = 0;
+  // 楽器の大きさ: 置いたら0.8(すぐ鳴る)、動いたら1.0、クリア後は全部1.0
+  ORDER.forEach(function(kk){ var tg = BGM.clear > 0 || live[kk] ? 1 : pl[kk] ? .8 : 0, v = BGM.lv[kk];
+    BGM.lv[kk] = v < tg ? Math.min(tg, v + .34) : Math.max(tg, v - .2); });
+  if (BLP && q % 2 === 0) BLP.frequency.setTargetAtTime(500 + 4500 * Math.min(1, K.tone + np * .07 + (BGM.clear > 0 ? .3 : 0)), t, .08);
+  BGM.q.push([t, q]); if (BGM.q.length > 64) BGM.q.shift();
+  var L = BGM.lv, v;
+  // 土台のビート
+  if (SONG.kick(q, bar)){ bnote(a, 0, t, .11, 'triangle', .6, {hz:mtof(52), slide:38, drum:true});
+    // PUMP: キックのたびに、ドラム以外(楽器・ベース・和音)がグッと沈んで、ふくらみながら戻る
+    if (PUMP && K.pump > .01){ var dp = .9 * Math.pow(K.pump, .6); PUMP.gain.setValueAtTime(1 - dp, t); PUMP.gain.setTargetAtTime(1, t + .012, S * .9); } }
+  SONG.snr(a, t, q);
+  SONG.hat(a, t, q, cyc);
+  if (SONG.extra) SONG.extra(a, t, q, bar, c, S);
+  // PUMPのうねりが聞こえるように、のばした和音を薄く敷く(PUMPを上げるほど大きい)
+  if (K.pump > .02 && q === 0){ var pv = .02 + .05 * K.pump; bnote(a, c[0], t, S*16, 'triangle', pv, {pad:1}); bnote(a, c[1], t, S*16, 'triangle', pv*.8, {pad:1}); bnote(a, c[2], t, S*16, 'triangle', pv*.8, {pad:1}); }
+  if (K.bass){
+    if (q % 2 === 0) bnote(a, c[3] + [0, 12, 7, 12][(q/2) % 4], t, S*1.5, 'triangle', .42);
+    if (q === 0){ bnote(a, c[0], t, S*15, 'triangle', .1); bnote(a, c[1], t, S*15, 'triangle', .07); bnote(a, c[2], t, S*15, 'triangle', .08); }
+    if (q === 6 || q === 14) bnote(a, c[2] + 12, t, S*.6, 'p25', .05);
+  }
+  // 装置の楽器
+  if ((v = L.bulb)){ var r3 = (bar*16 + q) % 3; bnote(a, [c[0], c[1], c[2]][r3] + 12 + (q >= 8 && bar % 2 ? 12 : 0), t, S*.45, 'p25', .3*v); if (q % 4 === 0) hit(t, 'bulb', .6, q); }
+  if ((v = L.solar) && q % 4 === 2){ bnote(a, c[(q >> 2) % 3] + 24, t, S*.7, 'p25', .24*v); bnote(a, c[((q >> 2) + 1) % 3] + 24, t + S*.5, S*.5, 'p25', .12*v); hit(t, 'solar', 1, q); }
+  if ((v = L.fan)){ bnoise(a, t, q % 4 === 2 ? .06 : .025, 6500, (q % 2 ? .18 : .3)*v, true); if (q % 4 === 0) hit(t, 'fan', .4, q); }
+  if ((v = L.mill)){
+    if (q === 4 || q === 12){ bnoise(a, t, .02, 1500, .34*v); bnoise(a, t + .012, .02, 1500, .28*v); bnoise(a, t + .024, .08, 1300, .34*v); hit(t, 'mill', 1, q); }
+    if (q % 2 === 0 && q % 4) bnote(a, c[3] + 12, t, S*1.3, 'p50', .13*v);
+    if (bar % 4 === 3 && q >= 12) bnote(a, 0, t, .1, 'triangle', .45*v, {hz:mtof(60 - (q-12)*3), slide:mtof(45), drum:true});
+  }
+  if ((v = L.kettle) && m > 0 && cyc !== 3){
+    var d = S*bhold(MEL[bar], q)*.55;
+    if (cyc === 4) bnote(a, m - 12, t, d, 'p50', .32*v); else bnote(a, m, t, d, 'p25', .45*v, {blip:true});
+    hit(t, 'kettle', .8, q);
+  }
+  if ((v = L.sensor)){
+    if (q === 0){ bnote(a, c[1] + 12, t, S*15, 'triangle', .2*v); bnote(a, c[2] + 12, t, S*15, 'triangle', .15*v); hit(t, 'sensor', 1, q); }
+    if (m > 0 && cyc !== 3) bnote(a, m + 12, t + S, S*.5, 'p25', .09*v);
+  }
+  if (BGM.clear > 128 && q === 0 && bar % 4 === 0) bnoise(a, t, .6, 7000, .14, true);
+}
+function bgmTick(){
+  var a = AC; if (!a) return;
+  if (BGM.next < a.currentTime - .2) BGM.next = a.currentTime + .05;
+  while (BGM.next < a.currentTime + .15){
+    var S = STEPdur(), sw = (BGM.step % 2) ? S * K.swing * .66 : 0;
+    bgmStep(a, BGM.step, BGM.next + sw);
+    BGM.next += S; BGM.step++;
+  }
+}
+function bgmStart(){   // BGMがOFFでも時計は動かす(電気の流れを曲のリズムにそろえるため)
+  var a = actx(); if (!a) return;
+  BGMG.gain.cancelScheduledValues(a.currentTime); BGMG.gain.setTargetAtTime(bgmVol(), a.currentTime, .08);
+  if (BGM.timer) return;
+  BGM.next = a.currentTime + .1; BGM.timer = setInterval(bgmTick, 25);
+}
+function bgmStop(){
+  if (BGM.timer){ clearInterval(BGM.timer); BGM.timer = null; }
+  if (AC) { BGMG.gain.cancelScheduledValues(AC.currentTime); BGMG.gain.setTargetAtTime(0, AC.currentTime, .05); }
+}
+function aNow(){ return AC ? AC.currentTime - (AC.outputLatency || AC.baseLatency || 0) : 0; }   // 耳に届いている時刻
+var audioReady = false;
+document.addEventListener('pointerdown', function(){ if (!audioReady){ audioReady = true; bgmStart(); } }, true);
+document.addEventListener('visibilitychange', function(){
+  if (!AC) return;
+  if (document.hidden) AC.suspend(); else { AC.resume(); if (audioReady && !BGM.timer) bgmStart(); }
+});
+
+/* ---------- 絵 ---------- */
+var COL = {wireOff:'#5d636c', wireOn:'#f6d365', board:'#282b30', cell:'#30343a', cellW:'#33373e'};
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+// ふわっとした光。毎回グラデーションを作ると重いので、一度描いた光の絵を使い回す
+var GLOWC = {}, GLOWN = 0;
+function glow(c, x, y, r, col, a){
+  if (!(r > .5) || !(a > .003)) return;
+  var R = Math.max(2, Math.round(r)), key = col + R, sp = GLOWC[key];
+  if (!sp){
+    if (GLOWN > 300){ GLOWC = {}; GLOWN = 0; }
+    var sc = Math.min(2, (typeof DPR === 'number' ? DPR : 1)); sp = document.createElement('canvas'); sp.width = sp.height = Math.ceil(R*2*sc);
+    var q = sp.getContext('2d'), g = q.createRadialGradient(R*sc, R*sc, 0, R*sc, R*sc, R*sc);
+    g.addColorStop(0, col.replace('A', 1)); g.addColorStop(1, col.replace('A', 0));
+    q.fillStyle = g; q.fillRect(0, 0, sp.width, sp.height);
+    GLOWC[key] = sp; GLOWN++;
+  }
+  var ga = c.globalAlpha; c.globalAlpha = ga * Math.min(1, a);
+  c.drawImage(sp, x - r, y - r, r*2, r*2);
+  c.globalAlpha = ga;
+}
+// 装置を描く: s=マスの大きさ、o={on, ang, d, hot}
+function drawDev(c, k, x, y, s, o){
+  o = o || {};
+  c.save(); c.translate(x, y);
+  var on = o.on;
+  if (k === 'src'){
+    if (on) glow(c, 0, 0, s*.62, 'rgba(246,211,101,A)', .35);
+    rr(c, -s*.36, -s*.36, s*.72, s*.72, s*.14); c.fillStyle = '#3b4048'; c.fill();
+    c.lineWidth = s*.06; c.strokeStyle = on ? '#f6d365' : '#8a9099'; c.stroke();
+    c.beginPath(); c.moveTo(s*.06,-s*.27); c.lineTo(-s*.13,s*.04); c.lineTo(0,s*.04); c.lineTo(-s*.06,s*.27); c.lineTo(s*.14,-s*.05); c.lineTo(s*.01,-s*.05); c.closePath();
+    c.fillStyle = on ? '#ffe48a' : '#c9a94a'; c.fill();
+  } else if (k === 'tgt'){
+    if (on){ glow(c, 0, 0, s*.7, 'rgba(255,228,138,A)', .55);
+      c.strokeStyle = 'rgba(255,228,138,.9)'; c.lineWidth = s*.045; c.lineCap = 'round';
+      for (var i=0;i<8;i++){ var a = i*Math.PI/4 + (o.t||0)*.6; c.beginPath(); c.moveTo(Math.cos(a)*s*.4, Math.sin(a)*s*.4); c.lineTo(Math.cos(a)*s*.48, Math.sin(a)*s*.48); c.stroke(); }
+    }
+    c.beginPath(); c.arc(0, 0, s*.33, 0, 7); c.fillStyle = '#3b4048'; c.fill();
+    c.lineWidth = s*.06; c.strokeStyle = on ? '#ffe48a' : '#b9bec6'; c.stroke();
+    c.beginPath(); c.arc(0, 0, s*.17, 0, 7); c.fillStyle = on ? '#fff1b8' : '#555b64'; c.fill();
+    if (!on){ c.lineWidth = s*.035; c.strokeStyle = '#b9bec6'; c.beginPath(); c.arc(0,0,s*.24,0,7); c.stroke(); }
+  } else if (k === 'block'){
+    // れんがの壁: マスいっぱいの、盛り上がったかたまり
+    c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, -s*.47, -s*.43, s*.94, s*.92, s*.1); c.fill();
+    rr(c, -s*.47, -s*.47, s*.94, s*.9, s*.1); c.fillStyle = '#8c5f4e'; c.fill();
+    c.save(); c.clip();
+    var bh = s*.9/3, top = -s*.47;
+    for (var rw=0; rw<3; rw++){
+      var y0 = top + rw*bh, off = rw % 2 ? -s*.235 : 0;
+      for (var bx=-2; bx<=2; bx++){
+        var x0 = off + bx*s*.47 - s*.235;
+        c.fillStyle = (rw + bx) % 2 ? '#94654f' : '#86594a';
+        rr(c, x0 + s*.02, y0 + s*.02, s*.47 - s*.04, bh - s*.04, s*.03); c.fill();
+        c.fillStyle = 'rgba(255,214,190,.16)'; c.fillRect(x0 + s*.04, y0 + s*.025, s*.47 - s*.08, s*.03);
+      }
+    }
+    c.restore();
+    rr(c, -s*.47, -s*.47, s*.94, s*.9, s*.1); c.lineWidth = s*.035; c.strokeStyle = '#5b3d32'; c.stroke();
+  } else if (k === 'bulb'){
+    if (on) glow(c, 0, -s*.06, s*.62, 'rgba(255,228,138,A)', .6);
+    c.fillStyle = '#8a9099'; rr(c, -s*.12, s*.17, s*.24, s*.17, s*.04); c.fill();
+    c.strokeStyle = '#6b717a'; c.lineWidth = s*.03; c.beginPath(); c.moveTo(-s*.12, s*.23); c.lineTo(s*.12, s*.23); c.moveTo(-s*.12, s*.29); c.lineTo(s*.12, s*.29); c.stroke();
+    c.beginPath(); c.arc(0, -s*.06, s*.25, Math.PI*.78, Math.PI*2.22); c.closePath();
+    c.fillStyle = on ? '#fff1b0' : 'rgba(216,221,227,.18)'; c.fill();
+    c.lineWidth = s*.045; c.strokeStyle = on ? '#ffe48a' : '#c9ced5'; c.stroke();
+    c.strokeStyle = on ? '#e8a83a' : '#9aa0a8'; c.lineWidth = s*.03; c.beginPath(); c.moveTo(-s*.07, s*.12); c.lineTo(-s*.05,-s*.06); c.lineTo(0,-s*.12); c.lineTo(s*.05,-s*.06); c.lineTo(s*.07, s*.12); c.stroke();
+  } else if (k === 'solar'){
+    if (on) glow(c, 0, 0, s*.62, 'rgba(246,211,101,A)', .35);
+    c.fillStyle = '#6b717a'; c.fillRect(-s*.03, s*.18, s*.06, s*.18); c.fillRect(-s*.16, s*.32, s*.32, s*.05);
+    rr(c, -s*.36, -s*.28, s*.72, s*.48, s*.05); c.fillStyle = o.lit ? '#3d6aa8' : '#284a78'; c.fill();
+    c.lineWidth = s*.035; c.strokeStyle = o.lit ? '#ffe48a' : '#7fa7d9'; c.stroke();
+    c.lineWidth = s*.02; c.strokeStyle = 'rgba(160,195,240,.6)'; c.beginPath();
+    for (var q=1;q<4;q++){ c.moveTo(-s*.36 + q*s*.18, -s*.28); c.lineTo(-s*.36 + q*s*.18, s*.2); }
+    c.moveTo(-s*.36, -s*.04); c.lineTo(s*.36, -s*.04); c.stroke();
+    if (o.lit){ c.fillStyle = 'rgba(255,244,190,.45)'; rr(c, -s*.36, -s*.28, s*.72, s*.48, s*.05); c.fill(); }
+  } else if (k === 'fan'){
+    var d = o.d || 1;
+    if (on) glow(c, 0, 0, s*.55, 'rgba(190,225,255,A)', .25);
+    c.fillStyle = '#6b717a'; c.fillRect(-s*.04, s*.2, s*.08, s*.14); c.fillRect(-s*.17, s*.32, s*.34, s*.06);
+    c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); c.fillStyle = '#3b4048'; c.fill();
+    c.save(); c.translate(0, -s*.03); c.rotate(o.ang || 0);
+    c.fillStyle = on ? '#cfe8ff' : '#aab3bd';
+    for (var b=0;b<3;b++){ c.rotate(Math.PI*2/3); c.beginPath(); c.ellipse(0, -s*.12, s*.075, s*.12, 0, 0, 7); c.fill(); }
+    c.restore();
+    c.beginPath(); c.arc(0, -s*.03, s*.27, 0, 7); c.lineWidth = s*.045; c.strokeStyle = '#9aa0a8'; c.stroke();
+    c.beginPath(); c.arc(0, -s*.03, s*.05, 0, 7); c.fillStyle = '#e8e6e1'; c.fill();
+    // 向きの矢印
+    c.fillStyle = '#f2c14e'; c.beginPath();
+    c.moveTo(d*s*.47, -s*.03); c.lineTo(d*s*.35, -s*.14); c.lineTo(d*s*.35, s*.08); c.closePath(); c.fill();
+  } else if (k === 'mill'){
+    if (on) glow(c, 0, -s*.06, s*.55, 'rgba(246,211,101,A)', .35);
+    c.strokeStyle = '#8a9099'; c.lineWidth = s*.06; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -s*.06); c.lineTo(0, s*.38); c.stroke();
+    c.save(); c.translate(0, -s*.06); c.rotate(o.ang || 0);
+    var cols = ['#e8e6e1','#7fc8c0','#e8e6e1','#f0a27a'];
+    for (var m=0;m<4;m++){ c.rotate(Math.PI/2); c.beginPath(); c.moveTo(0,0); c.lineTo(0, -s*.3); c.lineTo(s*.16, -s*.14); c.closePath(); c.fillStyle = cols[m]; c.fill(); }
+    c.restore();
+    c.beginPath(); c.arc(0, -s*.06, s*.045, 0, 7); c.fillStyle = '#f2c14e'; c.fill();
+  } else if (k === 'kettle'){
+    if (on) glow(c, 0, s*.22, s*.5, 'rgba(255,138,92,A)', .45);
+    c.lineWidth = s*.045; c.strokeStyle = '#9aa0a8';
+    c.beginPath(); c.arc(0, -s*.14, s*.14, Math.PI*1.1, Math.PI*1.9); c.stroke();
+    c.beginPath(); c.moveTo(s*.2, s*.02); c.lineTo(s*.38, -s*.16); c.lineTo(s*.4, -s*.11); c.lineTo(s*.26, s*.12); c.closePath(); c.fillStyle = '#b9bec6'; c.fill();
+    c.beginPath(); c.moveTo(-s*.26, s*.3); c.quadraticCurveTo(-s*.32, -s*.12, 0, -s*.12); c.quadraticCurveTo(s*.32, -s*.12, s*.26, s*.3); c.closePath();
+    c.fillStyle = '#c9ced5'; c.fill();
+    c.fillStyle = on ? '#ff8a5c' : '#7a8089'; rr(c, -s*.3, s*.27, s*.6, s*.08, s*.03); c.fill();
+    c.beginPath(); c.arc(0, -s*.13, s*.04, 0, 7); c.fillStyle = '#6b717a'; c.fill();
+  } else if (k === 'sensor'){
+    if (on) glow(c, 0, 0, s*.6, 'rgba(160,225,255,A)', .45);
+    c.fillStyle = '#6b717a'; c.fillRect(-s*.035, -s*.36, s*.07, s*.16);
+    c.beginPath(); c.moveTo(-s*.36, s*.2); c.quadraticCurveTo(-s*.32, -s*.24, 0, -s*.24); c.quadraticCurveTo(s*.32, -s*.24, s*.36, s*.2); c.closePath();
+    c.fillStyle = o.hot ? '#5b8fb3' : '#3e5f7a'; c.fill();
+    c.lineWidth = s*.045; c.strokeStyle = on ? '#bfe9ff' : '#8fb8d6'; c.stroke();
+    c.fillStyle = on ? '#bfe9ff' : 'rgba(170,205,230,.7)';
+    for (var z=-1;z<=1;z++){ c.beginPath(); c.arc(z*s*.13, s*.06, s*.035, 0, 7); c.fill(); }
+    c.beginPath(); c.arc(0, -s*.08, s*.035, 0, 7); c.fill();
+  } else if (k === 'wire'){
+    c.strokeStyle = COL.wireOff; c.lineWidth = s*.14; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-s*.45, 0); c.lineTo(s*.45, 0); c.stroke();
+    c.beginPath(); c.arc(0, 0, s*.12, 0, 7); c.fillStyle = '#7b818a'; c.fill();
+  }
+  c.restore();
+}
+function iconCanvas(cv, k, px, o){
+  px = px || 54; cv.width = px*DPR; cv.height = px*DPR;
+  var c = cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,px,px);
+  drawDev(c, k, px/2, px/2, px*.92, o || {});
+}
+
+/* ---------- 画面 ---------- */
+function show(id){ Array.prototype.forEach.call(document.querySelectorAll('.screen'), function(s){ s.classList.toggle('on', s.id === id); }); }
+function openOv(id){ $(id).classList.add('on'); }
+Array.prototype.forEach.call(document.querySelectorAll('.ov'), function(ov){
+  ov.addEventListener('click', function(e){ if (e.target === ov || e.target.hasAttribute('data-close')) ov.classList.remove('on'); });
+});
+if (/github\.io$/.test(location.hostname)) $('hPortal').classList.remove('hidden');
+
+function stageNo(i){ // 章-面
+  for (var c=0;c<CHAPTERS.length;c++){
+    var a = idxOf(CHAPTERS[c].from), b = idxOf(CHAPTERS[c].to);
+    if (i >= a && i <= b) return {ch:CHAPTERS[c].n, no:i-a+1};
+  }
+  return {ch:1, no:i+1};
+}
+function idxOf(id){ for (var i=0;i<STAGES.length;i++) if (STAGES[i].id === id) return i; return -1; }
+function cleared(i){ return !!SV.clr[STAGES[i].id]; }
+function isOpen(i){ // 解いていない面は、先頭から3つずつ開く
+  if (cleared(i)) return true;
+  var n = 0;
+  for (var j=0;j<STAGES.length;j++){ if (cleared(j)) continue; if (j === i) return n < 3; n++; }
+  return false;
+}
+function nextUnsolved(){ for (var i=0;i<STAGES.length;i++) if (!cleared(i)) return i; return -1; }
+
+function renderHome(){
+  var tot = STAGES.length, cl = 0;
+  for (var i=0;i<tot;i++) if (cleared(i)) cl++;
+  $('homeStat').textContent = '⚡ ' + cl + ' / ' + tot + (SET.newIt && Object.keys(SET.newIt).length ? '　🔓 新しい曲・音色 → FX' : '');
+  var seen = lsGet(VER_KEY, '');
+  $('ver').textContent = 'v' + VERSION + (seen !== VERSION ? '・更新内容を見る' : '');
+  $('ver').classList.toggle('new', seen !== VERSION);
+  var nu = nextUnsolved(), last = idxOf(SV.last || '');
+  var go = (last >= 0 && !cleared(last)) ? last : nu;
+  if (go < 0){ $('hCont').innerHTML = '⚡ ぜんぶクリア！'; $('hCont').dataset.i = ''; }
+  else { var sn = stageNo(go); $('hCont').innerHTML = '▶ ' + bankName(sn) + (cl ? ' から' : ' はじめる'); $('hCont').dataset.i = go; }
+  var html = '';
+  CHAPTERS.forEach(function(ch){
+    var a = idxOf(ch.from), b = idxOf(ch.to), done = 0;
+    for (var i=a;i<=b;i++) if (cleared(i)) done++;
+    html += '<div class="chap"><div class="chapHead"><span class="bk">BANK</span><span class="no">' + String.fromCharCode(64 + ch.n) + '</span>';
+    ch.icons.forEach(function(k){ html += '<canvas data-ico="' + k + '"></canvas>'; });
+    html += '<span class="pr">' + done + ' / ' + (b-a+1) + '</span></div><div class="lvGrid">';
+    for (i=a;i<=b;i++){
+      var cls = cleared(i) ? 'cl' : (!isOpen(i) ? 'lk' : (i === go ? 'go' : ''));
+      html += '<button class="' + cls + '" data-i="' + i + '">' + (i-a+1) + (cleared(i) ? '<span class="ck"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#2a2418" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + '</button>';
+    }
+    html += '</div></div>';
+  });
+  $('chaps').innerHTML = html;
+  Array.prototype.forEach.call($('chaps').querySelectorAll('canvas[data-ico]'), function(cv){ iconCanvas(cv, cv.dataset.ico, 30); });
+  Array.prototype.forEach.call($('chaps').querySelectorAll('button[data-i]'), function(b){
+    b.onclick = function(){ startStage(+b.dataset.i); };
+  });
+  drawLogo();
+}
+function drawLogo(){
+  var cv = $('logoArt'), w = 220, h = 54; cv.width = w*DPR; cv.height = h*DPR;
+  var c = cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0);
+  c.strokeStyle = COL.wireOn; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(34, 27); c.lineTo(86, 27); c.stroke();
+  c.beginPath(); c.moveTo(134, 27); c.lineTo(186, 27); c.stroke();
+  c.save(); c.globalCompositeOperation = 'lighter';
+  var g = c.createLinearGradient(110, 0, 168, 0); g.addColorStop(0, 'rgba(255,228,138,.65)'); g.addColorStop(1, 'rgba(255,228,138,0)');
+  c.fillStyle = g; c.fillRect(110, 21, 58, 12); c.restore();
+  drawDev(c, 'src', 22, 27, 40, {on:true});
+  drawDev(c, 'bulb', 100, 27, 42, {on:true});
+  drawDev(c, 'solar', 134, 27, 40, {on:true, lit:true});
+  drawDev(c, 'tgt', 198, 27, 40, {on:true});
+}
+
+$('hCont').onclick = function(){ if (this.dataset.i !== '') startStage(+this.dataset.i); };
+$('hSet').onclick = function(){ syncSet(); openOv('setOv'); };
+$('hHelp').onclick = $('gHelp').onclick = function(){ openOv('helpOv'); };
+$('ver').onclick = $('stVer').onclick = function(){ showUpdates(); };
+$('gBack').onclick = function(){ leaveGame(); };
+
+function showUpdates(){
+  var h = '';
+  UPDATES.forEach(function(u, i){
+    var body = '<ul>' + u.t.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    if (i === 0) h += '<h3>✨ ' + u.d + '(v' + u.v + ')</h3>' + body;
+    else h += '<details><summary>' + u.d + '(v' + u.v + ')</summary>' + body + '</details>';
+  });
+  $('updList').innerHTML = h;
+  lsSet(VER_KEY, VERSION); $('stVerNew').classList.remove('on');
+  openOv('updOv'); renderHome();
+}
+function syncSet(){
+  $('stVerNo').textContent = VERSION;
+  $('stVerNew').classList.toggle('on', lsGet(VER_KEY, '') !== VERSION);
+  Array.prototype.forEach.call(document.querySelectorAll('#setOv .seg'), function(seg){
+    Array.prototype.forEach.call(seg.children, function(b){ b.classList.toggle('on', String(SET[seg.dataset.k]) === b.dataset.v); });
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll('#setOv .seg'), function(seg){
+  Array.prototype.forEach.call(seg.children, function(b){
+    b.onclick = function(){
+      if (seg.dataset.k === 'share'){ TKCS.setShare(b.dataset.v === '1', function(){ csSync(); saveSet(); syncSet(); }); return; }   // ゲームポータル・ほかのゲームと共通。オンにするには同意が先
+      SET[seg.dataset.k] = +b.dataset.v; saveSet(); syncSet(); if (seg.dataset.k === 'se' && SET.se) SFX.place(); if (seg.dataset.k === 'vib') vib(30); if (seg.dataset.k === 'bgm'){ audioReady = true; bgmStart(); } };
+  });
+});
+function ask(title, tx, ok, fn){
+  $('cfmTitle').textContent = title; $('cfmTx').textContent = tx; $('cfmOk').textContent = ok;
+  $('cfmOk').onclick = function(){ $('cfmOv').classList.remove('on'); fn(); };
+  openOv('cfmOv');
+}
+$('resetBtn').onclick = function(){
+  ask('記録のリセット', 'クリアの記録と、途中の配置を消します', 'リセット', function(){
+    SV = {clr:{}, wip:{}, flip:{}, ins:{}, ach:SV.ach || {}}; save(); renderHome(); $('setOv').classList.remove('on');
+  });
+};
+$('wipeBtn').onclick = function(){
+  ask('すべて初期化', '記録と設定をすべて消して、はじめの状態に戻します', '初期化', wipeAll);
+};
+function wipeAll(){   // 共通の同意(tkcy3_…)は消さない(ほかのゲームと同じ)
+  wiping = true;
+  try { [SAVE_KEY, SET_KEY, VER_KEY].forEach(function(k){ localStorage.removeItem(k); }); } catch(e){}
+  location.reload();
+}
+Array.prototype.forEach.call(document.querySelectorAll('#helpOv canvas[data-ico]'), function(cv){ iconCanvas(cv, cv.dataset.ico, 40); });
+
+/*TKCS-BEGIN*/
+/* ===== プレイ記録の送信の同意（tkcy3.github.io の全ゲーム共通。どのゲームにも同じものが入っています） =====
+   - 答えは1つだけ保存し、ポータルとすべてのゲームで共有する（どこで答えても全部に反映）
+   - 送る内容が増えたら CS_VER を上げる。前の版で「同意」していた人には、新しい内容で1回だけ聞き直す
+     （「送信しない」と答えた人には聞き直さない）
+   - 同意していても、設定でオフ（tkcy3_share='0'）なら送らない
+   - 答えたとき・設定を切り替えたとき・ホーム画面に追加して使い始めたときは、ゲームポータルのシートに1行残す
+     （「送信しない」・オフにしたときは、そのことと、どのアプリで選んだかだけ。端末番号などは付けない）
+   - 電波がないときの記録はスマホにためておき（tkcy3_q、最大200件）、つながったら送る。
+     遊んだ時刻は qt に入る（フォームの受信時刻は「送れた時刻」になるため）。同意をやめた人の、ためていた記録は捨てる */
+var TKCS = (function(){
+  var KEY = 'tkcy3_consent_v1', SHARE = 'tkcy3_share', CS_VER = 5;
+  var ITEMS = [
+    ['Dungeon Chain', '冒険の記録（職業・到達した階・ターン数・レベル・倒した数・最長チェーン・覚えたスキルや強化・倒された相手 など）'],
+    ['KROPKI', '問題をクリアしたときの記録（サイズ・難しさ・問題番号・タイム・チェックの回数）'],
+    ['LAPIS', 'ゲームが終わったときの記録（点数・いちばん大きい星・手数・最大連鎖・選んだ加護・KEEPとワームホールを使った回数・プレイ時間）'],
+    ['たわーばとる', 'ゲームが終わったときの記録（遊び方・お題・画像のさがし先・積んだ数・とどいた高さ・勝ち負け・まわした回数・プレイ時間）'],
+    ['PHOTON', 'ゲームが終わったときの記録（点数・到達した深さ・倒した数・かすった回数・最高の準位・被弾の回数・プレイ時間）'],
+    ['VOLTA', '面をクリアしたときの記録（面の番号・はじめてのクリアか・電気を流した回数・戻した回数・かかった時間・選んでいた曲と音色・TEMPO）'],
+    ['ゲームポータル', 'どのゲームを開いたか']
+  ];
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function rec(){ try { return JSON.parse(lsGet(KEY) || 'null'); } catch(e) { return null; } }
+  function write(ok){ lsSet(KEY, JSON.stringify({v:CS_VER, ok:ok ? 1 : 0, at:Date.now()})); lsSet(SHARE, ok ? '1' : '0'); }
+  function agreed(){ var c = rec(); return !!(c && c.ok && (c.v || 1) >= CS_VER); }
+  function needAsk(){ var c = rec(); return !c || (c.ok && (c.v || 1) < CS_VER); }
+  function on(){ return agreed() && lsGet(SHARE) !== '0'; }
+  /* ---- the few lines about the agreement itself, kept on the game portal's sheet ---- */
+  var META_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSenbltEWiWROUqsu99Ciqdh7uCLVHBIC84yF_Ad0k8K8kuF9g/formResponse', META_ENTRY = 'entry.20824307';
+  function appName(){ var m = location.pathname.match(/^\/([^\/]+)\//); return m ? m[1] : 'portal'; }
+  function viaPortal(){ try { return sessionStorage.getItem('tkcy3_portal') === '1'; } catch(e) { return false; } }
+  function inApp(){ try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch(e) { return false; } }
+  function devId(){ var v = lsGet('tkcy3_dev'); if (!v) { v = Math.random().toString(36).slice(2, 10); lsSet('tkcy3_dev', v); } return v; }
+  /* ---- sending: right away when online, otherwise kept on the phone until the connection is back ---- */
+  var QK = 'tkcy3_q';
+  function qGet(){ try { return JSON.parse(lsGet(QK) || '[]'); } catch(e) { return []; } }
+  function qSet(a){ lsSet(QK, JSON.stringify(a.slice(-200))); }
+  function rawSend(url, b){
+    var ok = false; try { ok = navigator.sendBeacon && navigator.sendBeacon(url, new URLSearchParams(b)); } catch(e) {}
+    if (!ok) { try { fetch(url, {method:'POST', mode:'no-cors', body:new URLSearchParams(b), keepalive:true}).catch(function(){}); } catch(e) {} }
+  }
+  function stamp(b){   // the time it was played, for records that are sent later
+    var out = new URLSearchParams();
+    new URLSearchParams(b).forEach(function(v, k){ try { var o = JSON.parse(v); if (o && typeof o === 'object' && !o.qt) { o.qt = new Date().toISOString(); v = JSON.stringify(o); } } catch(e) {} out.append(k, v); });
+    return out.toString();
+  }
+  /* post(url, body): a game's play record. always: true for the few lines about the agreement itself */
+  function post(url, body, always){
+    var b = String(body);
+    if (navigator.onLine === false) { var q = qGet(); q.push({u:url, b:stamp(b), a:always ? 1 : 0}); qSet(q); return; }
+    rawSend(url, b);
+  }
+  function flush(){
+    if (navigator.onLine === false) return;
+    var q = qGet(); if (!q.length) return; lsSet(QK, '[]');
+    q.forEach(function(x){ if (x.a || on()) rawSend(x.u, x.b); });   // records of someone who has since said no are dropped
+  }
+  try { addEventListener('online', flush); } catch(e) {}
+  setTimeout(flush, 2500);
+  function report(o, anon){   // anon: "送信しない" — only what was chosen and where, nothing that identifies the phone
+    try {
+      o.cs = CS_VER; o.at = appName();
+      if (!anon) { o.id = devId(); o.inst = inApp() ? 1 : 0; o.via = viaPortal() ? 'portal' : 'self'; }
+      var body = new URLSearchParams(); body.append(META_ENTRY, JSON.stringify(o)); post(META_URL, body, true);
+    } catch(e) {}
+  }
+  /* "installed": the first time this app is used from the home screen (or from the portal app) after agreeing */
+  function instCheck(){
+    if (!on() || !inApp()) return;
+    var k = 'tkcy3_inst_' + (viaPortal() ? 'portal' : appName());
+    if (lsGet(k)) return; lsSet(k, String(Date.now())); report({ev:'installed'});
+  }
+  try { addEventListener('appinstalled', function(){ if (on()) report({ev:'install'}); }); } catch(e) {}
+  setTimeout(instCheck, 1500);
+  /* a game that kept its own answer before the shared one existed: adopt it (an old "yes" is asked again once) */
+  function adopt(ok){ if (rec() || ok === undefined || ok === null) return; lsSet(KEY, JSON.stringify({v:1, ok:ok ? 1 : 0, at:Date.now()})); }
+  var css = '#tkcsOv{position:fixed;inset:0;z-index:99999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);padding:env(safe-area-inset-top) 0 0;font-family:inherit}'
+    + '#tkcsOv.on{display:flex}'
+    + '#tkcsOv .tkcs{width:100%;max-width:520px;max-height:92%;overflow-y:auto;box-sizing:border-box;padding:22px 20px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fbf8f2;color:#2d2c2a;text-align:left;-webkit-overflow-scrolling:touch}'
+    + '#tkcsOv h2{margin:0 0 10px;font-size:20px;text-align:center}'
+    + '#tkcsOv p{margin:0 0 6px;font-size:15px;line-height:1.65}'
+    + '#tkcsOv h3{margin:14px 0 4px;font-size:15.5px;color:#a8741a}'
+    + '#tkcsOv ul{margin:0;padding-left:1.25em;font-size:14.5px;line-height:1.65}'
+    + '#tkcsOv li b{font-weight:800}'
+    + '#tkcsOv label{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-size:16px;font-weight:700}'
+    + '#tkcsOv label input{width:24px;height:24px;margin:0;accent-color:#c98f3a}'
+    + '#tkcsOv button{display:block;width:100%;border:0;font:inherit;cursor:pointer}'
+    + '#tkcsOv .y{height:54px;border-radius:14px;background:#c98f3a;color:#fff;font-size:18px;font-weight:800}'
+    + '#tkcsOv .y:disabled{opacity:.4}'
+    + '#tkcsOv .n{margin-top:6px;padding:12px;background:none;color:#7a7670;font-size:15px;text-decoration:underline}'
+    + '@media (prefers-color-scheme:dark){#tkcsOv .tkcs{background:#2f3338;color:#eceae5}#tkcsOv h3{color:#e0b060}#tkcsOv .n{color:#a5aab2}}';
+  var ov = null, after = null;
+  function build(){
+    if (ov) return;
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    ov = document.createElement('div'); ov.id = 'tkcsOv';
+    ov.innerHTML = '<div class="tkcs" role="dialog" aria-modal="true">'
+      + '<h2>📝 プレイ記録の送信について</h2>'
+      + '<p>より遊びやすいゲームにするため、プレイの記録を作者に送らせてください。集めた記録は<b>ゲームの調整・改善のためだけ</b>に使います。</p>'
+      + '<p>ここでの答えは、ゲームポータルとすべてのゲームに共通です。</p>'
+      + '<h3>送る内容</h3><ul>' + ITEMS.map(function(x){ return '<li><b>' + x[0] + '</b>：' + x[1] + '</li>'; }).join('')
+      + '<li>ゲームのバージョン、ホーム画面に追加して遊んでいるかどうか、端末ごとにランダムに作られる番号（同じ端末の記録をまとめるためのもので、あなた個人とは結びつきません）</li></ul>'
+      + '<h3>送らないもの</h3><ul><li>名前（冒険者名・ネット対戦の名前もふくむ）・メールアドレス・電話番号・位置情報など、個人を特定できる情報</li>'
+      + '<li>チャットの中身・写真・連絡先・ほかのアプリなど、端末の中の情報</li></ul>'
+      + '<h3>そのほか</h3><ul><li>記録を第三者に渡すことはありません</li><li>送るかどうかは、設定からいつでも変えられます</li><li>送らない場合も、ゲームはすべて同じように遊べます</li><li>「送信しない」を選んだときや設定でオフにしたときは、そう選んだことと、どのゲームで選んだかだけを記録します（端末番号など、ほかの情報は送りません）</li></ul>'
+      + '<label><input type="checkbox" id="tkcsChk"><span>上記の内容を確認しました</span></label>'
+      + '<button class="y" id="tkcsYes" disabled>同意して送信する</button>'
+      + '<button class="n" id="tkcsNo">送信しない</button></div>';
+    document.body.appendChild(ov);
+    var chk = ov.querySelector('#tkcsChk'), yes = ov.querySelector('#tkcsYes');
+    chk.onchange = function(){ yes.disabled = !chk.checked; };
+    yes.onclick = function(){ if (chk.checked) done(true); };
+    ov.querySelector('#tkcsNo').onclick = function(){ done(false); };
+  }
+  function done(ok){
+    var prev = rec(), wasOn = on();
+    write(ok); ov.classList.remove('on');
+    if (ok && !wasOn) { report({ev:'consent', ok:1}); instCheck(); }
+    else if (!ok && !(prev && prev.ok === 0)) report({ev:'consent', ok:0}, true);
+    var f = after; after = null;
+    try { document.dispatchEvent(new CustomEvent('tkcs', {detail:{ok:ok}})); } catch(e) {}
+    if (f) f(ok);
+  }
+  /* show the agreement. after(ok) runs when it is answered */
+  function open(cb){
+    build(); after = cb || null;
+    var a = agreed(), chk = ov.querySelector('#tkcsChk');
+    chk.checked = a; ov.querySelector('#tkcsYes').disabled = !a;
+    ov.querySelector('.tkcs').scrollTop = 0; ov.classList.add('on');
+  }
+  /* the settings switch. Turning it on without an agreement opens the agreement first */
+  function setShare(want, cb){
+    if (want && !agreed()) { open(function(ok){ if (cb) cb(ok); }); return; }
+    var was = on(); lsSet(SHARE, want ? '1' : '0');
+    if (was && !want) report({ev:'consent', ok:0, how:'off'}, true);
+    else if (!was && want) { report({ev:'consent', ok:1, how:'on'}); instCheck(); }
+    if (cb) cb(want);
+  }
+  return {ver:CS_VER, agreed:agreed, needAsk:needAsk, on:on, open:open, setShare:setShare, adopt:adopt, post:post};
+})();
+/*TKCS-END*/
+/* プレイ記録の同意は共通のもの(TKCS)。SET.share はその写し */
+function csSync(){ SET.share = TKCS.on() ? 1 : 0; }
+TKCS.adopt(null); csSync();
+document.addEventListener('tkcs', function(){ csSync(); saveSet(); syncSet(); });
+function openConsent(after){ TKCS.open(function(){ if (after) after(); }); }
+$('csInfo').onclick = function(){ openConsent(syncSet); };
+
+/* ---------- プレイ記録: 面をクリアするたびに1行、作者のGoogleフォームへ(→ 共有スプレッドシートの「VOLTA」シート)。設定でオフにできる ---------- */
+var SHARE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe_YqFiieYlQN7lm4tDHV8AzB8ZJyP3gf7DxfpntChEDxKfPA/formResponse', SHARE_ENTRY = 'entry.1265540231';   // フォーム「VOLTA ログ」→「自作ゲーム ログ」の「VOLTA」シート
+function devId(){ if (!SET.dev){ SET.dev = Math.random().toString(36).slice(2, 10); saveSet(); } return SET.dev; }
+function shareClear(first){
+  if (!SHARE_URL || !TKCS.on() || !G) return;
+  try {
+    var d = {v:VERSION, id:devId(), ev:'clear', st:G.st.id, no:(function(n){ return n.ch + '-' + n.no; })(stageNo(G.i)), first:first ? 1 : 0, runs:G.runs || 0, undo:G.undos || 0,
+             sec:Math.round((performance.now() - G.t0) / 1000), parts:G.parts.length, song:SONGS[SET.song].id, kit:KITS[SET.kit].id,
+             tempo:Math.round(K.tempo), clears:clearCount(), app:isApp() ? 1 : 0};
+    var body = new URLSearchParams(); body.append(SHARE_ENTRY, JSON.stringify(d));
+    TKCS.post(SHARE_URL, body);   // 電波がないときはスマホにためて、つながったら送る
+  } catch(e){}
+}
+
+/* ---------- ホーム画面に追加(GitHub Pages のときだけ。ほかのゲームと同じ) ---------- */
+var A2H = null;
+function canInstall(){ return /github\.io$/.test(location.hostname) || location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname); }
+function isApp(){ try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch(e) { return false; } }
+function refreshA2H(){
+  $('a2hChip').classList.toggle('hidden', !canInstall() || isApp() || !!SET.a2h || clearCount() < 1);
+  $('a2hRow').classList.toggle('hidden', !canInstall() || isApp());
+}
+addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); A2H = e; refreshA2H(); });
+addEventListener('appinstalled', function(){ A2H = null; SET.a2h = 1; saveSet(); refreshA2H(); instDone(); });
+var INSTALLED = false;
+try { navigator.getInstalledRelatedApps && navigator.getInstalledRelatedApps().then(function(a){ INSTALLED = a.length > 0; }).catch(function(){}); } catch(e) {}
+function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),v=+((u.match(/Version\/(\d+)/)||[])[1]||0),c,n,s='⬆️ 共有',h='➕ ホーム画面に追加';
+  /* iPhoneのボタンの場所はブラウザと表示の設定で変わるので、開いているブラウザに合わせて案内する */
+  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/.test(u)||!/Safari\//.test(u)){c=['🧭 Safariで開く'];n='アプリの中で開いたページは追加できません。⋯ などから Safari か Chrome で開き直してください';}
+  else if(/CriOS/.test(u)){c=[s,h];n='Chromeは、アドレスバーの右の ⬆️ から';}
+  else if(/EdgiOS|FxiOS/.test(u)){c=[s,h];n='ブラウザの ⬆️（共有）から';}
+  else if(pad){c=[s,h];n='Safariの上の ⬆️ から';}
+  else if(v>=26){c=['⋯',s,h];n='Safariの右下の ⋯ から<br>⬆️ が見えていれば、⬆️ からでもOK';}
+  else{c=[s,h];n='Safariの下の ⬆️ から';}
+  return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
+function isIos(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function instSteps(){ return isIos() ? a2hIos('<i>›</i>', ' class="a2note"') : '<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>'; }
+function instDone(){
+  if ($('instOv').classList.contains('hidden')) return;
+  $('instGo').classList.add('hidden');
+  $('instSteps').innerHTML = '<div class="a2h"><b>✅ 追加しました</b></div><p class="a2note">ホーム画面の VOLTA のアイコンから開いてください</p>';
+  $('instSkip').textContent = 'このままブラウザで遊ぶ';
+}
+function instShow(){
+  if (!canInstall() || isApp()) return false;
+  try { if (sessionStorage.getItem('tkcy3_portal')) return false; } catch(e) {}   // ゲームポータルから来たときは、ポータルの側で案内している
+  $('instOv').classList.remove('hidden');
+  return true;
+}
+$('instGo').onclick = function(){
+  SET.a2h = 1; saveSet();
+  if (A2H){ var e = A2H; A2H = null; e.prompt();
+    e.userChoice.then(function(r){ if (r && r.outcome === 'accepted') instDone(); else $('instSteps').innerHTML = instSteps(); }).catch(function(){}); return; }
+  $('instSteps').innerHTML = INSTALLED ? '<div class="a2h"><b>✅ もう入っています</b></div><p class="a2note">ホーム画面かアプリ一覧の VOLTA から開いてください</p>' : instSteps();
+};
+$('instSkip').onclick = function(){ $('instOv').classList.add('hidden'); bootNext(); };
+function showAddHome(){
+  SET.a2h = 1; saveSet(); refreshA2H(); $('setOv').classList.remove('on');
+  if (A2H){ var e = A2H; A2H = null; e.prompt(); e.userChoice.then(function(){ refreshA2H(); }).catch(function(){}); return; }
+  $('a2hSteps').innerHTML = INSTALLED ? '<div class="a2h"><b>✅ もう入っています</b></div>' : instSteps();
+  openOv('a2hOv');
+}
+$('a2hGo').onclick = showAddHome;
+$('a2hSet').onclick = showAddHome;
+$('a2hX').onclick = function(){ SET.a2h = 1; saveSet(); refreshA2H(); };
+/* 起動の流れ: (ホーム画面に追加の案内) → 記録送信の同意 */
+function bootNext(){ if (TKCS.needAsk()) openConsent(null); }
+
+/* ---------- BGMワンタップ(全ゲーム共通): 設定・遊び方ボタンのすぐ左の♪。押すとBGMだけ消える／もう一度で戻る(音量は覚えておく) ---------- */
+var BGM1 = {on:function(){ return !!SET.bgm; },
+  toggle:function(){ if (SET.bgm){ SET.bgmLast = SET.bgm; SET.bgm = 0; } else SET.bgm = SET.bgmLast || 2; saveSet(); audioReady = true; bgmStart(); syncSet(); },
+  place:function(mk){ var h = $('hHelp'); h.parentNode.insertBefore(mk('icoBtn'), h); var g = $('gHelp'); g.parentNode.insertBefore(mk('icoBtn'), g); }};
+(function(){
+  var NOTE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="sl" d="M3.5 3.5l17 17"/></svg>';
+  var st=document.createElement('style');st.textContent='.bgm1{display:flex;align-items:center;justify-content:center}.bgm1 svg{display:block;pointer-events:none}.bgm1 .sl{display:none}.bgm1.off .sl{display:inline}.bgm1.off svg{opacity:.45}';document.head.appendChild(st);
+  function sync(){var on=BGM1.on();Array.prototype.forEach.call(document.querySelectorAll('.bgm1'),function(b){b.classList.toggle('off',!on);b.setAttribute('aria-label',on?'BGMを消す':'BGMをつける');});}
+  function mk(cls){var b=document.createElement('button');b.type='button';b.className=(cls?cls+' ':'')+'bgm1';b.innerHTML=NOTE;b.addEventListener('pointerdown',function(e){e.stopPropagation();});b.addEventListener('click',function(e){e.stopPropagation();BGM1.toggle();sync();});return b;}
+  BGM1.place(mk);sync();setInterval(sync,400);
+})();
+
+/* ---------- ゲーム ---------- */
+var G = null;
+function startStage(i){
+  var st = STAGES[i];
+  G = {i:i, st:st, B:VE.load(st), parts:(SV.wip[st.id] || []).map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }),
+       hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), wonAt:0, ranFanRight:false, runs:0, undos:0};
+  SV.last = st.id; save();
+  var sn = stageNo(i);
+  renderTitle();
+  $('msg').classList.remove('on');
+  show('game');
+  layout(); renderTray(); setRun(false);
+  hideHand(); guideT = 0;
+}
+// 上の液晶: パターン番号(バンク-面)・16ステップ(いま鳴っている位置と、置いた楽器が鳴る位置)・置いた楽器の数。タップでつまみ
+var lcdNoteUntil = 0;
+function bankName(sn){ return String.fromCharCode(64 + sn.ch) + '-' + (sn.no < 10 ? '0' : '') + sn.no; }
+function renderTitle(){
+  if (!G) return;
+  var sn = stageNo(G.i), n = Object.keys(placedKinds()).length, dots = '';
+  for (var j=0;j<16;j++) dots += '<i' + (j % 4 ? '' : ' class="b"') + '></i>';
+  $('gTitle').innerHTML = '<span class="sno">' + bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '') + '</span><span class="ld" id="ld">' + dots + '</span><span class="lyr">♪' + n + '</span><span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span>';
+}
+function lcdNote(tx, ms){
+  var el = $('gTitle'); if (!el) return;
+  el.innerHTML = '<span class="lnote">' + tx + '</span>'; lcdNoteUntil = performance.now() + (ms || 2600);
+  setTimeout(function(){ if (performance.now() >= lcdNoteUntil - 50) renderTitle(); }, (ms || 2600) + 50);
+}
+var lastN = -1;
+function lcdTick(){
+  if (!AC || !G) return;
+  var n = Object.keys(placedKinds()).length; if (n !== lastN && performance.now() > lcdNoteUntil){ lastN = n; renderTitle(); }
+  var an = aNow(), last = null;
+  while (BGM.q.length && BGM.q[0][0] <= an) last = BGM.q.shift();
+  if (!last) return;
+  var ld = $('ld'); if (!ld) return;
+  for (var j=0;j<16;j++){ ld.children[j].classList.toggle('on', j === last[1]); ld.children[j].classList.toggle('p', !!BGM.pat[j]); }
+}
+// つまみのパネル
+function drawKnob(cv, f){
+  var px = 44; cv.width = px*DPR; cv.height = px*DPR; var c = cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0);
+  var a0 = Math.PI*.75, a1 = Math.PI*2.25, a = a0 + (a1 - a0)*f;
+  c.lineCap = 'round';
+  c.strokeStyle = '#3a3420'; c.lineWidth = 3; c.beginPath(); c.arc(22, 22, 19, a0, a1); c.stroke();
+  c.strokeStyle = '#f6d365'; c.shadowColor = 'rgba(246,211,101,.7)'; c.shadowBlur = 5; c.beginPath(); c.arc(22, 22, 19, a0, a); c.stroke(); c.shadowBlur = 0;
+  var g = c.createLinearGradient(0, 8, 0, 36); g.addColorStop(0, '#5a5f67'); g.addColorStop(1, '#2f3237');
+  c.fillStyle = '#121316'; c.beginPath(); c.arc(22, 24, 14, 0, 7); c.fill();
+  c.fillStyle = g; c.beginPath(); c.arc(22, 22, 14, 0, 7); c.fill();
+  c.strokeStyle = '#e8e6e1'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(22 + Math.cos(a)*5, 22 + Math.sin(a)*5); c.lineTo(22 + Math.cos(a)*11, 22 + Math.sin(a)*11); c.stroke();
+}
+(function(){
+  var box = $('kpanel');
+  KN.forEach(function(d){
+    var w = document.createElement('div'); w.className = 'kn'; w.innerHTML = '<canvas></canvas><b>' + d.lab + '</b>'; box.appendChild(w);
+    var cv = w.querySelector('canvas'), f = function(){ return (K[d.k] - d.min) / (d.max - d.min); }, dr = null, lastTap = 0;
+    drawKnob(cv, f());
+    w.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); w.setPointerCapture(e.pointerId); dr = {y:e.clientY, f:f(), moved:false};
+      longStart(d.lab, KDESC[d.k]);
+      var now = performance.now(); if (now - lastTap < 300){ K[d.k] = d.def; changed(d); drawKnob(cv, f()); } lastTap = now; });
+    w.addEventListener('pointermove', function(e){ if (!dr) return;
+      if (!dr.moved && Math.abs(dr.y - e.clientY) < 5) return;
+      if (!dr.moved){ dr.moved = true; dr.y = e.clientY; longCancel(); }
+      var nf = Math.max(0, Math.min(1, dr.f + (dr.y - e.clientY) / 160));
+      K[d.k] = d.min + (d.max - d.min) * nf; changed(d); drawKnob(cv, nf); });
+    w.addEventListener('pointerup', function(){ longCancel(); if (dr){ dr = null; saveSet(); } });
+    w.addEventListener('pointercancel', function(){ longCancel(); dr = null; });
+  });
+  var sw = document.createElement('div'); sw.className = 'kn';
+  sw.innerHTML = '<button class="bassb" id="kBass"></button><b>BASS</b>'; box.appendChild(sw);
+  function bassUI(){ $('kBass').textContent = K.bass ? 'ON' : 'OFF'; $('kBass').classList.toggle('on', !!K.bass); }
+  bassUI();
+  $('kBass').addEventListener('pointerdown', function(e){ e.stopPropagation(); longStart('BASS', KDESC.bass); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $('kBass').addEventListener(ev, longCancel); });
+  $('kBass').onclick = function(){ if (longFired) return; K.bass = K.bass ? 0 : 1; bassUI(); saveSet(); lcdNote(K.bass ? 'BASS ON' : 'RHYTHM ONLY', 900); };
+  // 曲(SONG)と音色(KIT)の切りかえ。遊んでいる途中でもOK
+  [['song', 'SONG', SONGS], ['kit', 'KIT', KITS]].forEach(function(g){
+    var row = document.createElement('div'); row.className = 'krow'; row.id = 'kr_' + g[0];
+    row.innerHTML = '<b>' + g[1] + '</b>' + g[2].map(function(x, i){ return '<button data-i="' + i + '"></button>'; }).join('');
+    box.appendChild(row);
+    Array.prototype.forEach.call(row.querySelectorAll('button'), function(bt){
+      var i = +bt.dataset.i, x = g[2][i];
+      bt.addEventListener('pointerdown', function(e){ e.stopPropagation();
+        if (owned(g[0], i)) longStart(g[1] + ' ' + x.name, x.desc); else longStart('🔒 ' + g[1], achFor(g[0], i).t + 'すると使えるようになる'); });
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ bt.addEventListener(ev, longCancel); });
+      bt.onclick = function(){
+        if (longFired) return;
+        if (!owned(g[0], i)){ kinfo('🔒 ' + g[1], achFor(g[0], i).t + 'すると使えるようになる'); return; }
+        if (SET.newIt) delete SET.newIt[g[0] + i];
+        if (g[0] === 'song'){ SET.song = i; lcdNote('SONG ' + (i + 1) + ' ' + x.name, 1200); }
+        else { SET.kit = i; KIT = KITS[i]; lcdNote('KIT ' + x.name, 1200); }
+        kinfo(g[1] + ' ' + x.name, x.desc + (g[0] === 'song' && BGM.want !== i ? '(次の小節から)' : ''));
+        saveSet(); itemsUI(); syncTab();
+      };
+    });
+  });
+  var inf = document.createElement('div'); inf.className = 'kinfo'; inf.id = 'kinfo'; box.appendChild(inf);
+  function kinfo(h, tx){ $('kinfo').innerHTML = '<b>' + h + '</b>' + tx; }
+  function kinfoIdle(){ $('kinfo').innerHTML = '<span>つまみやボタンを長押しすると説明が出ます</span>'; }
+  var longT = null, longFired = false;
+  function longStart(h, tx){ longCancel(); longFired = false; longT = setTimeout(function(){ longT = null; longFired = true; kinfo(h, tx); vib(8); }, 450); }
+  function longCancel(){ if (longT){ clearTimeout(longT); longT = null; } }
+  window.itemsUI = function(){
+    ['song', 'kit'].forEach(function(t){
+      Array.prototype.forEach.call($('kr_' + t).querySelectorAll('button'), function(bt){
+        var i = +bt.dataset.i, x = (t === 'song' ? SONGS : KITS)[i], ok = owned(t, i), cur = (t === 'song' ? SET.song : SET.kit) === i;
+        bt.className = (cur ? 'on' : '') + (ok ? '' : ' lock');
+        bt.innerHTML = ok ? x.name + (SET.newIt && SET.newIt[t + i] ? '<i>NEW</i>' : '') : '🔒';
+      });
+    });
+  };
+  itemsUI(); kinfoIdle();
+  function changed(d){ if (d.k === 'lofi') setCrush(); lcdNote(d.fmt(K[d.k]), 900); }
+  function togglePanel(){ box.classList.toggle('on'); renderTitle(); syncTab();
+    if (box.classList.contains('on')){ itemsUI(); kinfoIdle(); if (!SET.kseen){ SET.kseen = 1; saveSet(); } } }
+  function hasNew(){ return !!(SET.newIt && Object.keys(SET.newIt).length); }
+  window.syncTab = function(){ $('ktab').classList.toggle('hide', box.classList.contains('on')); $('ktab').classList.toggle('hint', !SET.kseen || hasNew()); $('ktab').classList.toggle('new', hasNew()); };
+  $('gTitle').addEventListener('click', togglePanel);
+  $('ktab').addEventListener('click', togglePanel);
+  syncTab();
+  box.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+})();
+function leaveGame(){ stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
+
+function counts(){ // 残りの数
+  var left = {}; Object.keys(G.st.inv).forEach(function(k){ left[k] = G.st.inv[k]; });
+  G.parts.forEach(function(p){ left[p.k]--; });
+  return left;
+}
+function renderTray(){
+  var left = counts(), h = '';
+  ORDER.forEach(function(k){ if (G.st.inv[k] == null) return;
+    h += '<div class="slot' + (left[k] ? '' : ' zero') + '" data-k="' + k + '"><canvas></canvas><b>' + left[k] + '</b></div>'; });
+  $('tray').innerHTML = h;
+  Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 54, {d:1}); });
+  $('tUndo').classList.toggle('dis', !G.hist.length);
+  $('tRedo').classList.toggle('dis', !G.redo.length);
+  $('tReset').classList.toggle('dis', !G.parts.length);
+}
+function snapshot(){ G.hist.push(JSON.stringify(G.parts)); if (G.hist.length > 80) G.hist.shift(); G.redo = []; }
+function commit(){ SV.wip[G.st.id] = G.parts; save(); renderTray(); }
+function partAt(x, y){ for (var i=0;i<G.parts.length;i++) if (G.parts[i].x === x && G.parts[i].y === y) return i; return -1; }
+function occupied(x, y){
+  var B = G.B;
+  if (B.block[y][x]) return 'block';
+  if (B.src[0] === x && B.src[1] === y) return 'src';
+  if (B.tgt[0] === x && B.tgt[1] === y) return 'tgt';
+  for (var i=0;i<B.fixed.length;i++) if (B.fixed[i].x === x && B.fixed[i].y === y) return B.fixed[i].k;
+  if (partAt(x, y) >= 0) return G.parts[partAt(x, y)].k;
+  return null;
+}
+
+/* 盤の大きさ */
+var CS = 48, OFF = 8;
+function layout(){
+  if (!G) return;
+  var wrap = $('boardWrap'), cs = getComputedStyle(wrap), W = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  CS = Math.floor(Math.min(W / (G.B.w + .36), H / (G.B.h + .36), 78));
+  OFF = Math.round(CS * .18);
+  var cv = $('board'), bw = CS*G.B.w + OFF*2, bh = CS*G.B.h + OFF*2;
+  cv.style.width = bw + 'px'; cv.style.height = bh + 'px';
+  cv.width = bw*DPR; cv.height = bh*DPR;
+}
+window.addEventListener('resize', function(){ layout(); });
+
+/* 通電 */
+function setRun(on){
+  $('tRun').classList.toggle('stop', on);
+  $('runIco').innerHTML = on ? '<rect x="6" y="6" width="12" height="12" rx="2"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>';
+  $('runTx').textContent = on ? '止める' : '電気を流す';
+}
+// 電線のマスごとに、電気の出どころ(電源・発電する装置)から何マス目か
+function wireDist(){
+  var B = G.B, d = {}, qu = [];
+  function push(x, y, v){ var k = x+','+y; if (d[k] == null){ d[k] = v; qu.push([x, y]); } }
+  push(B.src[0], B.src[1], 0);
+  G.parts.concat(B.fixed).forEach(function(p){ if (VE.KIND[p.k] && VE.KIND[p.k].role === 'producer' && B.wire[p.y][p.x]) push(p.x, p.y, 0); });
+  while (qu.length){ var c = qu.shift(), w = B.wire[c[1]][c[0]], v = d[c[0]+','+c[1]];
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(o){ var x = c[0]+o[0], y = c[1]+o[1];
+      if (x >= 0 && y >= 0 && x < B.w && y < B.h && B.wire[y][x] === w) push(x, y, v + 1); }); }
+  return d;
+}
+function startRun(){
+  if (G.running) return;
+  G.running = true; G.won = false; G.wonAt = 0; G.runs = (G.runs || 0) + 1;
+  G.S = VE.newState(G.B, G.parts);
+  G.lastTick = performance.now();
+  G.wd = wireDist();
+  if (AC){ var an = aNow(); while (BGM.sim.length && BGM.sim[0] <= an) BGM.sim.shift(); }
+  if (G.st.flipGuide) G.parts.forEach(function(p){ if (p.k === 'fan' && p.d === 1) G.ranFanRight = true; });
+  setRun(true); SFX.run(); vib(12); hideHand();
+}
+function stopRun(silent){
+  if (!G || !G.running) return;
+  G.running = false; G.S = null; setRun(false);
+  if (!silent) SFX.stop();
+  $('msg').classList.remove('on');
+}
+$('tRun').onclick = function(){ if (!G) return; if (G.running) stopRun(); else startRun(); };
+$('tUndo').onclick = function(){ if (!G || !G.hist.length) return; stopRun(true); G.undos = (G.undos || 0) + 1; G.redo.push(JSON.stringify(G.parts)); G.parts = JSON.parse(G.hist.pop()); SFX.back(); commit(); };
+$('tRedo').onclick = function(){ if (!G || !G.redo.length) return; stopRun(true); G.hist.push(JSON.stringify(G.parts)); G.parts = JSON.parse(G.redo.pop()); SFX.flip(); commit(); };
+$('tReset').onclick = function(){ if (!G || !G.parts.length) return; stopRun(true); snapshot(); G.parts = []; SFX.back(); commit(); };
+
+function tick(){
+  var S = G.S, prev = {};
+  S.devs.forEach(function(d, i){ prev[i] = d.on; });
+  var nPuff = S.puffs.length;
+  VE.step(S);
+  var played = {};
+  S.devs.forEach(function(d, i){ if (d.on && !prev[i] && !played[d.k]){ played[d.k] = 1; SFX[d.k] && SFX[d.k](); } });
+  if (S.hits.some(function(h){ return h.ok; })) SFX.puff();
+  if (S.won && !G.won){
+    G.won = true; G.wonAt = performance.now();
+    var first = !cleared(G.i);   // 曲は止めずにそのまま。ゴールが光るのを見せてからパネルを出す
+    SV.clr[G.st.id] = SV.clr[G.st.id] || Date.now(); save();
+    var got = checkAch(true);
+    shareClear(first); refreshA2H();
+    setTimeout(function(){ BGM.clear = 256; if (G && G.won && G.running) showWin(first, got); }, 650);
+  }
+}
+function showWin(first, got){
+  SFX.win(); vib([20, 40, 30]);
+  var sn = stageNo(G.i), i = G.i, nx = i + 1;
+  var chEnd = CHAPTERS.some(function(c){ return c.to === G.st.id; });
+  var h = '<div class="tx">⚡ つながった！' + (chEnd ? '<small>BANK ' + String.fromCharCode(64 + sn.ch) + ' クリア</small>' : '') + '</div>';
+  if (got && got.length) h += got.map(function(x){ return '<div class="ach">🔓 ' + x.t + '!<b>' + itemName(x.give) + 'が使えるようになりました</b><small>FX の SONG「' + SONGS[x.give].name + '」・KIT「' + KITS[x.give].name + '」</small></div>'; }).join('');
+  h += '<div class="btns"><button id="wAgain">もう一度</button>';
+  if (nx < STAGES.length && isOpen(nx)) h += '<button class="go" id="wNext">次へ ›</button>';
+  else h += '<button class="go" id="wHome">タイトルへ</button>';
+  h += '</div>';
+  $('msg').innerHTML = h; $('msg').classList.add('on');
+  renderTitle();
+  $('wAgain').onclick = function(){ stopRun(true); };
+  if ($('wNext')) $('wNext').onclick = function(){ stopRun(true); startStage(nx); };
+  if ($('wHome')) $('wHome').onclick = function(){ leaveGame(); };
+}
+
+/* ---------- 描画 ---------- */
+var lastFrame = performance.now(), LB = null;
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt = Math.min(.05, (now - lastFrame) / 1000); lastFrame = now;
+  if (!G || !$('game').classList.contains('on')) return;
+  TICK = STEPdur() * 1000;
+  if (AC && BGM.timer){   // 曲の16分音符ごとに1コマ進める(電気の流れがリズムに乗る)
+    var an = aNow();
+    while (BGM.sim.length && BGM.sim[0] <= an){ BGM.sim.shift(); if (G.running){ G.lastTick = now; tick(); if (!G || !G.running) return; } }
+  } else if (G.running){
+    while (now - G.lastTick >= TICK){ G.lastTick += TICK; tick(); if (!G || !G.running) return; }
+  }
+  bounceTick();
+  draw(now, dt);
+  updateGuide(now);
+  lcdTick();
+}
+requestAnimationFrame(frame);
+
+// 楽器が鳴った瞬間に、その装置を小さく跳ねさせる
+var BNC = {};
+function bounceTick(){
+  if (!AC) return;
+  var an = aNow();
+  while (BGM.hits.length && BGM.hits[0][0] <= an){ var h = BGM.hits.shift(); BNC[h[1]] = Math.max(BNC[h[1]] || 0, h[2]); }
+  ORDER.forEach(function(k){ if (BNC[k]){ BNC[k] *= .8; if (BNC[k] < .01) BNC[k] = 0; } });
+  if (BGM.hits.length > 200) BGM.hits.splice(0, BGM.hits.length - 200);
+}
+function draw(now, dt){
+  var cv = $('board'), c = cv.getContext('2d'), B = G.B, s = CS, S = G.running ? G.S : null;
+  var T = now / 1000, frac = S ? Math.min(1, (now - G.lastTick) / TICK) : 0;
+  c.setTransform(DPR,0,0,DPR,0,0);
+  var BW = B.w*s + OFF*2, BH = B.h*s + OFF*2;
+  c.clearRect(0, 0, BW, BH);
+  // パッドの台(サンプラーの本体)
+  rr(c, 0, 0, BW, BH, OFF*1.1); var bg = c.createLinearGradient(0, 0, 0, BH); bg.addColorStop(0, '#1c1e22'); bg.addColorStop(1, '#17191c'); c.fillStyle = bg; c.fill();
+  c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.05)'; rr(c, .5, .5, BW-1, BH-1, OFF*1.1); c.stroke();
+  c.translate(OFF, OFF);
+  // パッド: 電気が来ている回路は下から光る。光が通るマス・当たったマスもほんのり
+  var pw0 = S ? S.powered : {}, litC = {};
+  if (S) S.rays.forEach(function(r){ for (var i=1;i<=r.n+1;i++) litC[(r.x + r.dx*i) + ',' + (r.y + r.dy*i)] = i > r.n ? 2 : 1; });
+  var fl = G.flash && now - G.flash.t < 260 ? 1 - (now - G.flash.t) / 260 : 0;
+  var bnAt = {};
+  (S ? S.devs : B.fixed.concat(G.parts)).forEach(function(d){ if (BNC[d.k]) bnAt[d.x+','+d.y] = {b:BNC[d.k], on:!!d.on}; });
+  // 電気が通った電線のパッド: 電気の流れに合わせて、明るさの波が電源から先へ進む(控えめ)
+  var ph = S ? S.tick + frac : 0;
+  for (var y=0;y<B.h;y++) for (var x=0;x<B.w;x++){
+    var wv = B.wire[y][x], key = x+','+y, bz = bnAt[key], ch = 0;
+    if (S && wv && pw0[wv] && G.wd && G.wd[key] != null){ var e2 = ((ph - G.wd[key]) % 6 + 6) % 6; ch = e2 < 1.6 ? 1 - e2 / 1.6 : 0; }
+    drawPad(c, x*s, y*s, s, {pw: !!(wv && pw0[wv]), lit: litC[key] || 0, fl: (fl && G.flash.x === x && G.flash.y === y) ? fl : 0, t: T, bn: bz ? bz.b : 0, bnOn: bz ? bz.on : false, ch: ch});
+  }
+  // ドラッグ中: 置ける場所
+  if (drag && drag.cell){
+    var dc = drag.cell, okc = !occupied(dc[0], dc[1]) || partAt(dc[0], dc[1]) >= 0;
+    rr(c, dc[0]*s+2, dc[1]*s+2, s-4, s-4, s*.14);
+    c.fillStyle = okc ? 'rgba(242,193,78,.18)' : 'rgba(236,138,128,.15)'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = okc ? (B.wire[dc[1]][dc[0]] ? '#f2c14e' : 'rgba(242,193,78,.55)') : 'rgba(236,138,128,.7)'; c.stroke();
+  }
+  // 電線
+  var pw = S ? S.powered : {};
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  function wirePaths(fn){
+    for (var y=0;y<B.h;y++) for (var x=0;x<B.w;x++){ var w = B.wire[y][x]; if (!w) continue;
+      var cx = x*s+s/2, cy = y*s+s/2;
+      if (x+1 < B.w && B.wire[y][x+1] === w) fn(w, cx, cy, cx+s, cy);
+      if (y+1 < B.h && B.wire[y+1][x] === w) fn(w, cx, cy, cx, cy+s);
+      fn(w, cx, cy, cx, cy);
+    }
+  }
+  c.lineWidth = s*.14;
+  wirePaths(function(w, x1, y1, x2, y2){ c.strokeStyle = pw[w] ? COL.wireOn : COL.wireOff; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2+.01,y2); c.stroke(); });
+  if (S){ // 流れる電気
+    c.save(); c.shadowColor = 'rgba(255,220,120,.9)'; c.shadowBlur = s*.25;
+    c.lineWidth = s*.06; c.strokeStyle = 'rgba(255,255,240,.85)'; c.setLineDash([s*.1, s*.32]); c.lineDashOffset = -T*s*1.6;
+    wirePaths(function(w, x1, y1, x2, y2){ if (!pw[w] || (x1===x2 && y1===y2)) return; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); });
+    c.restore();
+  }
+  // 電線の接点(置くと電気が届くところ)
+  for (y=0;y<B.h;y++) for (x=0;x<B.w;x++){ if (!B.wire[y][x]) continue;
+    c.beginPath(); c.arc(x*s+s/2, y*s+s/2, s*.11, 0, 7); c.fillStyle = pw[B.wire[y][x]] ? '#fff1b8' : '#7b818a'; c.fill(); }
+  // 光: 角のないやわらかい光の帯(断面も長さ方向もぼかす)
+  if (S){
+    if (!LB) LB = document.createElement('canvas');
+    if (LB.width !== cv.width || LB.height !== cv.height){ LB.width = cv.width; LB.height = cv.height; }
+    var lc = LB.getContext('2d'), tw = 1 + .06*Math.sin(T*3.1);
+    S.rays.forEach(function(r){
+      var len = (r.n + .5) * s, x0 = r.x*s+s/2, y0 = r.y*s+s/2, hw = s*.34;
+      lc.setTransform(DPR,0,0,DPR,0,0); lc.clearRect(0, 0, BW, BH);
+      lc.translate(OFF + x0, OFF + y0); lc.rotate(Math.atan2(r.dy, r.dx));
+      var g = lc.createLinearGradient(0, -hw, 0, hw);
+      g.addColorStop(0, 'rgba(255,214,110,0)'); g.addColorStop(.3, 'rgba(255,214,110,.16)');
+      g.addColorStop(.44, 'rgba(255,232,160,.5)'); g.addColorStop(.5, 'rgba(255,250,225,.85)');
+      g.addColorStop(.56, 'rgba(255,232,160,.5)'); g.addColorStop(.7, 'rgba(255,214,110,.16)'); g.addColorStop(1, 'rgba(255,214,110,0)');
+      lc.fillStyle = g; lc.fillRect(0, -hw, len + s*.2, hw*2);
+      // 長さ方向: 電球のところは光にとけこみ、何にも当たらない光は先へいくほど消える
+      lc.globalCompositeOperation = 'destination-in';
+      var m = lc.createLinearGradient(0, 0, len, 0), f = Math.min(.9, s*1.6/len);
+      m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(Math.min(.45, s*.45/len), 'rgba(0,0,0,' + (.85*tw) + ')');
+      if (r.hit){ m.addColorStop(Math.max(.5, 1 - s*.3/len), 'rgba(0,0,0,' + (.8*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,.35)'); }
+      else { m.addColorStop(Math.max(.46, 1 - f), 'rgba(0,0,0,' + (.7*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,0)'); }
+      lc.fillStyle = m; lc.fillRect(0, -hw, len + s*.2, hw*2);
+      lc.globalCompositeOperation = 'source-over';
+      c.save(); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'lighter'; c.drawImage(LB, 0, 0); c.restore();
+      // 当たったところに、ふわっと光だまり
+      if (r.hit){ c.save(); c.globalCompositeOperation = 'lighter';
+        glow(c, x0 + r.dx*(len - s*.05), y0 + r.dy*(len - s*.05), s*.42, 'rgba(255,226,140,A)', .32*tw); c.restore(); }
+    });
+    // 風
+    c.save(); c.lineCap = 'round';
+    S.winds.forEach(function(wd){
+      for (var i=1;i<=wd.n;i++){
+        var cx = (wd.x + wd.d*i)*s, cy = wd.y*s;
+        for (var j=0;j<3;j++){
+          var ph = ((T*1.4 + j*.37 + i*.21) % 1), yy = cy + s*(.28 + j*.22);
+          var xx = cx + (wd.d > 0 ? ph : 1-ph)*s;
+          c.strokeStyle = 'rgba(205,232,255,' + (.45*Math.sin(ph*Math.PI)) + ')'; c.lineWidth = s*.045;
+          c.beginPath(); c.moveTo(xx - wd.d*s*.22, yy); c.lineTo(xx, yy); c.stroke();
+        }
+      }
+    });
+    c.restore();
+  }
+  // 物
+  var objs = [];
+  for (y=0;y<B.h;y++) for (x=0;x<B.w;x++) if (B.block[y][x]) objs.push({k:'block',x:x,y:y});
+  objs.push({k:'src', x:B.src[0], y:B.src[1], on:!!S});
+  objs.push({k:'tgt', x:B.tgt[0], y:B.tgt[1], on:!!(S && S.tgtOn)});
+  var devs = S ? S.devs : B.fixed.concat(G.parts);
+  var lit = {};
+  if (S) S.rays.forEach(function(r){ if (r.hit){ var hx = r.x + r.dx*(r.n+1), hy = r.y + r.dy*(r.n+1); lit[hx+','+hy] = 1; } });
+  devs.forEach(function(d){
+    if (drag && drag.from === 'board' && drag.part === d) return;
+    var key = d.x+','+d.y, a = G.angs[key] || 0;
+    var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : 0) : 0;
+    G.angs[key] = a + spin*dt*(d.k === 'fan' ? 1 : (d.d || 1));
+    objs.push({k:d.k, x:d.x, y:d.y, on:!!d.on, d:d.d, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0});
+  });
+  objs.forEach(function(o){
+    var bn = BNC[o.k] || 0, sc = 1 + bn * (o.on ? .24 : .035), cx = o.x*s+s/2, cy = o.y*s+s/2;
+    // 電気が届いて動いている装置: 鳴った瞬間にマスの外まで光があふれ、光の輪が広がって消える
+    if (o.on && bn > .02){
+      c.save(); c.globalCompositeOperation = 'lighter';
+      glow(c, cx, cy, s*1.05, 'rgba(255,214,110,A)', .6 * bn);
+      c.strokeStyle = 'rgba(255,236,160,' + (.85 * bn).toFixed(3) + ')'; c.lineWidth = Math.max(1.5, s*.06*bn);
+      c.beginPath(); c.arc(cx, cy, s*(.45 + (1 - bn)*.5), 0, 7); c.stroke();
+      c.restore();
+    }
+    if (sc > 1.001){ c.save(); c.translate(cx, cy + s*.1); c.scale(sc, sc); c.translate(-cx, -cy - s*.1); }
+    drawDev(c, o.k, cx, cy, s, {on:o.on, d:o.d, ang:o.ang, lit:o.lit, hot:o.hot, t:T});
+    if (sc > 1.001) c.restore();
+  });
+  // 湯気
+  if (S){
+    S.puffs.forEach(function(p){
+      if (!p.age) return; // やかんから出る直前
+      var px = p.px + (p.x - p.px)*frac, py = p.py + (p.y - p.py)*frac;
+      var r = s*(.13 + Math.min(p.age + frac, 8)*.018), a = Math.max(.25, .8 - p.age*.05);
+      c.fillStyle = 'rgba(236,240,245,' + a + ')';
+      c.beginPath(); c.arc(px*s+s/2 - r*.35, py*s+s/2, r*.75, 0, 7); c.arc(px*s+s/2 + r*.35, py*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
+    });
+  }
+  // クリアの光
+  if (G.won && G.wonAt){
+    var e = (now - G.wonAt) / 1000, tx = B.tgt[0]*s+s/2, ty = B.tgt[1]*s+s/2;
+    if (e < 1.2){ c.save(); c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = 'rgba(255,228,138,' + (1 - e/1.2)*.8 + ')'; c.lineWidth = s*.08;
+      c.beginPath(); c.arc(tx, ty, s*(.4 + e*2.2), 0, 7); c.stroke(); c.restore(); }
+  }
+}
+
+function drawPad(c, x, y, s, o){
+  var p = Math.max(2, s*.055), w = s - p*2, r = s*.16;
+  c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x+p, y+p+s*.045, w, w, r); c.fill();
+  var g = c.createLinearGradient(0, y+p, 0, y+p+w);
+  if (o.pw){ g.addColorStop(0, '#7d6831'); g.addColorStop(1, '#5a4a20'); }
+  else { g.addColorStop(0, '#464a52'); g.addColorStop(1, '#393d44'); }
+  rr(c, x+p, y+p, w, w, r); c.fillStyle = g; c.fill();
+  if (o.pw){ c.save(); rr(c, x+p, y+p, w, w, r); c.clip(); glow(c, x+s/2, y+s/2, w*.75, 'rgba(255,214,110,A)', .28 + .06*Math.sin(o.t*4 + x*.05)); c.restore(); }
+  if (o.lit){ c.fillStyle = o.lit > 1 ? 'rgba(255,240,195,.16)' : 'rgba(255,240,195,.08)'; rr(c, x+p, y+p, w, w, r); c.fill(); }
+  if (o.fl){ c.fillStyle = 'rgba(255,255,255,' + (.3*o.fl) + ')'; rr(c, x+p, y+p, w, w, r); c.fill(); }
+  if (o.ch){ c.fillStyle = 'rgba(255,238,170,' + (o.ch * .13).toFixed(3) + ')'; rr(c, x+p, y+p, w, w, r); c.fill(); }
+  // 楽器が鳴った瞬間: 黄色くふわっと光る。電気が届いて動いている装置は、もっと強く
+  if (o.bn){
+    c.save(); rr(c, x+p, y+p, w, w, r); c.clip();
+    glow(c, x+s/2, y+s/2, w*(o.bnOn ? 1 : .7), 'rgba(255,214,110,A)', o.bn * (o.bnOn ? .9 : .2)); c.restore();
+    c.strokeStyle = 'rgba(255,228,138,' + Math.min(1, o.bn * (o.bnOn ? 1.2 : .3)).toFixed(3) + ')'; c.lineWidth = o.bnOn ? 4 : 1.5; rr(c, x+p-1, y+p-1, w+2, w+2, r+1); c.stroke();
+  }
+  c.strokeStyle = o.pw ? 'rgba(255,236,170,.28)' : 'rgba(255,255,255,.09)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x+p+r, y+p+.8); c.lineTo(x+p+w-r, y+p+.8); c.stroke();
+}
+function flashAt(cell){ if (G && cell) G.flash = {x:cell[0], y:cell[1], t:performance.now()}; }
+
+/* ---------- さわる ---------- */
+var drag = null, press = null, LONG = 420;
+function boardCell(px, py){
+  var r = $('board').getBoundingClientRect();
+  var x = Math.floor((px - r.left - OFF) / CS), y = Math.floor((py - r.top - OFF) / CS);
+  if (x < 0 || y < 0 || x >= G.B.w || y >= G.B.h) return null;
+  return [x, y];
+}
+function ghostOffset(){ return CS*.85; }
+function showGhost(k, d, px, py){
+  var g = $('ghost'), sz = Math.round(CS*1.05);
+  if (!g._k || g._k !== k + d + sz){ g.style.width = sz + 'px'; g.style.height = sz + 'px'; iconCanvas(g, k, sz, {d:d}); g._k = k + d + sz; }
+  g.style.display = 'block';
+  g.style.transform = 'translate(' + (px - sz/2) + 'px,' + (py - ghostOffset() - sz/2) + 'px)';
+}
+function hideGhost(){ $('ghost').style.display = 'none'; }
+function showCard(k, px, py){
+  var inf = INFO[k]; if (!inf) return;
+  var cd = $('card');
+  iconCanvas($('cardIco'), k, 34, {d:1, on:k==='src'||k==='tgt'?false:false});
+  $('cardName').textContent = inf[0]; $('cardTx').textContent = inf[1];
+  cd.style.display = 'block';
+  var w = cd.offsetWidth, h = cd.offsetHeight;
+  var x = Math.max(8, Math.min(window.innerWidth - w - 8, px - w/2)), y = py - h - 56;
+  if (y < 8) y = py + 40;
+  cd.style.left = x + 'px'; cd.style.top = y + 'px';
+  vib(10);
+}
+function hideCard(){ $('card').style.display = 'none'; }
+
+function down(e, from, k, part){
+  if (!G || (G.won && G.running)) return;
+  e.preventDefault();
+  hideHand(); guideT = performance.now() + 2500;
+  press = {x:e.clientX, y:e.clientY, from:from, k:k, part:part, t:performance.now(), id:e.pointerId, moved:false, long:false};
+  press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; showCard(press.k, press.x, press.y); } }, LONG);
+}
+$('tray').addEventListener('pointerdown', function(e){
+  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
+  var sl = e.target.closest('.slot'); if (!sl || !G) return;
+  var k = sl.dataset.k;
+  down(e, 'tray', k, null);
+});
+$('board').addEventListener('pointerdown', function(e){
+  if (!G) return;
+  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
+  var cell = boardCell(e.clientX, e.clientY); if (!cell) return;
+  var pi = partAt(cell[0], cell[1]);
+  if (pi >= 0){ down(e, 'board', G.parts[pi].k, G.parts[pi]); return; }
+  var o = occupied(cell[0], cell[1]) || (G.B.wire[cell[1]][cell[0]] ? 'wire' : null);
+  if (o){ e.preventDefault(); press = {x:e.clientX, y:e.clientY, from:'info', k:o, t:performance.now(), moved:false};
+    press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; showCard(press.k, press.x, press.y); } }, LONG); }
+});
+window.addEventListener('pointermove', function(e){
+  if (!press) return;
+  var dx = e.clientX - press.x, dy = e.clientY - press.y;
+  if (!press.moved && dx*dx + dy*dy > 81){
+    press.moved = true; clearTimeout(press.timer);
+    if (press.long){ return; }
+    if (press.from === 'tray'){
+      if (!counts()[press.k]){ SFX.ng(); press = null; return; }
+      stopRun(true);
+      drag = {from:'tray', k:press.k, d:1};
+      SFX.pick();
+    } else if (press.from === 'board'){
+      stopRun(true);
+      drag = {from:'board', k:press.k, d:press.part.d || 1, part:press.part};
+      SFX.pick();
+    }
+  }
+  if (drag){
+    showGhost(drag.k, drag.d, e.clientX, e.clientY);
+    drag.cell = boardCell(e.clientX, e.clientY - ghostOffset());
+  }
+});
+function up(e){
+  if (!press) return;
+  clearTimeout(press.timer); hideCard();
+  var p = press; press = null;
+  if (drag){
+    var cell = drag.cell, d = drag;
+    drag = null; hideGhost();
+    if (d.from === 'tray'){
+      var hit = cell ? partAt(cell[0], cell[1]) : -1;
+      if (cell && !occupied(cell[0], cell[1])){ snapshot(); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); SFX.place(); vib(12); flashAt(cell); commit(); }
+      else if (hit >= 0){ // 置いてある装置の上 → 入れかえ(前の装置はトレイへ)
+        snapshot(); G.parts.splice(hit, 1); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); SFX.place(); vib(12); flashAt(cell); commit(); }
+      else if (cell) SFX.ng();
+    } else {
+      var idx = G.parts.indexOf(d.part);
+      if (cell && cell[0] === d.part.x && cell[1] === d.part.y){ /* 元の場所 */ }
+      else if (cell && !occupied(cell[0], cell[1])){ snapshot(); d.part.x = cell[0]; d.part.y = cell[1]; SFX.place(); vib(12); flashAt(cell); commit(); }
+      else if (cell && partAt(cell[0], cell[1]) >= 0){ // 置いてある装置の上 → 場所を入れかえ
+        snapshot(); var o = G.parts[partAt(cell[0], cell[1])];
+        o.x = d.part.x; o.y = d.part.y; d.part.x = cell[0]; d.part.y = cell[1]; SFX.place(); vib(12); flashAt(cell); commit(); }
+      else if (!cell){ snapshot(); G.parts.splice(idx, 1); SFX.back(); commit(); }
+      else SFX.ng();
+    }
+    return;
+  }
+  if (p.long || p.moved) return;
+  // タップ
+  if (p.from === 'board' && p.k === 'fan'){
+    stopRun(true); snapshot(); p.part.d = -(p.part.d || 1); SFX.flip(); vib(10); commit();
+  }
+}
+window.addEventListener('pointerup', up);
+window.addEventListener('pointercancel', function(){ if (press) clearTimeout(press.timer); press = null; drag = null; hideGhost(); hideCard(); });
+
+/* ---------- 指のお手本(チュートリアル面) ---------- */
+var guideT = 0;
+function hideHand(){ $('hand').style.display = 'none'; }
+function slotRect(k){ var sl = $('tray').querySelector('.slot[data-k="' + k + '"]'); return sl ? sl.getBoundingClientRect() : null; }
+function cellPt(x, y){ var r = $('board').getBoundingClientRect(); return [r.left + OFF + x*CS + CS/2, r.top + OFF + y*CS + CS/2]; }
+function updateGuide(now){
+  var h = $('hand');
+  if (!G || cleared(G.i) || G.running || drag || press || document.querySelector('.ov.on') || now < guideT){ if (h.style.display !== 'none') hideHand(); return; }
+  var st = G.st, step = null;
+  if (st.guide){
+    for (var i=0;i<st.sol.length;i++){ var s0 = st.sol[i], pi = partAt(s0.x, s0.y);
+      if (pi < 0 || G.parts[pi].k !== s0.k){ step = {drag:s0}; break; } }
+    if (!step && G.parts.length === st.sol.length) step = {run:true};
+  } else if (st.flipGuide && G.ranFanRight){
+    G.parts.forEach(function(p){ if (p.k === 'fan' && p.d === 1) step = {tap:p}; });
+  }
+  if (!step){ hideHand(); return; }
+  var ph = ((now - G.t0) / 1000) % 2.4, x, y, op = 1;
+  if (step.drag){
+    var sr = slotRect(step.drag.k); if (!sr) { hideHand(); return; }
+    var a = [sr.left + sr.width/2, sr.top + sr.height/2], b = cellPt(step.drag.x, step.drag.y);
+    var t = Math.max(0, Math.min(1, (ph - .45) / 1.1)), e = t*t*(3 - 2*t);
+    x = a[0] + (b[0] - a[0])*e; y = a[1] + (b[1] - a[1])*e;
+    op = ph < .25 ? ph/.25 : ph > 1.9 ? Math.max(0, 1 - (ph - 1.9)/.4) : 1;
+    // 運んでいる装置もうっすら
+    if (ph > .45 && ph < 1.9){ showGhost(step.drag.k, 1, x, y + ghostOffset() - CS*.2); $('ghost').style.opacity = .55; }
+    else hideGhost();
+  } else {
+    var r2 = step.run ? $('tRun').getBoundingClientRect() : null;
+    var c2 = step.run ? [r2.left + r2.width/2, r2.top + r2.height/2] : cellPt(step.tap.x, step.tap.y);
+    var tap = Math.sin(ph / 2.4 * Math.PI * 4);
+    x = c2[0]; y = c2[1] + (tap > 0 ? 0 : 8);
+    op = .95;
+  }
+  h.style.display = 'block'; h.style.opacity = op;
+  h.style.transform = 'translate(' + (x - 14) + 'px,' + (y - 4) + 'px)';
+}
+// お手本のゴーストは、本物のドラッグで上書き
+var _showGhost = showGhost;
+showGhost = function(k, d, px, py){ $('ghost').style.opacity = 1; _showGhost(k, d, px, py); };
+var _hideHand = hideHand;
+hideHand = function(){ _hideHand(); if (!drag) $('ghost').style.display = 'none'; };
+
+/* ---------- はじまり ---------- */
+// 起動画面: 液晶に「LOADING」を一瞬。タップで飛ばせる
+(function(){
+  var bt = $('boot'), n = 0, steps = ['', 'LOADING ▮', 'LOADING ▮▮', 'LOADING ▮▮▮', 'BANK A-J  OK'];
+  function done(){ bt.classList.add('off'); setTimeout(function(){ bt.style.display = 'none'; }, 400); }
+  var iv = setInterval(function(){ n++; $('bootTx').textContent = steps[Math.min(n, steps.length - 1)]; if (n >= steps.length){ clearInterval(iv); setTimeout(done, 180); } }, 170);
+  bt.addEventListener('pointerdown', function(){ clearInterval(iv); done(); });
+})();
+document.addEventListener('visibilitychange', function(){ if (document.hidden && G && G.running) stopRun(true); });
+checkAch(false);   // これまでの記録で届いている実績はここで解除
+renderHome(); refreshA2H();
+if (!instShow()) bootNext();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
