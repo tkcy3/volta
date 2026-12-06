@@ -1439,8 +1439,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.10.1';
+var VERSION = '0.10.2';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.10.2', t:['SAMPLER で遊んだ記録も送るようにしました（プレイ記録を送るがオンのときだけ）。遊んだ時間・置いた装置と電線の数・ON/OFF や録音の回数・使った曲と音色など。送る内容が増えたので、同意してくれている人には1回だけ確認の画面が出ます']},
   {d:'2026-12-07', v:'0.10.1', t:['🎛 SAMPLER で SONG のちがいがわかるようにしました。BEAT OFF のときも、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴ります','SONG を切りかえると、液晶に曲名とキー（例: KROPKI / F MAJ）が出ます。CHORD ON のときは、いま鳴っている和音の名前（例: Bm7）が液晶に出ます']},
   {d:'2026-12-07', v:'0.10.0', t:['🎛 SAMPLER でライブ演奏ができるようになりました。装置や電源をタップで ON/OFF（ダブルタップで電源の間隔・扇風機の向き）。パターンの切りかえは次の小節の頭で','● REC で演奏をまるごと録音。置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録するので、FX の TAKE ▶ で録音したときとまったく同じ演奏が再生されます（4つまで）','面のクリアのお祝いを変えました。次の小節の頭から、曲を止めずにお祝いの展開（4つ打ち・クラップ・1オクターブ上のメロディ・きらきらの裏メロ・シンバル）に入ります。クリアの前は楽器の音量と明るさを少し控えめにして、お祝いで開けます']},
   {d:'2026-12-07', v:'0.9.1', t:['クリアのあとに「次へ」で進むと、前の面で置いた装置の楽器が鳴り続けていたのを直しました。クリア後の全部の楽器の演奏は、次へ・もう一度・タイトルへで終わります']},
@@ -2318,14 +2319,14 @@ Array.prototype.forEach.call(document.querySelectorAll('#helpOv canvas[data-ico]
    - 電波がないときの記録はスマホにためておき（tkcy3_q、最大200件）、つながったら送る。
      遊んだ時刻は qt に入る（フォームの受信時刻は「送れた時刻」になるため）。同意をやめた人の、ためていた記録は捨てる */
 var TKCS = (function(){
-  var KEY = 'tkcy3_consent_v1', SHARE = 'tkcy3_share', CS_VER = 5;
+  var KEY = 'tkcy3_consent_v1', SHARE = 'tkcy3_share', CS_VER = 6;
   var ITEMS = [
     ['Dungeon Chain', '冒険の記録（職業・到達した階・ターン数・レベル・倒した数・最長チェーン・覚えたスキルや強化・倒された相手 など）'],
     ['KROPKI', '問題をクリアしたときの記録（サイズ・難しさ・問題番号・タイム・チェックの回数）'],
     ['LAPIS', 'ゲームが終わったときの記録（点数・いちばん大きい星・手数・最大連鎖・選んだ加護・KEEPとワームホールを使った回数・プレイ時間）'],
     ['たわーばとる', 'ゲームが終わったときの記録（遊び方・お題・画像のさがし先・積んだ数・とどいた高さ・勝ち負け・まわした回数・プレイ時間）'],
     ['PHOTON', 'ゲームが終わったときの記録（点数・到達した深さ・倒した数・かすった回数・最高の準位・被弾の回数・プレイ時間）'],
-    ['VOLTA', '面をクリアしたときの記録（面の番号・はじめてのクリアか・電気を流した回数・戻した回数・かかった時間・選んでいた曲と音色・TEMPO）'],
+    ['VOLTA', '面をクリアしたときの記録（面の番号・はじめてのクリアか・電気を流した回数・戻した回数・かかった時間・選んでいた曲と音色・TEMPO）と、SAMPLER で遊んだときの記録（遊んだ時間・置いた装置と電線の数・ON/OFF や録音の回数・使った曲と音色・TEMPO）'],
     ['ゲームポータル', 'どのゲームを開いたか']
   ];
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
@@ -2662,7 +2663,7 @@ function drawKnob(cv, f){
   syncTab();
   box.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
 })();
-function leaveGame(){ if (G && G.smp){ stopRun(true); shareSmp(); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
+function leaveGame(){ if (G && G.smp){ stopRun(true); shareSmp('leave'); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
 
 function counts(){ // 残りの数
   if (G.smp){ var inf = {src:99, wire:99}; ORDER.forEach(function(k){ inf[k] = 99; }); return inf; }   // サンプラーは置き放題
@@ -2692,7 +2693,7 @@ function renderTray(){
 }
 function gsave(){ return JSON.stringify(G.smp ? VS.pack(G.B.wire, G.parts) : G.parts); }
 function gload(x){ if (G.smp) smpLoad(JSON.parse(x)); else G.parts = JSON.parse(x); }
-function snapshot(){ G.hist.push(gsave()); if (G.hist.length > 80) G.hist.shift(); G.redo = []; }
+function snapshot(){ G.hn = (G.hn || 0) + 1; G.hist.push(gsave()); if (G.hist.length > 80) G.hist.shift(); G.redo = []; }
 function commit(){ if (G.smp){ SMP.pats[SMP.cur] = VS.pack(G.B.wire, G.parts); smpSave(); renderTray(); return; } SV.wip[G.st.id] = G.parts; save(); renderTray(); }
 function partAt(x, y){ for (var i=0;i<G.parts.length;i++) if (G.parts[i].x === x && G.parts[i].y === y) return i; return -1; }
 function occupied(x, y){
@@ -2756,8 +2757,8 @@ function stopRun(silent){
 }
 $('tRun').onclick = function(){ if (!G) return; if (G.running) stopRun(); else startRun(); };
 function editStop(){ if (!G.smp) stopRun(true); }   // サンプラーは鳴らしたまま置きかえられる
-$('tUndo').onclick = function(){ if (!G || !G.hist.length || smpLocked()) return; editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
-$('tRedo').onclick = function(){ if (!G || !G.redo.length || smpLocked()) return; editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
+$('tUndo').onclick = function(){ if (!G || !G.hist.length || smpLocked()) return; ss('undo'); editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
+$('tRedo').onclick = function(){ if (!G || !G.redo.length || smpLocked()) return; ss('undo'); editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
 function smpClear(){ snapshot(); G.parts = []; G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); }
 $('tReset').onclick = function(){ if (G && G.smp){ smpRecTap(); return; }
   if (!G || (!G.parts.length && !(G.smp && smpWires()))) return; editStop(); snapshot(); G.parts = []; if (G.smp) G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); };
@@ -3074,7 +3075,7 @@ $('board').addEventListener('pointerdown', function(e){
 function penAt(cell){
   var k = cell[0] + ',' + cell[1];
   if (press.last === k) return; press.last = k; G.penCell = cell;
-  if (G.B.wire[cell[1]][cell[0]] !== press.mode){ G.B.wire[cell[1]][cell[0]] = press.mode; press.ch = true; vib(4); tone(press.mode ? 1500 : 700, .02, 'p25', .035); }
+  if (G.B.wire[cell[1]][cell[0]] !== press.mode){ G.B.wire[cell[1]][cell[0]] = press.mode; press.ch = true; press.n = (press.n || 0) + 1; vib(4); tone(press.mode ? 1500 : 700, .02, 'p25', .035); }
 }
 window.addEventListener('pointermove', function(e){
   if (!press) return;
@@ -3104,11 +3105,12 @@ function up(e){
   if (!press) return;
   clearTimeout(press.timer); hideCard();
   var p = press; press = null;
-  if (p.from === 'pen'){ G.penCell = null; if (p.ch){ G.hist.push(p.snap); if (G.hist.length > 80) G.hist.shift(); G.redo = []; commit(); } return; }
+  if (p.from === 'pen'){ G.penCell = null; if (p.ch){ ss('wire', p.n || 1); G.hist.push(p.snap); if (G.hist.length > 80) G.hist.shift(); G.redo = []; commit(); } return; }
   if (p.from === 'cell'){ if (!p.moved) lcdNote(smpLabel('bulb', p.cell[1]) + ' / ' + DRUMS[VS.H - 1 - p.cell[1]], 1100); return; }
   if (drag){
-    var cell = drag.cell, d = drag;
+    var cell = drag.cell, d = drag, n0 = G.hn || 0;
     drag = null; hideGhost();
+    setTimeout(function(){ if (G && (G.hn || 0) !== n0) ss('edit'); }, 0);   // サンプラーの記録: 置いた・動かした・外した回数
     if (d.from === 'tray'){
       var hit = cell ? partAt(cell[0], cell[1]) : -1;
       if (cell && !occupied(cell[0], cell[1])){ snapshot(); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); if (G.smp){ G.parts[G.parts.length - 1].r = d.k === 'src' ? 1 : 0; smpAudition(d.k, cell[0], cell[1]); } SFX.place(); vib(12); flashAt(cell); commit(); }
@@ -3136,10 +3138,10 @@ function up(e){
       if (p.k === 'src') lcdNote('⚡ ' + RATEN[p.part.r = ((p.part.r || 0) + 1) % 4], 1000);
       else if (p.k === 'fan'){ p.part.d = -(p.part.d || 1); lcdNote('扇風機 ' + (p.part.d > 0 ? '→' : '←'), 800); }
       else { smpAudition(p.k, p.part.x, p.part.y); lcdNote((SINFO[p.k] || [''])[0] + ' ' + smpLabel(p.k, p.part.y), 900); }
-      SFX.flip(); vib(10); commit(); return;
+      SFX.flip(); vib(10); commit(); ss('dbl'); ss('mute', -1); return;
     }
     G.lastTap = {part:p.part, t:nt, m0:p.part.m ? 1 : 0};
-    snapshot(); p.part.m = p.part.m ? 0 : 1; vib(8); lcdNote((SINFO[p.k] || [''])[0] + (p.part.m ? ' OFF' : ' ON'), 700); commit(); return;
+    snapshot(); p.part.m = p.part.m ? 0 : 1; ss('mute'); vib(8); lcdNote((SINFO[p.k] || [''])[0] + (p.part.m ? ' OFF' : ' ON'), 700); commit(); return;
   }
   if (p.from === 'board' && p.k === 'fan'){
     editStop(); snapshot(); p.part.d = -(p.part.d || 1); SFX.flip(); vib(10); commit();
@@ -3249,6 +3251,7 @@ function smpStep(a, i, t, q, bar, S){
     var sh = 0;
     if (SMP.chord){ var c = chordAt(bar, q), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12; for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z; }
     ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
+    if (G.ss){ G.ss.play += S; G.ss.songs[SONG.id] = 1; G.ss.kits[KIT.id] = 1; if (G.parts.length > G.ss.maxp) G.ss.maxp = G.parts.length; }
       }
   G.smq.push({t:t, ev:ev, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
@@ -3265,6 +3268,7 @@ function startSampler(){
        parts:o.parts.map(smpPart), hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), runs:0, undos:0,
        pen:false, sm:VS.newState(), smq:[], bn:{}, rays:[], sv:null, svAt:0};
   BGM.clear = 0; $('msg').classList.remove('on'); $('kpanel').classList.add('smpm'); smpUI();
+  G.ss = ssNew(); G.ss.pat[SMP.cur] = 1;
   if (!$('tReset').dataset.html) $('tReset').dataset.html = $('tReset').innerHTML;
   $('tReset').innerHTML = '<i class="recDot"></i><small>REC</small>';
   show('game'); layout(); renderTray(); renderTitle(); setRun(false); hideHand();
@@ -3276,16 +3280,25 @@ function smpPart(p){ return {k:p.k, x:p.x, y:p.y, d:p.d || 1, r:p.r || 0, m:p.m 
 function smpLoad(sv){ var o = VS.unpack(sv); G.B.wire = o.wire; G.parts = o.parts.map(smpPart); }
 function smpPat(i){
   if (G.running){ G.patQ = i; smpUI(); lcdNote('→ PAT ' + (i + 1) + ' 次の小節から', 1000); return; }
-  SMP.cur = i; smpLoad(SMP.pats[i] || VS.blank()); G.hist = []; G.redo = []; G.sm = VS.newState(); G.smq = [];
+  SMP.cur = i; if (G.ss) G.ss.pat[i] = 1; smpLoad(SMP.pats[i] || VS.blank()); G.hist = []; G.redo = []; G.sm = VS.newState(); G.smq = [];
   smpSave(); renderTray(); renderTitle(); smpUI(); lcdNote('PAT ' + (i + 1), 900);
 }
 function smpWires(){ var n = 0; G.B.wire.forEach(function(r){ r.forEach(function(b){ if (b) n++; }); }); return n; }
-function shareSmp(){
-  if (!SHARE_URL || !TKCS.on() || !G || !G.smp) return;
-  var sec = Math.round((performance.now() - G.t0) / 1000); if (sec < 20) return;
+// サンプラーで遊んだ記録: 出たとき(とアプリを閉じた・ほかへ切りかえたとき)に1行。20秒未満は送らない
+function ssNew(){ return {t0:performance.now(), play:0, edit:0, wire:0, mute:0, dbl:0, undo:0, pat:{}, demo:0, clr:0, knob:0, set:0, rec:0, recb:0, tplay:0, songs:{}, kits:{}, maxp:0, kc:0, lk:null, ls:null}; }
+function ss(k, n){ if (G && G.smp && G.ss) G.ss[k] += (n == null ? 1 : n); }
+function shareSmp(end){
+  if (!G || !G.smp || !G.ss) return;
+  var S2 = G.ss, sec = Math.round((performance.now() - S2.t0) / 1000);
+  G.ss = ssNew(); G.ss.pat[SMP.cur] = 1;
+  if (!SHARE_URL || !TKCS.on() || sec < 20) return;
   try {
-    var d = {v:VERSION, id:devId(), ev:'sampler', st:'smp', no:'PAT' + (SMP.cur + 1), sec:sec, parts:G.parts.length, wires:smpWires(),
-             song:SONGS[SET.song].id, kit:KITS[SET.kit].id, tempo:Math.round(K.tempo), clears:clearCount(), app:isApp() ? 1 : 0};
+    var kinds = {}; G.parts.forEach(function(p){ kinds[p.k] = (kinds[p.k] || 0) + 1; });
+    var d = {v:VERSION, id:devId(), ev:'sampler', end:end || 'leave', sec:sec, play:Math.min(sec, Math.round(S2.play)), pat:Object.keys(S2.pat).map(function(x){ return +x + 1; }).join(','),
+             edit:S2.edit, wire:S2.wire, mute:S2.mute, dbl:S2.dbl, undo:S2.undo, demo:S2.demo, clr:S2.clr, knob:S2.knob, set:S2.set,
+             rec:S2.rec, recb:S2.recb, tplay:S2.tplay, songs:Object.keys(S2.songs).join(','), kits:Object.keys(S2.kits).join(','),
+             parts:G.parts.length, maxp:S2.maxp, kinds:Object.keys(kinds).map(function(k){ return k + kinds[k]; }).join(' '), wires:smpWires(),
+             mode:SCNAME[SMP.scale || 0] + '/' + (SMP.chord ? 'C' : '-') + (SMP.beat ? 'B' : '-'), tempo:Math.round(K.tempo), clears:clearCount(), app:isApp() ? 1 : 0};
     var body = new URLSearchParams(); body.append(SHARE_ENTRY, JSON.stringify(d));
     TKCS.post(SHARE_URL, body);
   } catch(e){}
@@ -3319,9 +3332,9 @@ function shareSmp(){
       if (dk === 't'){ if (!PLAY.on && PLAY.arm < 0) SMP.tk = +bt.dataset.t; KP.kinfo('TAKE ' + (SMP.tk + 1), SMP.tinfo[SMP.tk] ? SMP.tinfo[SMP.tk].bars + '小節。▶ で再生' : 'まだ空。● REC で録音'); smpSave(); smpUI(); return; }
       if (dk === 'play'){ smpTakePlay(); smpUI(); return; }
       if (smpLocked()) return;
-      if (dk === 'clear'){ smpClear(); lcdNote('CLEAR', 800); KP.kinfo(dd[0], dd[1]); return; }
+      if (dk === 'clear'){ smpClear(); ss('clr'); lcdNote('CLEAR', 800); KP.kinfo(dd[0], dd[1]); return; }
       if (dk === 'p'){ if (+bt.dataset.p !== SMP.cur) smpPat(+bt.dataset.p); }
-      else if (dk === 'demo'){ snapshot(); smpLoad(SMP_DEMO); commit(); lcdNote('DEMO', 900); }
+      else if (dk === 'demo'){ snapshot(); smpLoad(SMP_DEMO); commit(); ss('demo'); lcdNote('DEMO', 900); }
       else if (dk === 'sScale'){ SMP.scale = ((SMP.scale || 0) + 1) % 4; lcdNote('SCALE ' + SCNAME[SMP.scale], 900); }
       else if (dk === 'sChord'){ SMP.chord = SMP.chord ? 0 : 1; lcdNote('CHORD ' + (SMP.chord ? 'ON' : 'OFF'), 900); }
       else if (dk === 'sBeat'){ SMP.beat = SMP.beat ? 0 : 1; lcdNote('BEAT ' + (SMP.beat ? 'ON' : 'OFF'), 900); }
@@ -3468,8 +3481,15 @@ function smBack(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach
 function smpPre(i){
   if (!G || !G.smp) return;
   var bar0 = i % 16 === 0;
+  if (G.ss && !PLAY.on){   // つまみ・設定を動かした回数(続けて動かしている間は1回)
+    var kj = JSON.stringify(K), sj = SET.song + '/' + SET.kit + '/' + (SMP.scale || 0) + (SMP.chord ? 1 : 0) + (SMP.beat ? 1 : 0);
+    var kch = G.ss.lk !== null && kj !== G.ss.lk, sch = G.ss.ls !== null && sj !== G.ss.ls;
+    if (kch && !G.ss.kc) G.ss.knob++;
+    if (sch) G.ss.set++;
+    G.ss.kc = kch; G.ss.lk = kj; G.ss.ls = sj;
+  }
   // パターンの切りかえ(鳴らしているときは次の小節の頭で)
-  if (G.patQ != null && (bar0 || !G.running)){ var pq = G.patQ; G.patQ = null; smpLoad(SMP.pats[pq] || VS.blank()); SMP.cur = pq; G.hist = []; G.redo = []; smpSave(); G.uiDirty = 1; }
+  if (G.patQ != null && (bar0 || !G.running)){ var pq = G.patQ; G.patQ = null; if (G.ss) G.ss.pat[pq] = 1; smpLoad(SMP.pats[pq] || VS.blank()); SMP.cur = pq; G.hist = []; G.redo = []; smpSave(); G.uiDirty = 1; }
   // 録音
   if (REC.on){
     var off = i - REC.i0;
@@ -3501,7 +3521,7 @@ function smpRecEnd(len){
   if (len < 16){ G.uiDirty = 1; G.lcdMsg = 'REC 短すぎ(1小節未満)'; return; }
   var tk = {v:1, len:len, start:REC.start, ev:REC.ev, at:Date.now()};
   lsSet(TAKE_KEY + REC.slot, tk);
-  SMP.tinfo[REC.slot] = {bars:Math.round(len / 16), at:tk.at}; SMP.tk = REC.slot; smpSave();
+  SMP.tinfo[REC.slot] = {bars:Math.round(len / 16), at:tk.at}; SMP.tk = REC.slot; smpSave(); ss('rec'); ss('recb', Math.round(len / 16));
   G.uiDirty = 1; G.lcdMsg = 'TAKE ' + (REC.slot + 1) + ' 保存 ' + Math.round(len / 16) + '小節';
 }
 function smpPlayEnd(){
@@ -3538,7 +3558,7 @@ function smpTakePlay(){
   if (PLAY.arm >= 0){ PLAY.arm = -1; G.uiDirty = 1; return; }
   if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
   if (!SMP.tinfo[SMP.tk]){ lcdNote('TAKE ' + (SMP.tk + 1) + ' は空', 1000); return; }
-  PLAY.arm = SMP.tk; if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から TAKE ' + (SMP.tk + 1), 1400);
+  PLAY.arm = SMP.tk; ss('tplay'); if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から TAKE ' + (SMP.tk + 1), 1400);
 }
 function smpLocked(){ if (G && G.smp && (PLAY.on || PLAY.arm >= 0)){ lcdNote('TAKE 再生中。■ で止める', 1100); return true; } return false; }
 
@@ -3593,7 +3613,7 @@ hideHand = function(){ _hideHand(); if (!drag) $('ghost').style.display = 'none'
   var iv = setInterval(function(){ n++; $('bootTx').textContent = steps[Math.min(n, steps.length - 1)]; if (n >= steps.length){ clearInterval(iv); setTimeout(done, 180); } }, 170);
   bt.addEventListener('pointerdown', function(){ clearInterval(iv); done(); });
 })();
-document.addEventListener('visibilitychange', function(){ if (document.hidden && G && G.running) stopRun(true); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden && G && G.running) stopRun(true); if (document.hidden && G && G.smp) shareSmp('hide'); });
 checkAch(false);   // これまでの記録で届いている実績はここで解除
 renderHome(); refreshA2H();
 if (!instShow()) bootNext();
