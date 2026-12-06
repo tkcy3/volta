@@ -632,8 +632,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.2';
+var VERSION = '0.7.3';
 var UPDATES = [
+  {d:'2026-12-06', v:'0.7.3', t:['湯気センサーの絵を新しくしました。下があいた箱の中の羽根車が、湯気を受けるとくるくる回ります']},
   {d:'2026-12-06', v:'0.7.2', t:['湯気が湯気センサーのマスまで入りこんでから消えるようにしました（これまでは1マス手前で消えていたので、下を通っただけで反応したように見えていました）']},
   {d:'2026-12-06', v:'0.7.1', t:['遊んでいる途中でも、右上の ⚙ から設定（BGM・効果音・振動など）を変えられるようにしました','上の液晶を2段にして、ボタンが増えても面の番号やリズムの点が重ならないようにしました']},
   {d:'2026-12-06', v:'0.7.0', t:['BGMを、しゃろうさんへのリスペクトをこめて作り直しました（メロディはそのまま）。9th・13th の和音のやわらかいエレピ、こもったLo-fiのビートと丸いベース、テープのような音のゆらぎ、メロディのうしろで歌うようなリード。置いた装置の楽器も、この和音の音で鳴ります','設定の「曲」で、元の曲にも切りかえられます']},
@@ -1238,15 +1239,19 @@ function drawDev(c, k, x, y, s, o){
     c.fillStyle = '#c9ced5'; c.fill();
     c.fillStyle = on ? '#ff8a5c' : '#7a8089'; rr(c, -s*.3, s*.27, s*.6, s*.08, s*.03); c.fill();
     c.beginPath(); c.arc(0, -s*.13, s*.04, 0, 7); c.fillStyle = '#6b717a'; c.fill();
-  } else if (k === 'sensor'){
-    if (on) glow(c, 0, 0, s*.6, 'rgba(160,225,255,A)', .45);
-    c.fillStyle = '#6b717a'; c.fillRect(-s*.035, -s*.36, s*.07, s*.16);
-    c.beginPath(); c.moveTo(-s*.36, s*.2); c.quadraticCurveTo(-s*.32, -s*.24, 0, -s*.24); c.quadraticCurveTo(s*.32, -s*.24, s*.36, s*.2); c.closePath();
-    c.fillStyle = o.hot ? '#5b8fb3' : '#3e5f7a'; c.fill();
-    c.lineWidth = s*.045; c.strokeStyle = on ? '#bfe9ff' : '#8fb8d6'; c.stroke();
-    c.fillStyle = on ? '#bfe9ff' : 'rgba(170,205,230,.7)';
-    for (var z=-1;z<=1;z++){ c.beginPath(); c.arc(z*s*.13, s*.06, s*.035, 0, 7); c.fill(); }
-    c.beginPath(); c.arc(0, -s*.08, s*.035, 0, 7); c.fill();
+  } else if (k === 'sensor'){   // 湯気センサー(v0.7.3〜、ユーザーが3案から B を選択): 下があいた箱の中の羽根車が、湯気を受けて回る
+    if (on) glow(c, 0, -s*.04, s*.55, 'rgba(160,225,255,A)', .5);
+    rr(c, -s*.33, -s*.36, s*.66, s*.6, s*.1); c.fillStyle = o.hot ? '#4a7090' : '#3e5f7a'; c.fill();
+    c.lineWidth = s*.035; c.strokeStyle = on ? '#bfe9ff' : '#8fb8d6'; c.stroke();
+    c.fillStyle = '#22313d'; rr(c, -s*.2, s*.14, s*.4, s*.12, s*.03); c.fill();
+    c.save(); c.translate(0, -s*.1); c.rotate(o.ang || 0);
+    c.fillStyle = on ? '#e9f7ff' : '#b7c7d4';
+    for (var bl=0; bl<6; bl++){ c.rotate(Math.PI/3); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s*.1, -s*.06, s*.05, -s*.19); c.lineTo(-s*.02, -s*.17); c.closePath(); c.fill(); }
+    c.restore();
+    c.beginPath(); c.arc(0, -s*.1, s*.04, 0, 7); c.fillStyle = '#f2c14e'; c.fill();
+    c.lineCap = 'round'; c.lineWidth = s*.045; c.strokeStyle = on || o.hot ? 'rgba(236,244,250,.95)' : 'rgba(205,214,224,.75)';
+    for (var wv=-1; wv<=1; wv++){ var wx = wv*s*.15, wy = s*.44, ph = (o.t || 0)*6 + wv;   // 下から入ってくる湯気
+      c.beginPath(); c.moveTo(wx, wy); c.bezierCurveTo(wx + s*.06*Math.sin(ph), wy - s*.05, wx - s*.06, wy - s*.09, wx + s*.01*Math.cos(ph), wy - s*.15); c.stroke(); }
   } else if (k === 'wire'){
     c.strokeStyle = COL.wireOff; c.lineWidth = s*.14; c.lineCap = 'round';
     c.beginPath(); c.moveTo(-s*.45, 0); c.lineTo(s*.45, 0); c.stroke();
@@ -1985,7 +1990,7 @@ function draw(now, dt){
   devs.forEach(function(d){
     if (drag && drag.from === 'board' && drag.part === d) return;
     var key = d.x+','+d.y, a = G.angs[key] || 0;
-    var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : 0) : 0;
+    var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : d.k === 'sensor' ? 6 : 0) : (d.k === 'sensor' && d.hold > 0 ? 3 : 0);   // センサーの羽根車は湯気を受けると回り出す
     G.angs[key] = a + spin*dt*(d.k === 'fan' ? 1 : (d.d || 1));
     objs.push({k:d.k, x:d.x, y:d.y, on:!!d.on, d:d.d, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0});
   });
