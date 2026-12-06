@@ -238,7 +238,10 @@ button:active{transform:scale(.95)}
 .ex p small{display:block;font-size:14px;color:var(--muted)}
 .upd h3{font-size:16px;margin:12px 0 4px;color:var(--accent)}
 .upd ul{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.65}
-.upd details summary{font-size:15px;color:var(--muted);padding:8px 0}
+.upd details{margin:0 0 4px}
+.upd details summary{font-size:15px;color:var(--muted);padding:8px 0;cursor:pointer}
+.upd .updV{margin:0 0 2px;text-align:center}
+.upd .updV span{display:inline-block;padding:2px 12px;border-radius:99px;font-size:14px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 </style>
 </head>
 <body>
@@ -1276,7 +1279,7 @@ function renderHome(){
   for (var i=0;i<tot;i++) if (cleared(i)) cl++;
   $('homeStat').textContent = '⚡ ' + cl + ' / ' + tot + (SET.newIt && Object.keys(SET.newIt).length ? '　🔓 新しい曲・音色 → FX' : '');
   var seen = lsGet(VER_KEY, '');
-  $('ver').textContent = 'v' + VERSION + (seen !== VERSION ? '・更新内容を見る' : '');
+  $('ver').textContent = 'v' + VERSION + (seen !== VERSION ? ' ・ 更新内容を見る' : '');
   $('ver').classList.toggle('new', seen !== VERSION);
   var nu = nextUnsolved(), last = idxOf(SV.last || '');
   var go = (last >= 0 && !cleared(last)) ? last : nu;
@@ -1324,11 +1327,15 @@ $('ver').onclick = $('stVer').onclick = function(){ showUpdates(); };
 $('gBack').onclick = function(){ leaveGame(); };
 
 function showUpdates(){
-  var h = '';
-  UPDATES.forEach(function(u, i){
-    var body = '<ul>' + u.t.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
-    if (i === 0) h += '<h3>✨ ' + u.d + '(v' + u.v + ')</h3>' + body;
-    else h += '<details><summary>' + u.d + '(v' + u.v + ')</summary>' + body + '</details>';
+  // ほかのゲームと共通の見せ方: 日付ごとにまとめ、いちばん新しい日はぜんぶ開いて、それより前の日はたたむ
+  var days = [];
+  UPDATES.forEach(function(u){ var g = days.filter(function(x){ return x.d === u.d; })[0]; if (!g) { g = {d:u.d, items:[]}; days.push(g); } g.items = g.items.concat(u.t); });
+  var ul = function(items){ return '<ul>' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>'; };
+  var dt = function(d){ return d.slice(5).replace('-', '/'); };
+  var h = '<p class="updV"><span>v' + VERSION + '</span></p>';
+  days.forEach(function(g, i){
+    if (i === 0) h += '<h3>✨ ' + dt(g.d) + '</h3>' + ul(g.items);
+    else h += '<details><summary>' + dt(g.d) + '</summary>' + ul(g.items) + '</details>';
   });
   $('updList').innerHTML = h;
   lsSet(VER_KEY, VERSION); $('stVerNew').classList.remove('on');
