@@ -134,7 +134,15 @@ button:active{transform:scale(.95)}
 .bar .title .lyr{font-size:.8em;opacity:.9}
 .bar .title .lnote{font-size:.85em;letter-spacing:1px;white-space:nowrap}
 .bar .title .ld{flex:0 1 auto;min-width:0}
-@media (max-width:420px){.bar .title .ld{grid-template-columns:repeat(16,4px);gap:1.5px}.bar .title .ld i{height:4px}}
+/* 液晶は2段: 上に面の番号と♪、下に16ステップの点(ボタンが4つ並んでも収まるように) */
+.bar .title{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:12px;row-gap:5px;line-height:1}
+.bar .title .ld{grid-column:1/-1;justify-self:center;grid-template-columns:repeat(16,4px);gap:2px}
+.bar .title .ld i{height:4px}
+.bar .title .lyr{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.bar .title .kar{margin-left:0}
+.bar .title .lnote{grid-column:1/-1;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:.8em}
+@media (max-width:420px){#game .bar{gap:6px}#game .bar .icoBtn{width:44px;height:44px;font-size:20px}.bar .title .ld{gap:1.5px}.bar .title{column-gap:8px}}
+@media (max-width:370px){#game .bar .icoBtn{width:42px;height:42px;font-size:19px}}
 #game{background:linear-gradient(180deg,#2e3136 0%,#26292d 100%)}
 .icoBtn,.tools button,.cont{background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22;box-shadow:0 3px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.09)}
 .icoBtn:active,.tools button:active,.cont:active,.slot:active,.lvGrid button:active{transform:translateY(2px);box-shadow:0 1px 0 #16181b,inset 0 1px 0 rgba(255,255,255,.06)}
@@ -276,6 +284,7 @@ button:active{transform:scale(.95)}
     <div class="title" id="gTitle"></div>
     <button class="ktab" id="ktab" aria-label="つまみ"><i></i><i></i><i></i>FX</button>
     <button class="icoBtn" id="gHelp" aria-label="遊び方">?</button>
+    <button class="icoBtn" id="gSet" aria-label="設定">⚙</button>
   </div>
   <div id="boardWrap"><canvas id="board"></canvas><div class="kpanel" id="kpanel"></div></div>
   <div id="tray"></div>
@@ -623,8 +632,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.0';
+var VERSION = '0.7.1';
 var UPDATES = [
+  {d:'2026-12-06', v:'0.7.1', t:['遊んでいる途中でも、右上の ⚙ から設定（BGM・効果音・振動など）を変えられるようにしました','上の液晶を2段にして、ボタンが増えても面の番号やリズムの点が重ならないようにしました']},
   {d:'2026-12-06', v:'0.7.0', t:['BGMを、しゃろうさんへのリスペクトをこめて作り直しました（メロディはそのまま）。9th・13th の和音のやわらかいエレピ、こもったLo-fiのビートと丸いベース、テープのような音のゆらぎ、メロディのうしろで歌うようなリード。置いた装置の楽器も、この和音の音で鳴ります','設定の「曲」で、元の曲にも切りかえられます']},
   {d:'2026-12-06', v:'0.6.0', t:['曲(SONG)と音色(KIT)が、ゲームポータルの5本のゲームの音楽をリスペクトしたものになりました。KROPKI・LAPIS・たわーばとる・PHOTON・Dungeon Chain のメロディと和音を VOLTA のリズムで鳴らす曲と、それぞれのゲームの音(オルゴール・ガラス・マレット・鐘・おばけの声)の音色','実績を解除すると、そのゲームの曲と音色がセットで使えるようになります。曲と音色は自由に組み合わせられます']},
   {d:'2026-12-06', v:'0.5.0', t:['実績を解除すると、新しい曲(SONG)と音色のセット(KIT)が使えるようになりました。曲も音色も3つずつ','FX のパネルで、遊んでいる途中でも曲と音色を切りかえられます','つまみやボタンを長押しすると説明が出ます','PUMP のうねりがはっきり聞こえるようにしました']},
@@ -1521,6 +1531,7 @@ TKCS.adopt(null); csSync();
 document.addEventListener('tkcs', function(){ csSync(); saveSet(); syncSet(); });
 function openConsent(after){ TKCS.open(function(){ if (after) after(); }); }
 $('csInfo').onclick = function(){ openConsent(syncSet); };
+$('gSet').onclick = function(){ syncSet(); refreshA2H(); openOv('setOv'); };   // 遊んでいる途中でも設定を開ける
 
 /* ---------- プレイ記録: 面をクリアするたびに1行、作者のGoogleフォームへ(→ 共有スプレッドシートの「VOLTA」シート)。設定でオフにできる ---------- */
 var SHARE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe_YqFiieYlQN7lm4tDHV8AzB8ZJyP3gf7DxfpntChEDxKfPA/formResponse', SHARE_ENTRY = 'entry.1265540231';   // フォーム「VOLTA ログ」→「自作ゲーム ログ」の「VOLTA」シート
@@ -1623,7 +1634,7 @@ function renderTitle(){
   if (!G) return;
   var sn = stageNo(G.i), n = Object.keys(placedKinds()).length, dots = '';
   for (var j=0;j<16;j++) dots += '<i' + (j % 4 ? '' : ' class="b"') + '></i>';
-  $('gTitle').innerHTML = '<span class="sno">' + bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '') + '</span><span class="ld" id="ld">' + dots + '</span><span class="lyr">♪' + n + '</span><span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span>';
+  $('gTitle').innerHTML = '<span class="sno">' + bankName(sn) + (cleared(G.i) ? '<em>⚡</em>' : '') + '</span><span class="lyr">♪' + n + '<span class="kar">' + ($('kpanel').classList.contains('on') ? '▴' : '▾') + '</span></span><span class="ld" id="ld">' + dots + '</span>';
 }
 function lcdNote(tx, ms){
   var el = $('gTitle'); if (!el) return;
