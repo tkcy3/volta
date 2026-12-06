@@ -632,8 +632,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.7.4';
+var VERSION = '0.7.5';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.7.5', t:['🎵 BGMを少し大きくしました。ほかのゲームと同じくらいの音量になります（小・中・大それぞれ）']},
   {d:'2026-12-06', v:'0.7.4', t:['装置の絵をぜんぶ描き直しました。光（電球とパネル）は黄色、風（扇風機と風車）は青緑、湯気（やかんとセンサー）は白とオレンジで組がわかるように。出す装置には出ていく光・風・湯気、受ける装置には入ってくるしるしを付けました','ゴールは、電気が届くと黄色く灯るランプになりました']},
   {d:'2026-12-06', v:'0.7.3', t:['湯気センサーの絵を新しくしました。下があいた箱の中の羽根車が、湯気を受けるとくるくる回ります']},
   {d:'2026-12-06', v:'0.7.2', t:['湯気が湯気センサーのマスまで入りこんでから消えるようにしました（これまでは1マス手前で消えていたので、下を通っただけで反応したように見えていました）']},
@@ -966,7 +967,7 @@ var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[]
 ORDER.forEach(function(k){ BGM.lv[k] = 0; });
 for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-function bgmVol(){ return [0, .055, .085, .12][SET.bgm] || 0; }
+function bgmVol(){ return [0, .081, .126, .178][SET.bgm] || 0; }   // 小・中・大（中がほかのゲームの中と同じくらい）
 function bnote(a, m, t, dur, type, vol, opt){
   opt = opt || {}; if (vol < .004 || !SET.bgm) return;
   var kt = KIT, hz = opt.hz, sl = opt.slide, end;
