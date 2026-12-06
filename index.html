@@ -65,6 +65,7 @@ button:active{transform:scale(.95)}
 .kpanel .krow.k5{grid-template-columns:40px repeat(5,minmax(0,1fr))}
 .kpanel .krow.k5 b{grid-row:auto}
 .kpanel .krow.k6{grid-template-columns:40px repeat(4,minmax(0,.7fr)) repeat(2,minmax(0,1.25fr))}
+.smpDemo{display:block;width:100%;margin:12px 0 4px;padding:12px;font-size:17px;font-weight:700;border-radius:12px;background:#17150d;border:2px solid #0e0d08;color:#f2c14e}
 .kpanel .krow.k6 b{grid-row:auto}
 .tools button .recDot{width:22px;height:22px;border-radius:50%;background:#6d2a25;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
 .tools button.recArm .recDot{background:#c9473d;animation:recBl .5s steps(2) infinite}
@@ -412,6 +413,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生。録音は4つまで</small></p></div>
+  <button class="smpDemo" id="smpDemoBtn">▶ デモ演奏を見る</button>
   <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存。鳴らしているときは次の小節から切りかわる）・SCALE・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
@@ -1439,8 +1441,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.10.2';
+var VERSION = '0.10.3';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.10.3', t:['🎛 SAMPLER のデモ演奏を見られるようにしました（FX の TAKE 行の「DEMO ▶」か、☰ → 遊び方の「デモ演奏を見る」）。24小節のライブ演奏で、どこをタップしたかは指の輪、何を変えたかは液晶（「電源→KICK ON」「TONE 55」など）でわかります。録音した TAKE の再生でも同じように見えます','FX のパネルを閉じようとして盤やトレイをさわったとき、下の装置まで押してしまっていたのを直しました（閉じるだけになります）']},
   {d:'2026-12-07', v:'0.10.2', t:['SAMPLER で遊んだ記録も送るようにしました（プレイ記録を送るがオンのときだけ）。遊んだ時間・置いた装置と電線の数・ON/OFF や録音の回数・使った曲と音色など。送る内容が増えたので、同意してくれている人には1回だけ確認の画面が出ます']},
   {d:'2026-12-07', v:'0.10.1', t:['🎛 SAMPLER で SONG のちがいがわかるようにしました。BEAT OFF のときも、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴ります','SONG を切りかえると、液晶に曲名とキー（例: KROPKI / F MAJ）が出ます。CHORD ON のときは、いま鳴っている和音の名前（例: Bm7）が液晶に出ます']},
   {d:'2026-12-07', v:'0.10.0', t:['🎛 SAMPLER でライブ演奏ができるようになりました。装置や電源をタップで ON/OFF（ダブルタップで電源の間隔・扇風機の向き）。パターンの切りかえは次の小節の頭で','● REC で演奏をまるごと録音。置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録するので、FX の TAKE ▶ で録音したときとまったく同じ演奏が再生されます（4つまで）','面のクリアのお祝いを変えました。次の小節の頭から、曲を止めずにお祝いの展開（4つ打ち・クラップ・1オクターブ上のメロディ・きらきらの裏メロ・シンバル）に入ります。クリアの前は楽器の音量と明るさを少し控えめにして、お祝いで開けます']},
@@ -2245,6 +2248,7 @@ function drawLogo(){
 
 $('hCont').onclick = function(){ if (this.dataset.i !== '') startStage(+this.dataset.i); };
 $('hSet').onclick = function(){ syncSet(); openOv('setOv'); };
+$('smpDemoBtn').onclick = function(){ $('smpHelpOv').classList.remove('on'); MENU_RET = null; if (G && G.smp){ $('kpanel').classList.remove('on'); syncTab(); smpTakePlay(true); smpUI(); } };
 $('hSmp').onclick = function(){
   if (smpOpen()){ startSampler(); return; }
   var i = idxOf('c1s03');
@@ -3049,7 +3053,7 @@ function down(e, from, k, part){
   press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; showCard(press.k, press.x, press.y); } }, LONG);
 }
 $('tray').addEventListener('pointerdown', function(e){
-  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
+  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); e.preventDefault(); return; }   // パネルを閉じるだけ(そのまま装置をつかまない)
   var sl = e.target.closest('.slot'); if (!sl || !G) return;
   if (smpLocked()) return;
   var k = sl.dataset.k;
@@ -3058,7 +3062,7 @@ $('tray').addEventListener('pointerdown', function(e){
 });
 $('board').addEventListener('pointerdown', function(e){
   if (!G) return;
-  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); }
+  if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); e.preventDefault(); return; }   // パネルを閉じるだけ(下の装置を押さない)
   var cell = boardCell(e.clientX, e.clientY); if (!cell) return;
   if (smpLocked()) return;
   if (G.smp && G.pen){   // 電線を引く(電線の上から始めたら消す)
@@ -3253,7 +3257,8 @@ function smpStep(a, i, t, q, bar, S){
     ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
     if (G.ss){ G.ss.play += S; G.ss.songs[SONG.id] = 1; G.ss.kits[KIT.id] = 1; if (G.parts.length > G.ss.maxp) G.ss.maxp = G.parts.length; }
       }
-  G.smq.push({t:t, ev:ev, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
+  var pfx = G.pfx; G.pfx = null;
+  G.smq.push({t:t, ev:ev, fx:pfx, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
 }
 function smpAudition(k, x, y){   // 置いたとき・タップしたときの試し鳴らし
@@ -3308,8 +3313,8 @@ function shareSmp(end){
   var box = $('kpanel'), kinfo = box.querySelector('.kinfo');
   var r1 = document.createElement('div'); r1.className = 'krow k6 smpOnly';
   r1.innerHTML = '<b>PAT</b><button data-p="0">1</button><button data-p="1">2</button><button data-p="2">3</button><button data-p="3">4</button><button data-p="demo">DEMO</button><button data-p="clear">CLEAR</button>';
-  var r3 = document.createElement('div'); r3.className = 'krow k5 smpOnly';
-  r3.innerHTML = '<b>TAKE</b><button data-t="0">1</button><button data-t="1">2</button><button data-t="2">3</button><button data-t="3">4</button><button data-t="play">▶</button>';
+  var r3 = document.createElement('div'); r3.className = 'krow k6 smpOnly';
+  r3.innerHTML = '<b>TAKE</b><button data-t="0">1</button><button data-t="1">2</button><button data-t="2">3</button><button data-t="3">4</button><button data-t="play">▶</button><button data-t="demo">DEMO ▶</button>';
   var r2 = document.createElement('div'); r2.className = 'krow k3 smpOnly';
   r2.innerHTML = '<b>MODE</b><button id="sScale"></button><button id="sChord"></button><button id="sBeat"></button>';
   box.insertBefore(r1, kinfo); box.insertBefore(r2, kinfo); box.insertBefore(r3, kinfo);
@@ -3318,19 +3323,21 @@ function shareSmp(end){
     demo:['DEMO', 'いまのパターンをデモの形にもどす(戻るで取り消せる)'],
     clear:['CLEAR', 'いまのパターンの装置と電線をぜんぶ消す(戻るで取り消せる)'],
     t:['TAKE', '録音した演奏。番号で選んで ▶ で再生。左下の ● REC で、次の小節から選んだ番号(うまっていれば空いている番号)に録音する'],
+    dplay:['DEMO ▶', 'デモ演奏を再生。装置の ON/OFF やつまみをどう動かしているかが、指の輪と液晶でわかる。■ で止めると元の盤にもどる'],
     play:['▶ TAKE', '選んだ TAKE を次の小節から再生。置き方・ON/OFF・つまみ・曲の切りかえまで、録音したときとまったく同じに鳴る。■ で止めると、元の盤にもどる'],
     sScale:['SCALE', '音階。AUTO は曲のキーのまま、MAJ は明るい長調、MIN は切ない短調、PENTA はどう置いても外れにくい5音'],
     sChord:['CHORD', 'ON にすると、曲の和音の進行に合わせて音の高さがついていく。同じ置き方でも小節ごとに響きが変わる'],
     sBeat:['BEAT', 'ON にすると、いまの曲のビート(と BASS ON ならベースと和音)を重ねる']
   };
   Array.prototype.forEach.call(box.querySelectorAll('.smpOnly button'), function(bt){
-    var dk = bt.id || (bt.dataset.t ? (bt.dataset.t === 'play' ? 'play' : 't') : bt.dataset.p === 'demo' || bt.dataset.p === 'clear' ? bt.dataset.p : 'p'), dd = DESC[dk];
+    var dk = bt.id || (bt.dataset.t ? (bt.dataset.t === 'play' ? 'play' : bt.dataset.t === 'demo' ? 'dplay' : 't') : bt.dataset.p === 'demo' || bt.dataset.p === 'clear' ? bt.dataset.p : 'p'), dd = DESC[dk];
     bt.addEventListener('pointerdown', function(e){ e.stopPropagation(); KP.longStart(dd[0], dd[1]); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ bt.addEventListener(ev, KP.longCancel); });
     bt.onclick = function(){
       if (KP.fired() || !G || !G.smp) return;
       if (dk === 't'){ if (!PLAY.on && PLAY.arm < 0) SMP.tk = +bt.dataset.t; KP.kinfo('TAKE ' + (SMP.tk + 1), SMP.tinfo[SMP.tk] ? SMP.tinfo[SMP.tk].bars + '小節。▶ で再生' : 'まだ空。● REC で録音'); smpSave(); smpUI(); return; }
       if (dk === 'play'){ smpTakePlay(); smpUI(); return; }
+      if (dk === 'dplay'){ smpTakePlay(true); smpUI(); return; }
       if (smpLocked()) return;
       if (dk === 'clear'){ smpClear(); ss('clr'); lcdNote('CLEAR', 800); KP.kinfo(dd[0], dd[1]); return; }
       if (dk === 'p'){ if (+bt.dataset.p !== SMP.cur) smpPat(+bt.dataset.p); }
@@ -3344,7 +3351,9 @@ function shareSmp(end){
   window.smpUI = function(){
     Array.prototype.forEach.call(r1.querySelectorAll('button[data-p]'), function(bt){ bt.className = bt.dataset.p === String(G && G.patQ != null ? G.patQ : SMP.cur) ? 'on' : ''; });
     Array.prototype.forEach.call(r3.querySelectorAll('button[data-t]'), function(bt){
-      if (bt.dataset.t === 'play'){ bt.textContent = PLAY.on || PLAY.arm >= 0 ? '■' : '▶'; bt.className = PLAY.on || PLAY.arm >= 0 ? 'on' : ''; return; }
+      var pl4 = PLAY.on ? PLAY.slot === 4 : PLAY.arm === 4, plx = (PLAY.on || PLAY.arm >= 0) && !pl4;
+      if (bt.dataset.t === 'play'){ bt.textContent = plx ? '■' : '▶'; bt.className = plx ? 'on' : ''; return; }
+      if (bt.dataset.t === 'demo'){ bt.textContent = pl4 ? '■ DEMO' : 'DEMO ▶'; bt.className = pl4 ? 'on' : ''; return; }
       var n = +bt.dataset.t; bt.className = (n === SMP.tk ? 'on' : '') + (SMP.tinfo[n] ? '' : ' lock'); bt.innerHTML = (n + 1) + (SMP.tinfo[n] ? '<i>' + SMP.tinfo[n].bars + '</i>' : ''); });
     $('sScale').textContent = 'SCALE ' + SCNAME[SMP.scale || 0];
     $('sChord').textContent = 'CHORD ' + (SMP.chord ? 'ON' : 'OFF'); $('sChord').className = SMP.chord ? 'on' : '';
@@ -3357,6 +3366,7 @@ function smpFrame(now, dt){
   var an = aNow();
   while (G.smq.length && G.smq[0].t <= an){
     var e = G.smq.shift(); G.sv = e.ev; G.svAt = now - (an - e.t) * 1000;
+    if (e.fx){ var mm = []; e.fx.forEach(function(f){ if (f.msg) mm.push(f.msg); else (G.taps = G.taps || []).push({x:f.x, y:f.y, t:now}); }); if (mm.length) lcdNote(mm.slice(0, 2).join(' / '), 1500); }
     if (e.st !== G.lcdSt || e.ch !== G.lcdCh){ G.lcdSt = e.st; G.lcdCh = e.ch; if (performance.now() > lcdNoteUntil) renderTitle(); }
     if (e.ev){
       e.ev.trig.forEach(function(d){ if (!d.m) G.bn[d.x + ',' + d.y] = 1; });
@@ -3442,6 +3452,12 @@ function drawSmp(now, dt){
       c.fillStyle = '#17150d'; rr(c, cx - s*.3, d.y*s + s*.72, s*.6, s*.24, s*.06); c.fill();
       c.fillStyle = d.m ? '#ec8a80' : '#f2c14e'; c.fillText(d.m ? 'OFF' : RATEL[d.r || 0], cx, d.y*s + s*.91); }
   });
+  // デモ・TAKE の再生: タップした所に指の輪
+  if (G.taps && G.taps.length){ G.taps = G.taps.filter(function(tp){ return now - tp.t < 700; });
+    G.taps.forEach(function(tp){ var e = (now - tp.t) / 700, cx = tp.x*s+s/2, cy = tp.y*s+s/2;
+      c.strokeStyle = 'rgba(255,255,255,' + (.9 * (1 - e)).toFixed(3) + ')'; c.lineWidth = Math.max(2, s*.08);
+      c.beginPath(); c.arc(cx, cy, s*(.3 + e*.5), 0, 7); c.stroke();
+      if (e < .6){ c.font = Math.round(s*.55) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = 1 - e / .6; c.fillText('👆', cx + s*.18, cy + s*.38); c.globalAlpha = 1; } }); }
   // 湯気
   if (ev) ev.puffs.forEach(function(p){
     if (!p.age) return;
@@ -3460,6 +3476,7 @@ function drawSmp(now, dt){
 /* ---------- サンプラー: ライブ演奏の録音と再生 ----------
    音そのものではなく「どの16分音符で、盤・つまみ・設定がどう変わったか」を記録する。
    動きは16分音符ごとに決まった計算なので、同じ時点に同じ変化を当てれば、まったく同じ演奏が再現できる */
+var SMP_DEMO_TAKE = {"v":1,"len":392,"start":{"p":"{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1,\"m\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11,\"m\":1},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}","k":"{\"tempo\":86,\"tone\":0.35,\"swing\":0.3,\"lofi\":0.65,\"pump\":0.25,\"bass\":1}","s":"{\"song\":0,\"kit\":0,\"sc\":0,\"ch\":1,\"bt\":0,\"old\":0}","j":0,"sm":{"pulses":[],"puffs":[],"gusts":[]}},"ev":[[31,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11,\"m\":1},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[31,"k","{\"tempo\":86,\"tone\":0.45,\"swing\":0.3,\"lofi\":0.65,\"pump\":0.25,\"bass\":1}"],[47,"k","{\"tempo\":86,\"tone\":0.55,\"swing\":0.3,\"lofi\":0.45,\"pump\":0.25,\"bass\":1}"],[63,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[63,"k","{\"tempo\":86,\"tone\":0.55,\"swing\":0.3,\"lofi\":0.3,\"pump\":0.25,\"bass\":1}"],[95,"k","{\"tempo\":86,\"tone\":0.65,\"swing\":0.3,\"lofi\":0.3,\"pump\":0.6,\"bass\":1}"],[127,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11,\"m\":1},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[159,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[191,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1,\"m\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3,\"m\":1},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[191,"k","{\"tempo\":86,\"tone\":0.3,\"swing\":0.3,\"lofi\":0.6,\"pump\":0.6,\"bass\":1}"],[223,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1,\"m\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[239,"k","{\"tempo\":86,\"tone\":0.4,\"swing\":0.3,\"lofi\":0.6,\"pump\":0.6,\"bass\":1}"],[243,"k","{\"tempo\":86,\"tone\":0.5,\"swing\":0.3,\"lofi\":0.6,\"pump\":0.6,\"bass\":1}"],[247,"k","{\"tempo\":86,\"tone\":0.6000000000000001,\"swing\":0.3,\"lofi\":0.6,\"pump\":0.6,\"bass\":1}"],[251,"k","{\"tempo\":86,\"tone\":0.7000000000000001,\"swing\":0.3,\"lofi\":0.6,\"pump\":0.6,\"bass\":1}"],[255,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2}]}"],[255,"k","{\"tempo\":86,\"tone\":0.7000000000000001,\"swing\":0.3,\"lofi\":0.25,\"pump\":0.7,\"bass\":1}"],[287,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2},{\"k\":\"bulb\",\"x\":7,\"y\":0}]}"],[319,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9,\"m\":1},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2},{\"k\":\"bulb\",\"x\":7,\"y\":0}]}"],[335,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2},{\"k\":\"bulb\",\"x\":7,\"y\":0}]}"],[335,"k","{\"tempo\":86,\"tone\":0.8,\"swing\":0.3,\"lofi\":0.25,\"pump\":0.7,\"bass\":1}"],[351,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3,\"m\":1},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11,\"m\":1},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2},{\"k\":\"bulb\",\"x\":7,\"y\":0}]}"],[367,"p","{\"wire\":[\".....aaa\",\".....a.a\",\".....a.a\",\".....a.a\",\".a...a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\".....a.a\",\"..a....a\",\"..a....a\",\"a.a.a..a\"],\"parts\":[{\"k\":\"src\",\"x\":0,\"y\":10,\"r\":1,\"m\":1},{\"k\":\"fan\",\"x\":0,\"y\":11},{\"k\":\"mill\",\"x\":2,\"y\":11},{\"k\":\"fan\",\"x\":2,\"y\":9},{\"k\":\"mill\",\"x\":5,\"y\":9},{\"k\":\"src\",\"x\":0,\"y\":4,\"r\":3,\"m\":1},{\"k\":\"fan\",\"x\":1,\"y\":4},{\"k\":\"src\",\"x\":5,\"y\":11},{\"k\":\"kettle\",\"x\":4,\"y\":11},{\"k\":\"sensor\",\"x\":4,\"y\":4},{\"k\":\"src\",\"x\":6,\"y\":11,\"m\":1},{\"k\":\"bulb\",\"x\":7,\"y\":11},{\"k\":\"bulb\",\"x\":7,\"y\":9},{\"k\":\"bulb\",\"x\":7,\"y\":7},{\"k\":\"bulb\",\"x\":7,\"y\":4},{\"k\":\"bulb\",\"x\":7,\"y\":2},{\"k\":\"bulb\",\"x\":6,\"y\":0},{\"k\":\"bulb\",\"x\":5,\"y\":1},{\"k\":\"bulb\",\"x\":5,\"y\":3},{\"k\":\"solar\",\"x\":6,\"y\":4},{\"k\":\"solar\",\"x\":6,\"y\":2},{\"k\":\"bulb\",\"x\":7,\"y\":0}]}"],[367,"k","{\"tempo\":86,\"tone\":0.4,\"swing\":0.3,\"lofi\":0.25,\"pump\":0.7,\"bass\":1}"]],"demo":1};   // デモ演奏(gen/demotake.js で作った、録音と同じ形の記録)
 var REC = {arm:false, on:false, stop:false, i0:0, slot:0, start:null, ev:[], last:null};
 var PLAY = {arm:-1, on:false, i0:0, slot:0, take:null, n:0, back:null};
 var TAKE_KEY = 'volta_smp_take', REC_MAX = 128 * 16;
@@ -3505,15 +3522,55 @@ function smpPre(i){
   if (PLAY.on){
     var o2 = i - PLAY.i0, T = PLAY.take;
     if (o2 >= T.len){ smpPlayEnd(); return; }
-    while (PLAY.n < T.ev.length && T.ev[PLAY.n][0] <= o2){ var e = T.ev[PLAY.n++]; smpApply(e[1], e[2]); }
+    while (PLAY.n < T.ev.length && T.ev[PLAY.n][0] <= o2){ var e = T.ev[PLAY.n++]; smpShow(e[1], e[2]); smpApply(e[1], e[2]); }
     if (bar0) G.uiDirty = 1;
   } else if (PLAY.arm >= 0 && bar0){
-    var tk = lsGet(TAKE_KEY + PLAY.arm, null);
+    var tk = PLAY.arm === 4 ? SMP_DEMO_TAKE : lsGet(TAKE_KEY + PLAY.arm, null);
     if (!tk){ PLAY.arm = -1; return; }
     PLAY.back = smpSnap(); PLAY.slot = PLAY.arm; PLAY.arm = -1; PLAY.on = true; PLAY.i0 = i; PLAY.take = tk; PLAY.n = 0;
     smpApply('s', tk.start.s); smpApply('k', tk.start.k); smpApply('p', tk.start.p);
     useSong(SET.song); BGM.want = SET.song; BGM.off = i - tk.start.j;
     G.sm = smBack(tk.start.sm, i); G.lock = true; G.uiDirty = 1;
+  }
+}
+// 再生中に、何をしたかを見せる(タップした所に指の輪、液晶に「キック OFF」「TONE 55」など)
+function smpPartName(p){
+  if (p.k === 'fan') return DRUMS[VS.H - 1 - p.y];
+  if (p.k !== 'src') return (SINFO[p.k] || [p.k])[0];
+  // 電源は、電線をたどって最初に鳴らす装置の名前で呼ぶ(「電源→KICK」)
+  var B = G.B, seen = {}, qu = [[p.x, p.y]], at = {}; seen[p.x + ',' + p.y] = 1;
+  G.parts.forEach(function(q){ at[q.x + ',' + q.y] = q; });
+  while (qu.length){ var c = qu.shift();
+    for (var z=0;z<4;z++){ var x = c[0] + [1,-1,0,0][z], y = c[1] + [0,0,1,-1][z], k = x + ',' + y;
+      if (x < 0 || y < 0 || x >= B.w || y >= B.h || seen[k] || !B.wire[y][x]) continue; seen[k] = 1;
+      var q = at[k]; if (q && VS.CONS[q.k]) return '電源→' + (q.k === 'fan' ? DRUMS[VS.H - 1 - q.y] : SINFO[q.k][0]);
+      qu.push([x, y]); } }
+  return '電源';
+}
+function smpShow(f, v){
+  var o = JSON.parse(v), fx = G.pfx = G.pfx || [];
+  if (f === 'p'){
+    var now = {}, msg = [];
+    G.parts.forEach(function(p){ now[p.k + p.x + ',' + p.y] = p; });
+    o.parts.forEach(function(p){ var q = now[p.k + p.x + ',' + p.y];
+      if (!q){ fx.push({x:p.x, y:p.y}); msg.push(smpPartName(p) + ' 置く'); return; }
+      delete now[p.k + p.x + ',' + p.y];
+      if (!!q.m !== !!p.m){ fx.push({x:p.x, y:p.y}); msg.push(smpPartName(p) + (p.m ? ' OFF' : ' ON')); }
+      else if ((q.r || 0) !== (p.r || 0)){ fx.push({x:p.x, y:p.y}); msg.push('⚡ ' + RATEN[p.r || 0]); }
+      else if ((q.d || 1) !== (p.d || 1)){ fx.push({x:p.x, y:p.y}); msg.push('扇風機 ' + ((p.d || 1) > 0 ? '→' : '←')); } });
+    Object.keys(now).forEach(function(z){ var q = now[z]; fx.push({x:q.x, y:q.y}); msg.push(smpPartName(q) + ' 外す'); });
+    if (msg.length) fx.push({msg:msg.slice(0, 2).join(' / ')});
+  } else if (f === 'k'){
+    var ms = []; KN.forEach(function(d){ if (Math.abs((o[d.k] || 0) - (K[d.k] || 0)) > .001) ms.push(d.fmt(o[d.k])); });
+    if (ms.length) fx.push({msg:ms.slice(0, 2).join(' / ')});
+  } else {
+    var m2 = [];
+    if (o.song !== SET.song) m2.push('SONG ' + SONGS[o.song].name);
+    if (o.kit !== SET.kit) m2.push('KIT ' + KITS[o.kit].name);
+    if (o.ch !== (SMP.chord ? 1 : 0)) m2.push('CHORD ' + (o.ch ? 'ON' : 'OFF'));
+    if (o.bt !== (SMP.beat ? 1 : 0)) m2.push('BEAT ' + (o.bt ? 'ON' : 'OFF'));
+    if (o.sc !== (SMP.scale || 0)) m2.push('SCALE ' + SCNAME[o.sc]);
+    if (m2.length) fx.push({msg:m2.slice(0, 2).join(' / ')});
   }
 }
 function smpRecEnd(len){
@@ -3529,12 +3586,12 @@ function smpPlayEnd(){
   PLAY.on = false; G.lock = false;
   var b = PLAY.back; PLAY.back = null;
   if (b){ smpApply('s', b.s); smpApply('k', b.k); smpApply('p', b.p); }
-  G.sm = VS.newState(); G.uiDirty = 1; G.lcdMsg = 'TAKE ' + (PLAY.slot + 1) + ' おわり';
+  G.sm = VS.newState(); G.uiDirty = 1; G.lcdMsg = (PLAY.slot === 4 ? 'DEMO' : 'TAKE ' + (PLAY.slot + 1)) + ' おわり';
 }
 function pad3(n){ return ('00' + n).slice(-3); }
 function smpStatus(i){   // 液晶の左: いまの状態(録音中は何小節目か)
-  if (PLAY.on) return '▶TK' + (PLAY.slot + 1) + ' ' + pad3(Math.floor((i - PLAY.i0) / 16) + 1);
-  if (PLAY.arm >= 0) return '▶TK' + (PLAY.arm + 1) + ' ---';
+  if (PLAY.on) return (PLAY.slot === 4 ? '▶DEMO ' : '▶TK' + (PLAY.slot + 1) + ' ') + pad3(Math.floor((i - PLAY.i0) / 16) + 1);
+  if (PLAY.arm >= 0) return (PLAY.arm === 4 ? '▶DEMO' : '▶TK' + (PLAY.arm + 1)) + ' ---';
   if (REC.on) return '●REC ' + pad3(Math.floor((i - REC.i0) / 16) + 1);
   if (REC.arm) return '●REC ---';
   return 'PAT ' + (SMP.cur + 1);
@@ -3552,8 +3609,10 @@ function smpRecTap(){
   if (SMP.tinfo[slot]) ask('TAKE ' + (slot + 1) + ' に上書き', 'TAKE 1〜4 がうまっています。TAKE ' + (slot + 1) + '(' + SMP.tinfo[slot].bars + '小節)を消して、新しく録音します', '上書きして録音', go);
   else go();
 }
-function smpTakePlay(){
+function smpTakePlay(demo){
   if (!G || !G.smp) return;
+  if (demo){ if (PLAY.on || PLAY.arm >= 0){ smpTakePlay(); return; } if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
+    PLAY.arm = 4; ss('tplay'); if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から デモ演奏', 1400); return; }
   if (PLAY.on){ smpPlayEnd(); return; }
   if (PLAY.arm >= 0){ PLAY.arm = -1; G.uiDirty = 1; return; }
   if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
