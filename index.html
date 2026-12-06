@@ -1429,8 +1429,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.9.0';
+var VERSION = '0.9.1';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.9.1', t:['クリアのあとに「次へ」で進むと、前の面で置いた装置の楽器が鳴り続けていたのを直しました。クリア後の全部の楽器の演奏は、次へ・もう一度・タイトルへで終わります']},
   {d:'2026-12-07', v:'0.9.0', t:['🎛 SAMPLER モードができました（A-03 をクリアすると、タイトルの SAMPLER から入れます）。電源から走る電気のパルスが装置に届くと音が鳴る、装置を楽器にした音楽づくり。電源のとなりが拍のあたまで、1マス離れるごとに16分音符ずつ遅れて鳴ります','上の段ほど高い音で、いつも曲のキーの中。扇風機は段ごとにちがう打楽器、風車はベース、やかんはリード、センサーは和音、電球とパネルはプラックとキラッとした音','✎ をオンにして盤をなぞると電線を引けます。パターンは4つまで自動で保存。FX の CHORD で曲の和音についていき、BEAT で曲のビートを重ねられます','はじめはデモのパターンが入っています。そのまま鳴らしながら、置きかえて遊んでください']},
   {d:'2026-12-07', v:'0.8.0', t:['面が50になりました。BANK B〜E に10面ずつ、40面を追加。BANK が進むほど盤が広く、つなぐ装置も多くなります','タイトルの A〜E のボタンで BANK を切りかえられます','四すみにねじのある装置は、最初から置いてあって動かせません。うまく使ってつないでください']},
   {d:'2026-12-07', v:'0.7.6', t:['☰ プレイ中の右上の「?」と「⚙」を、☰メニューにまとめました（遊び方・設定・ホームへ）。開いた画面を閉じるとメニューにもどります']},
@@ -2517,6 +2518,7 @@ function startStage(i){
        hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), wonAt:0, ranFanRight:false, runs:0, undos:0};
   SV.last = st.id; save();
   $('kpanel').classList.remove('smpm'); $('tray').className = '';
+  BGM.clear = 0;
   var sn = stageNo(i);
   renderTitle();
   $('msg').classList.remove('on');
@@ -2718,6 +2720,7 @@ function startRun(){
 function stopRun(silent){
   if (!G || !G.running) return;
   G.running = false; G.S = null; G.sv = null; setRun(false);
+  BGM.clear = 0;   // クリア後の「全部の楽器」は、止めたら(もう一度・次へ・タイトルへ)終わり。次の面に前の面の楽器を持ちこまない
   if (!silent) SFX.stop();
   $('msg').classList.remove('on');
 }
@@ -3196,7 +3199,7 @@ function startSampler(){
   G = {smp:true, i:-1, st:{id:'smp', inv:{}}, B:{w:VS.W, h:VS.H, wire:o.wire, block:blk, src:[-1,-1], tgt:[-1,-1], fixed:[]},
        parts:o.parts.map(smpPart), hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), runs:0, undos:0,
        pen:false, sm:VS.newState(), smq:[], bn:{}, rays:[], sv:null, svAt:0};
-  $('msg').classList.remove('on'); $('kpanel').classList.add('smpm'); smpUI();
+  BGM.clear = 0; $('msg').classList.remove('on'); $('kpanel').classList.add('smpm'); smpUI();
   show('game'); layout(); renderTray(); renderTitle(); setRun(false); hideHand();
   startRun();   // 入ったらすぐ鳴らす
   if (!SET.bgm) lcdNote('♪ が OFF。右上の ♪ で音を出す', 3200);
