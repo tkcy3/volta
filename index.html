@@ -1327,16 +1327,14 @@ $('ver').onclick = $('stVer').onclick = function(){ showUpdates(); };
 $('gBack').onclick = function(){ leaveGame(); };
 
 function showUpdates(){
-  // ほかのゲームと共通の見せ方: 日付ごとにまとめ、いちばん新しい日はぜんぶ開いて、それより前の日はたたむ
-  var days = [];
-  UPDATES.forEach(function(u){ var g = days.filter(function(x){ return x.d === u.d; })[0]; if (!g) { g = {d:u.d, items:[]}; days.push(g); } g.items = g.items.concat(u.t); });
+  // ほかのゲームと共通の見せ方: いちばん新しい更新だけ開いて見せ、それより前(同じ日のほかの更新も)は日付ごとにたたむ
+  var top = UPDATES[0], days = [];
+  UPDATES.slice(1).forEach(function(u){ var g = days.filter(function(x){ return x.d === u.d; })[0]; if (!g) { g = {d:u.d, items:[]}; days.push(g); } g.items = g.items.concat(u.t); });
   var ul = function(items){ return '<ul>' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>'; };
   var dt = function(d){ return d.slice(5).replace('-', '/'); };
   var h = '<p class="updV"><span>v' + VERSION + '</span></p>';
-  days.forEach(function(g, i){
-    if (i === 0) h += '<h3>✨ ' + dt(g.d) + '</h3>' + ul(g.items);
-    else h += '<details><summary>' + dt(g.d) + '</summary>' + ul(g.items) + '</details>';
-  });
+  h += '<h3>✨ ' + dt(top.d) + '</h3>' + ul(top.t);
+  days.forEach(function(g){ h += '<details><summary>' + dt(g.d) + '</summary>' + ul(g.items) + '</details>'; });
   $('updList').innerHTML = h;
   lsSet(VER_KEY, VERSION); $('stVerNew').classList.remove('on');
   openOv('updOv'); renderHome();
