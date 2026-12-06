@@ -59,6 +59,17 @@ button:active{transform:scale(.95)}
 #tray.smp .slot.pen{background:linear-gradient(180deg,#7d6831,#5a4a20);box-shadow:0 3px 0 #16181b,0 0 10px rgba(246,211,101,.4)}
 #tray.smp .slot b{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.5px;right:auto;left:0;width:100%;text-align:center;bottom:1px;color:#c9ccd1}
 #tray.smp .slot.pen b{color:#ffe9a0}
+#tray.strip{align-items:center;gap:4px}
+#tray.strip .kn{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 1 50px;min-width:0;touch-action:none}
+#tray.strip .kn canvas{width:44px;height:44px;touch-action:none}
+#tray.strip .kn b{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.5px;color:var(--muted)}
+#tray.strip .spat{flex:0 1 46px;min-width:0;height:52px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 17px ui-monospace,Menlo,monospace;background:#17150d;border:2px solid #0e0d08;color:#8a8470;box-shadow:0 3px 0 #16181b}
+#tray.strip .spat small{font-size:9px;letter-spacing:1px;font-weight:700}
+#tray.strip .spat.on{color:#f2c14e;text-shadow:0 0 6px rgba(242,193,78,.6);box-shadow:0 3px 0 #16181b,0 0 10px rgba(242,193,78,.3)}
+#tray.strip .spat.q{animation:recBl .5s steps(2) infinite}
+#tray.strip .spat:active{transform:translateY(2px)}
+#tray.strip .smore{color:#c9ccd1;background:linear-gradient(180deg,#464a51,#373b41);border:1px solid #1d1f22}
+.ktab.on{background:#7d6831;color:#ffe9a0}
 .kpanel{max-height:calc(100% - 8px);overflow-y:auto}
 .kpanel .smpOnly{display:none}
 .kpanel.smpm .smpOnly{display:grid}
@@ -206,6 +217,7 @@ button:active{transform:scale(.95)}
   .bar .title{height:42px;font-size:19px}
   #boardWrap{padding:4px var(--side)}
   #tray{min-height:68px;padding:4px var(--side)}
+  #tray.strip .kn canvas{width:40px;height:40px}
   .slot{height:62px;flex-basis:64px}
   .slot canvas{width:46px;height:46px}
   .tools{padding:2px var(--side) 8px}
@@ -219,6 +231,9 @@ button:active{transform:scale(.95)}
   .bar .title{height:40px;font-size:18px}
   #boardWrap{padding:3px var(--side)}
   #tray{min-height:58px;padding:3px var(--side)}
+  #tray.strip .kn canvas{width:34px;height:34px}
+  #tray.strip .kn b{font-size:9px}
+  #tray.strip .spat{height:44px;font-size:15px}
   .slot{height:54px;flex-basis:56px;border-radius:12px}
   .slot canvas{width:40px;height:40px}
   .slot b{font-size:14px}
@@ -397,7 +412,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair"><canvas data-ico="bulb"></canvas>›<canvas data-ico="solar"></canvas></div><p>光をあてて発電<small>光は上下左右へ まっすぐ</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>風をあてて発電<small>風は4マス先まで。タップで向きを変える</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>湯気をあてて発電<small>湯気は上へ昇る。風が吹くと流される</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>上の液晶か FX をタップ ＝ つまみ<small>TEMPO は曲と電気の流れる速さ。長押しで説明。実績を解除すると曲(SONG)と音色(KIT)が増える</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>上の液晶か FX をタップ ＝ 下の列がつまみに<small>盤を見ながら TEMPO・TONE などを回せる。もう一度タップで装置の列にもどる。⋯ で曲(SONG)と音色(KIT)。長押しで説明。実績を解除すると曲と音色が増える</small></p></div>
   <div class="ex" style="border:none"><p style="font-size:16px">長押しで 装置の説明<small>置いた装置はドラッグで動かせる。重ねると入れかわる。盤の外へ出すと戻る。四すみにねじのある装置は最初から置いてあって動かせない</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
@@ -414,7 +429,8 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ デモ演奏を見る</button>
-  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎛</div><p>FX：パターン4つ（自動で保存。鳴らしているときは次の小節から切りかわる）・SCALE・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>液晶か FX をタップ ＝ 下の列がライブ用に<small>パターン1〜4（鳴らしているときは次の小節から切りかわる）と TONE・LO-FI・PUMP。盤は隠れないので、見ながら装置の ON/OFF とつまみを動かせる（このときは盤の装置は動かない）。⋯ で SONG・KIT・SCALE・CHORD・BEAT・TAKE。</small></p></div>
+  <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎵</div><p>SONG・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
   <button class="closeBtn" data-close>OK</button>
 </div></div>
 
@@ -1441,8 +1457,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.10.3';
+var VERSION = '0.11.0';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.11.0', t:['液晶か FX をタップすると、盤の下の装置の列が「つまみの列」に切りかわるようにしました。盤を隠さずに、見ながら TEMPO・TONE・SWING・LO-FI・PUMP・BASS を動かせます。⋯ で曲と音色などのパネル','🎛 SAMPLER では、下の列がライブ用（パターン1〜4・TONE・LO-FI・PUMP）になります。装置の ON/OFF とつまみ・パターンの切りかえを同時に見ながら演奏できます。このときは盤の装置をすべらせても動かないので、演奏中にうっかり動かしません。デモ演奏ではつまみが動くのも見えます']},
   {d:'2026-12-07', v:'0.10.3', t:['🎛 SAMPLER のデモ演奏を見られるようにしました（FX の TAKE 行の「DEMO ▶」か、☰ → 遊び方の「デモ演奏を見る」）。24小節のライブ演奏で、どこをタップしたかは指の輪、何を変えたかは液晶（「電源→KICK ON」「TONE 55」など）でわかります。録音した TAKE の再生でも同じように見えます','FX のパネルを閉じようとして盤やトレイをさわったとき、下の装置まで押してしまっていたのを直しました（閉じるだけになります）']},
   {d:'2026-12-07', v:'0.10.2', t:['SAMPLER で遊んだ記録も送るようにしました（プレイ記録を送るがオンのときだけ）。遊んだ時間・置いた装置と電線の数・ON/OFF や録音の回数・使った曲と音色など。送る内容が増えたので、同意してくれている人には1回だけ確認の画面が出ます']},
   {d:'2026-12-07', v:'0.10.1', t:['🎛 SAMPLER で SONG のちがいがわかるようにしました。BEAT OFF のときも、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴ります','SONG を切りかえると、液晶に曲名とキー（例: KROPKI / F MAJ）が出ます。CHORD ON のときは、いま鳴っている和音の名前（例: Bm7）が液晶に出ます']},
@@ -2550,7 +2567,7 @@ function startStage(i){
   G = {i:i, st:st, B:VE.load(st), parts:(SV.wip[st.id] || []).map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }),
        hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), wonAt:0, ranFanRight:false, runs:0, undos:0};
   SV.last = st.id; save();
-  $('kpanel').classList.remove('smpm'); $('tray').className = '';
+  $('kpanel').classList.remove('smpm'); $('tray').className = ''; STRIP = false; $('tray').dataset.strip = ''; syncTab();
   BGM.clear = 0;
   var sn = stageNo(i);
   renderTitle();
@@ -2596,13 +2613,17 @@ function drawKnob(cv, f){
   c.strokeStyle = '#e8e6e1'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(22 + Math.cos(a)*5, 22 + Math.sin(a)*5); c.lineTo(22 + Math.cos(a)*11, 22 + Math.sin(a)*11); c.stroke();
 }
 (function(){
-  var box = $('kpanel');
-  KN.forEach(function(d){
-    var w = document.createElement('div'); w.className = 'kn'; w.innerHTML = '<canvas></canvas><b>' + d.lab + '</b>'; box.appendChild(w);
-    var cv = w.querySelector('canvas'), f = function(){ return (K[d.k] - d.min) / (d.max - d.min); }, dr = null, lastTap = 0;
+  var box = $('kpanel'), KCV = {};   // KCV: つまみの絵(パネルと下の列の両方)。どちらで回しても両方そろえて描く
+  function kf(d){ return (K[d.k] - d.min) / (d.max - d.min); }
+  function redrawKnob(d){ KCV[d.k] = (KCV[d.k] || []).filter(function(c){ return c.isConnected; }); KCV[d.k].forEach(function(c){ drawKnob(c, kf(d)); }); }
+  window.knobsRedraw = function(){ KN.forEach(redrawKnob); bassUI(); };
+  function mkKnob(d, strip){
+    var w = document.createElement('div'); w.className = 'kn'; w.innerHTML = '<canvas></canvas><b>' + d.lab + '</b>';
+    var cv = w.querySelector('canvas'), f = function(){ return kf(d); }, dr = null, lastTap = 0;
+    (KCV[d.k] = KCV[d.k] || []).push(cv);
     drawKnob(cv, f());
     w.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); if (smpLocked()) return; w.setPointerCapture(e.pointerId); dr = {y:e.clientY, f:f(), moved:false};
-      longStart(d.lab, KDESC[d.k]);
+      if (!strip) longStart(d.lab, KDESC[d.k]);
       var now = performance.now(); if (now - lastTap < 300){ K[d.k] = d.def; changed(d); drawKnob(cv, f()); } lastTap = now; });
     w.addEventListener('pointermove', function(e){ if (!dr) return;
       if (!dr.moved && Math.abs(dr.y - e.clientY) < 5) return;
@@ -2611,7 +2632,9 @@ function drawKnob(cv, f){
       K[d.k] = d.min + (d.max - d.min) * nf; changed(d); drawKnob(cv, nf); });
     w.addEventListener('pointerup', function(){ longCancel(); if (dr){ dr = null; saveSet(); } });
     w.addEventListener('pointercancel', function(){ longCancel(); dr = null; });
-  });
+    return w;
+  }
+  KN.forEach(function(d){ box.appendChild(mkKnob(d)); });
   var sw = document.createElement('div'); sw.className = 'kn';
   sw.innerHTML = '<button class="bassb" id="kBass"></button><b>BASS</b>'; box.appendChild(sw);
   function bassUI(){ $('kBass').textContent = K.bass ? 'ON' : 'OFF'; $('kBass').classList.toggle('on', !!K.bass); }
@@ -2657,17 +2680,40 @@ function drawKnob(cv, f){
   };
   itemsUI(); kinfoIdle();
   window.KP = {kinfo:kinfo, longStart:longStart, longCancel:longCancel, fired:function(){ return longFired; }};
-  function changed(d){ if (d.k === 'lofi') setCrush(); lcdNote(d.fmt(K[d.k]), 900); }
+  function changed(d){ if (d.k === 'lofi') setCrush(); lcdNote(d.fmt(K[d.k]), 900); redrawKnob(d); }
+  // 下の列(盤を隠さずに、つまみとパターンを動かす): 液晶か FX で、装置の列と切りかえる
+  window.STRIP = false;
+  window.renderStrip = function(){
+    var tr = $('tray'), key = G && G.smp ? 'smp' : 'game';
+    if (tr.dataset.strip !== key){
+      tr.dataset.strip = key; tr.innerHTML = ''; tr.className = 'strip' + (key === 'smp' ? ' smp' : '');
+      if (key === 'smp') [0, 1, 2, 3].forEach(function(i){ var b = document.createElement('button'); b.className = 'spat'; b.dataset.p = i; b.innerHTML = '<small>PAT</small>' + (i + 1);
+        b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); b.onclick = function(){ if (!G || !G.smp || smpLocked()) return; if (i !== SMP.cur || G.patQ != null) smpPat(i); renderStrip(); }; tr.appendChild(b); });
+      (key === 'smp' ? ['tone', 'lofi', 'pump'] : ['tempo', 'tone', 'swing', 'lofi', 'pump']).forEach(function(k){ tr.appendChild(mkKnob(KN.filter(function(d){ return d.k === k; })[0], true)); });
+      if (key === 'game'){ var bb = document.createElement('button'); bb.className = 'spat sbass'; bb.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+        bb.onclick = function(){ if (smpLocked()) return; K.bass = K.bass ? 0 : 1; bassUI(); saveSet(); renderStrip(); lcdNote(K.bass ? 'BASS ON' : 'RHYTHM ONLY', 900); }; tr.appendChild(bb); }
+      var mo = document.createElement('button'); mo.className = 'spat smore'; mo.innerHTML = '<small>FX</small>⋯'; mo.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+      mo.onclick = function(){ togglePanel(); }; tr.appendChild(mo);
+    }
+    Array.prototype.forEach.call(tr.querySelectorAll('.spat[data-p]'), function(b){ var on = +b.dataset.p === (G && G.patQ != null ? G.patQ : SMP.cur); b.classList.toggle('on', on); b.classList.toggle('q', !!(G && G.patQ === +b.dataset.p)); });
+    var sb = tr.querySelector('.sbass'); if (sb){ sb.innerHTML = '<small>BASS</small>' + (K.bass ? 'ON' : 'OFF'); sb.classList.toggle('on', !!K.bass); }
+  };
+  window.toggleStrip = function(on){
+    STRIP = on == null ? !STRIP : on; box.classList.remove('on');
+    if (G && G.smp && STRIP) G.pen = false;
+    $('tray').dataset.strip = ''; if (G) renderTray(); renderTitle(); syncTab();
+    if (STRIP && !SET.kseen){ SET.kseen = 1; saveSet(); }
+  };
   function togglePanel(){ box.classList.toggle('on'); renderTitle(); syncTab();
     if (box.classList.contains('on')){ itemsUI(); kinfoIdle(); if (!SET.kseen){ SET.kseen = 1; saveSet(); } } }
   function hasNew(){ return !!(SET.newIt && Object.keys(SET.newIt).length); }
-  window.syncTab = function(){ $('ktab').classList.toggle('hide', box.classList.contains('on')); $('ktab').classList.toggle('hint', !SET.kseen || hasNew()); $('ktab').classList.toggle('new', hasNew()); };
-  $('gTitle').addEventListener('click', togglePanel);
-  $('ktab').addEventListener('click', togglePanel);
+  window.syncTab = function(){ $('ktab').classList.toggle('hide', box.classList.contains('on')); $('ktab').classList.toggle('on', STRIP); $('ktab').classList.toggle('hint', !SET.kseen || hasNew()); $('ktab').classList.toggle('new', hasNew()); };
+  $('gTitle').addEventListener('click', function(){ if (box.classList.contains('on')) togglePanel(); else toggleStrip(); });
+  $('ktab').addEventListener('click', function(){ toggleStrip(); });
   syncTab();
   box.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
 })();
-function leaveGame(){ if (G && G.smp){ stopRun(true); shareSmp('leave'); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
+function leaveGame(){ STRIP = false; $('tray').dataset.strip = ''; if (G && G.smp){ stopRun(true); shareSmp('leave'); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
 
 function counts(){ // 残りの数
   if (G.smp){ var inf = {src:99, wire:99}; ORDER.forEach(function(k){ inf[k] = 99; }); return inf; }   // サンプラーは置き放題
@@ -2676,11 +2722,13 @@ function counts(){ // 残りの数
   return left;
 }
 function renderTray(){
+  var ST = STRIP;   // つまみの列を出しているときは、装置の列は描かない
+  if (ST) renderStrip(); else $('tray').dataset.strip = '';
   if (G.smp){   // サンプラー: 電源・電線(✎)・6つの装置
     var hs = '';
     ['src', 'wire'].concat(ORDER).forEach(function(k){ hs += '<div class="slot' + (k === 'wire' && G.pen ? ' pen' : '') + '" data-k="' + k + '"><canvas></canvas><b>' + (k === 'wire' ? '✎ ' + (G.pen ? 'ON' : 'OFF') : '') + '</b></div>'; });
-    $('tray').className = 'smp'; $('tray').innerHTML = hs;
-    Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 46, {d:1}); });
+    if (!ST){ $('tray').className = 'smp'; $('tray').innerHTML = hs;
+    Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 46, {d:1}); }); }
     $('tUndo').classList.toggle('dis', !G.hist.length); $('tRedo').classList.toggle('dis', !G.redo.length);
     $('tReset').classList.remove('dis'); $('tReset').classList.toggle('recOn', REC.on); $('tReset').classList.toggle('recArm', REC.arm);
     $('tReset').querySelector('small').textContent = REC.on ? 'REC 止める' : REC.arm ? 'REC 待機' : 'REC';
@@ -2689,8 +2737,8 @@ function renderTray(){
   var left = counts(), h = '';
   ORDER.forEach(function(k){ if (G.st.inv[k] == null) return;
     h += '<div class="slot' + (left[k] ? '' : ' zero') + '" data-k="' + k + '"><canvas></canvas><b>' + left[k] + '</b></div>'; });
-  $('tray').innerHTML = h;
-  Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 54, {d:1}); });
+  if (!ST){ $('tray').className = ''; $('tray').innerHTML = h;
+  Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 54, {d:1}); }); }
   $('tUndo').classList.toggle('dis', !G.hist.length);
   $('tRedo').classList.toggle('dis', !G.redo.length);
   $('tReset').classList.toggle('dis', !G.parts.length);
@@ -3094,6 +3142,7 @@ window.addEventListener('pointermove', function(e){
       drag = {from:'tray', k:press.k, d:1};
       SFX.pick();
     } else if (press.from === 'board'){
+      if (G.smp && STRIP){ return; }   // ライブ(下がつまみの列)のときは、盤は ON/OFF だけ。すべらせても動かさない
       editStop();
       drag = {from:'board', k:press.k, d:press.part.d || 1, part:press.part};
       SFX.pick();
@@ -3272,6 +3321,7 @@ function startSampler(){
   G = {smp:true, i:-1, st:{id:'smp', inv:{}}, B:{w:VS.W, h:VS.H, wire:o.wire, block:blk, src:[-1,-1], tgt:[-1,-1], fixed:[]},
        parts:o.parts.map(smpPart), hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), runs:0, undos:0,
        pen:false, sm:VS.newState(), smq:[], bn:{}, rays:[], sv:null, svAt:0};
+  STRIP = false; $('tray').dataset.strip = '';
   BGM.clear = 0; $('msg').classList.remove('on'); $('kpanel').classList.add('smpm'); smpUI();
   G.ss = ssNew(); G.ss.pat[SMP.cur] = 1;
   if (!$('tReset').dataset.html) $('tReset').dataset.html = $('tReset').innerHTML;
@@ -3284,7 +3334,7 @@ function startSampler(){
 function smpPart(p){ return {k:p.k, x:p.x, y:p.y, d:p.d || 1, r:p.r || 0, m:p.m ? 1 : 0}; }
 function smpLoad(sv){ var o = VS.unpack(sv); G.B.wire = o.wire; G.parts = o.parts.map(smpPart); }
 function smpPat(i){
-  if (G.running){ G.patQ = i; smpUI(); lcdNote('→ PAT ' + (i + 1) + ' 次の小節から', 1000); return; }
+  if (G.running){ G.patQ = i; smpUI(); if (STRIP) renderStrip(); lcdNote('→ PAT ' + (i + 1) + ' 次の小節から', 1000); return; }
   SMP.cur = i; if (G.ss) G.ss.pat[i] = 1; smpLoad(SMP.pats[i] || VS.blank()); G.hist = []; G.redo = []; G.sm = VS.newState(); G.smq = [];
   smpSave(); renderTray(); renderTitle(); smpUI(); lcdNote('PAT ' + (i + 1), 900);
 }
@@ -3374,7 +3424,7 @@ function smpFrame(now, dt){
       e.ev.rays.forEach(function(r){ G.rays.push({r:r, t:now}); });
     }
   }
-  if (G.uiDirty){ G.uiDirty = 0; renderTray(); smpUI(); renderTitle(); }
+  if (G.uiDirty){ G.uiDirty = 0; renderTray(); smpUI(); renderTitle(); if (window.knobsRedraw) knobsRedraw(); }
   if (G.lcdMsg){ lcdNote(G.lcdMsg, 1600); G.lcdMsg = null; }
   var f = Math.pow(.86, dt * 60);
   Object.keys(G.bn).forEach(function(k){ G.bn[k] *= f; if (G.bn[k] < .01) delete G.bn[k]; });
@@ -3489,7 +3539,7 @@ function smpSnap(){
 function smpApply(f, v){
   var o = JSON.parse(v);
   if (f === 'p') smpLoad(o);
-  else if (f === 'k'){ Object.keys(o).forEach(function(z){ K[z] = o[z]; }); setCrush(); }
+  else if (f === 'k'){ Object.keys(o).forEach(function(z){ K[z] = o[z]; }); setCrush(); if (window.knobsRedraw) knobsRedraw(); }
   else { SET.song = o.song; SET.kit = o.kit; KIT = KITS[o.kit] || KITS[0]; SMP.scale = o.sc; SMP.chord = o.ch; SMP.beat = o.bt; SET.bgmOld = o.old ? 1 : 0; setCrush(); }
 }
 function smCopy(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach(function(g){ g.t0 -= i0; }); return c; }
@@ -3506,7 +3556,7 @@ function smpPre(i){
     G.ss.kc = kch; G.ss.lk = kj; G.ss.ls = sj;
   }
   // パターンの切りかえ(鳴らしているときは次の小節の頭で)
-  if (G.patQ != null && (bar0 || !G.running)){ var pq = G.patQ; G.patQ = null; if (G.ss) G.ss.pat[pq] = 1; smpLoad(SMP.pats[pq] || VS.blank()); SMP.cur = pq; G.hist = []; G.redo = []; smpSave(); G.uiDirty = 1; }
+  if (G.patQ != null && (bar0 || !G.running)){ var pq = G.patQ; G.patQ = null; G.uiDirty = 1; if (G.ss) G.ss.pat[pq] = 1; smpLoad(SMP.pats[pq] || VS.blank()); SMP.cur = pq; G.hist = []; G.redo = []; smpSave(); G.uiDirty = 1; }
   // 録音
   if (REC.on){
     var off = i - REC.i0;
@@ -3612,7 +3662,7 @@ function smpRecTap(){
 function smpTakePlay(demo){
   if (!G || !G.smp) return;
   if (demo){ if (PLAY.on || PLAY.arm >= 0){ smpTakePlay(); return; } if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
-    PLAY.arm = 4; ss('tplay'); if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から デモ演奏', 1400); return; }
+    PLAY.arm = 4; ss('tplay'); if (!G.running) startRun(); toggleStrip(true); G.uiDirty = 1; lcdNote('▶ 次の小節から デモ演奏', 1400); return; }
   if (PLAY.on){ smpPlayEnd(); return; }
   if (PLAY.arm >= 0){ PLAY.arm = -1; G.uiDirty = 1; return; }
   if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
