@@ -1494,8 +1494,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.9';
+var VERSION = '0.12.12';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.12', t:['🎵 SAMPLER で、同じタイミングで鳴る電球・パネル・やかんの音が半音（1オクターブと半音）でぶつかるときだけ、下の音を鳴らさないようにしました。PAT 1 で E7・Am7・A7 などの小節の頭に聞こえていたにごりが消えます。ほかの音はそのままです']},
   {d:'2026-12-07', v:'0.12.9', t:['🔧 デモ演奏の途中で下の列が切りかわると、デモの曲・音色・つまみ（PUMP など）・SCALE/CHORD/BEAT が自分の設定として保存されてしまう不具合を直しました。デモや録音の再生中は、再生前の自分の設定を保存します','この不具合でデモの設定が残っていた場合は、つまみ・曲・音色・SCALE/CHORD/BEAT を初めの状態にもどしました（1回だけ）','SAMPLER の盤の左はしの音の名前（D5 など）を、左はしに装置や電線があっても見えるようにしました']},
   {d:'2026-12-07', v:'0.12.8', t:['⚡ 電球の光がたくさん出る場面（デモのミニマルなど）で画面がカクカクしていたのを直しました。光の帯の描き方を軽くして、見た目はそのままです（ステージの画面も同じく軽くなります）']},
   {d:'2026-12-07', v:'0.12.7', t:['🎬 デモ演奏の4曲（1 ライブ・2 宇宙チル・3 ダンス・4 ミニマル）を、DEMO ボタンのメニューから選んで始められるようにしました','デモの再生中は、下の「戻る」「進む」が「⏮ 前の曲」「⏭ 次の曲」になります（次の小節の頭で切りかわる。⏮ は曲の途中なら、その曲の頭へ）','デモを止めても、次の「演奏だけ」は止めた曲から始まります（メニューに「続きから」と出ます）']},
@@ -3443,12 +3444,21 @@ function smpStep(a, i, t, q, bar, S){
     ev = VS.step(G.sm, {wire:G.B.wire, parts:G.parts}, i);
     var sh = 0;
     if (SMP.chord){ var c = chordAt(bar, q), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12; for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z; }
-    ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
+    var mu = smpMute(ev.trig, sh);
+    ev.trig.forEach(function(d, j){ if (!d.m){ if (!mu[j]) smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
     if (G.ss){ G.ss.play += S; G.ss.songs[SONG.id] = 1; G.ss.kits[KIT.id] = 1; if (G.parts.length > G.ss.maxp) G.ss.maxp = G.parts.length; }
       }
   var pfx = G.pfx; G.pfx = null;
   G.smq.push({t:t, ev:ev, fx:pfx, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
+}
+// 同じ16分音符で鳴る電球・パネル・やかんが、半音・短9度(1オクターブ+半音)でぶつかるときだけ、下の音を鳴らさない(上の音はそのまま)
+// 例: PAT 1 の小節の頭の電球 (7,11) と (5,3) が A7 で A と B♭ になるとき、A を鳴らさない。ユーザーが聴き比べて選んだ(元・オクターブにそろえる・和音の音へ上げる・下を鳴らさない の4つから)
+var SMPP = {bulb:1, solar:1, kettle:1};
+function smpMute(tr, sh){
+  var m = tr.map(function(d){ return !d.m && SMPP[d.k] ? smpNote(VS.H - 1 - d.y, SOCT[d.k], sh) : null; }), mu = tr.map(function(){ return 0; });
+  for (var i=0;i<tr.length;i++) for (var j=0;j<tr.length;j++) if (m[i] != null && m[j] != null && m[j] > m[i] && (m[j] - m[i]) % 12 === 1) mu[i] = 1;
+  return mu;
 }
 function smpCurSh(){   // いま鳴っている小節の和音に合わせたずらし(CHORD ON のとき)。試し鳴らしも演奏と同じ高さにする
   if (!SMP.chord || !SONG) return 0;
