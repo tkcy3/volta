@@ -1494,8 +1494,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.12';
+var VERSION = '0.12.13';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.13', t:['🎵 0.12.12 で、やかんのリードまで鳴らなくなる場面がありました（デモ1 の18・20小節目など）。やかんのリードは消さず、ぶつかる電球・パネルのほうを鳴らさないようにしました']},
   {d:'2026-12-07', v:'0.12.12', t:['🎵 SAMPLER で、同じタイミングで鳴る電球・パネル・やかんの音が半音（1オクターブと半音）でぶつかるときだけ、下の音を鳴らさないようにしました。PAT 1 で E7・Am7・A7 などの小節の頭に聞こえていたにごりが消えます。ほかの音はそのままです']},
   {d:'2026-12-07', v:'0.12.9', t:['🔧 デモ演奏の途中で下の列が切りかわると、デモの曲・音色・つまみ（PUMP など）・SCALE/CHORD/BEAT が自分の設定として保存されてしまう不具合を直しました。デモや録音の再生中は、再生前の自分の設定を保存します','この不具合でデモの設定が残っていた場合は、つまみ・曲・音色・SCALE/CHORD/BEAT を初めの状態にもどしました（1回だけ）','SAMPLER の盤の左はしの音の名前（D5 など）を、左はしに装置や電線があっても見えるようにしました']},
   {d:'2026-12-07', v:'0.12.8', t:['⚡ 電球の光がたくさん出る場面（デモのミニマルなど）で画面がカクカクしていたのを直しました。光の帯の描き方を軽くして、見た目はそのままです（ステージの画面も同じく軽くなります）']},
@@ -3452,12 +3453,15 @@ function smpStep(a, i, t, q, bar, S){
   G.smq.push({t:t, ev:ev, fx:pfx, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
 }
-// 同じ16分音符で鳴る電球・パネル・やかんが、半音・短9度(1オクターブ+半音)でぶつかるときだけ、下の音を鳴らさない(上の音はそのまま)
-// 例: PAT 1 の小節の頭の電球 (7,11) と (5,3) が A7 で A と B♭ になるとき、A を鳴らさない。ユーザーが聴き比べて選んだ(元・オクターブにそろえる・和音の音へ上げる・下を鳴らさない の4つから)
+// 同じ16分音符で鳴る電球・パネル・やかんが、半音・短9度(1オクターブ+半音)でぶつかるときだけ、片方を鳴らさない(光・パルス・連鎖はそのまま)
+// やかん(リード)は消さない: やかんとぶつかる電球・パネルを先に消す。残りのぶつかりは下の音を消す(PAT 1 の A7 で電球 (7,11) の A と (5,3) の B♭ → A を消す)
+// ユーザーが聴き比べて選んだ(v0.12.12 の「下を消す」だけだと、デモ1 の18・20小節目でリードが抜けて乱れて聞こえた)
 var SMPP = {bulb:1, solar:1, kettle:1};
 function smpMute(tr, sh){
-  var m = tr.map(function(d){ return !d.m && SMPP[d.k] ? smpNote(VS.H - 1 - d.y, SOCT[d.k], sh) : null; }), mu = tr.map(function(){ return 0; });
-  for (var i=0;i<tr.length;i++) for (var j=0;j<tr.length;j++) if (m[i] != null && m[j] != null && m[j] > m[i] && (m[j] - m[i]) % 12 === 1) mu[i] = 1;
+  var m = tr.map(function(d){ return !d.m && SMPP[d.k] ? smpNote(VS.H - 1 - d.y, SOCT[d.k], sh) : null; }), mu = tr.map(function(){ return 0; }), i, j;
+  function bad(i, j){ return m[i] != null && m[j] != null && !mu[i] && !mu[j] && Math.abs(m[i] - m[j]) % 12 === 1; }
+  for (i=0;i<tr.length;i++) for (j=0;j<tr.length;j++) if (tr[i].k === 'kettle' && tr[j].k !== 'kettle' && bad(i, j)) mu[j] = 1;
+  for (i=0;i<tr.length;i++) for (j=0;j<tr.length;j++) if (bad(i, j) && m[j] > m[i]) mu[i] = 1;
   return mu;
 }
 function smpCurSh(){   // いま鳴っている小節の和音に合わせたずらし(CHORD ON のとき)。試し鳴らしも演奏と同じ高さにする
