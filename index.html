@@ -273,7 +273,11 @@ button:active{transform:scale(.95)}
 #card .hd{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin-bottom:4px}
 #card .hd canvas{width:34px;height:34px}
 #card p{margin:0;font-size:15.5px;line-height:1.5}
-#hand{position:fixed;z-index:42;pointer-events:none;font-size:42px;line-height:1;display:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+#hand{position:fixed;left:0;top:0;z-index:42;pointer-events:none;width:40px;height:64px;display:none;filter:drop-shadow(0 0 5px rgba(246,211,101,.75)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+#hand svg{display:block;overflow:visible}
+#hand .rg{opacity:0;transition:opacity .08s}
+#hand.pr{filter:drop-shadow(0 0 9px rgba(246,211,101,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#hand.pr .rg{opacity:1}
 
 /* sheets */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
@@ -378,7 +382,7 @@ button:active{transform:scale(.95)}
 
 <canvas id="ghost"></canvas>
 <div id="card"><div class="hd"><canvas id="cardIco" width="68" height="68"></canvas><span id="cardName"></span></div><p id="cardTx"></p></div>
-<div id="hand">👆</div>
+<div id="hand"><svg width="40" height="64" viewBox="-20 -24 40 64"><defs><linearGradient id="hndG" x1="0" y1="-17" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#f2c14e" stop-opacity=".85"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></linearGradient></defs><g transform="rotate(-6.9)"><path d="M-9 40V-6Q-9-17 0-17Q9-17 9-6V40Z" fill="url(#hndG)"/><path d="M-9 30V-6Q-9-17 0-17Q9-17 9-6V30" fill="none" stroke="rgba(255,246,210,.95)" stroke-width="2"/><rect x="-5" y="-14" width="10" height="9" rx="3" fill="rgba(255,255,255,.55)"/></g><circle class="rg" cx="-2" cy="-17" r="13" fill="none" stroke="rgba(255,236,170,.85)" stroke-width="2"/></svg></div>
 
 <!-- SETTINGS -->
 <div class="ov" id="setOv"><div class="sheet">
@@ -447,7 +451,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサーは、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生。録音は4つまで</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、光る指が動いて見せる）。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ デモ演奏を見る</button>
   <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>液晶か FX をタップ ＝ 下の列がライブ用に<small>パターン1〜4（鳴らしているときは次の小節から切りかわる）と TONE・LO-FI・PUMP。▸ か横にすべらせて2ページ目：TEMPO・SWING・SCALE・CHORD・BEAT・BASS・DEMO。盤は隠れないので、見ながら装置の ON/OFF とつまみを動かせる（このときは盤の装置は動かない）。FX ⋯ で SONG・KIT・TAKE。</small></p></div>
   <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎵</div><p>SONG・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
@@ -1477,8 +1481,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.0';
+var VERSION = '0.12.1';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.1', t:['☝ 指の絵を、液晶と同じ琥珀色に光る指先に変えました（ステージのお手本・デモ演奏・録音の再生）','🎬 録音した演奏（TAKE）を再生すると、どこをさわったかを指が動いて見せます。置く＝トレイから運ぶ、動かす＝盤の上ですべらせる、外す＝トレイへもどす、電線＝✎ を押してなぞる、パターン＝切りかわる小節の前に PAT を押す、つまみ＝回している間は指をのせたまま、ON/OFF・ダブルタップ＝そこをタップ','録音は、盤・つまみ・設定の変化だけを記録していて、指の動きはそこから組み立てています（記録の大きさはそのまま）。この版からはパターンの番号も記録します']},
   {d:'2026-12-07', v:'0.12.0', t:['🎛 デモ演奏を5部構成にしました。1周目は使い方（64小節、曲の速さはそのままで1つずつゆっくり、字幕つき。下の列の切りかえ・ページの切りかえも指で見せます）。2周目からは字幕なしで指だけの演奏と短いコメント：同じ盤でライブ → LO-FI チル → ダンス → ミニマルと、同じ盤のままアレンジを変えていき、そのあとは2周目からくり返します','2周目からは、装置を置くときもテキパキ運んで、途中で音を鳴らしません','使い方を最後まで見たあとは、DEMO ボタンは2周目から始まります（遊び方の「デモ演奏を見る」は、いつも使い方から）']},
   {d:'2026-12-07', v:'0.11.6', t:['🎛 SAMPLER で装置をドラッグしているとき、通りすぎたマスでは鳴らさず、指を止めたマスの音だけ鳴るようにしました（0.14秒止めると鳴る）。すっと動かせば静かに、止めれば試し聞きできます','デモ演奏で電球を置く場面では、下の列を装置の列に切りかえ、トレイから電球をドラッグして運び、途中で指を止めて音を探してから置くまでを見せるようにしました']},
   {d:'2026-12-07', v:'0.11.5', t:['クリアの瞬間がはっきりわかるようにしました。つながったら次の拍で、シンバルと「ドン」と一緒にお祝いのビート（4つ打ち・16分のハイハット・クラップ）に変わり、次の小節から曲が1音上に転調して、メロディにハモりが付きます。お祝いの間は、拍ごとに盤が光ってゴールから光の輪が広がります']},
@@ -2748,7 +2753,7 @@ function drawKnob(cv, f){
         tr.appendChild(btn('smore', '<small>FX</small>⋯', function(){ togglePanel(); }));
       }
     }
-    Array.prototype.forEach.call(tr.querySelectorAll('.spat[data-p]'), function(b){ var on = +b.dataset.p === (G && G.patQ != null ? G.patQ : SMP.cur); b.classList.toggle('on', on); b.classList.toggle('q', !!(G && G.patQ === +b.dataset.p)); });
+    Array.prototype.forEach.call(tr.querySelectorAll('.spat[data-p]'), function(b){ var pc = PLAY.on && PLAY.pt != null ? (PLAY.ptQ != null ? PLAY.ptQ : PLAY.pt) : G && G.patQ != null ? G.patQ : SMP.cur, pqq = PLAY.on ? PLAY.ptQ : G && G.patQ; var on = +b.dataset.p === pc; b.classList.toggle('on', on); b.classList.toggle('q', pqq != null && pqq === +b.dataset.p); });
     var sb = tr.querySelector('.sbass'); if (sb){ sb.innerHTML = '<small>BASS</small>' + (K.bass ? 'ON' : 'OFF'); sb.classList.toggle('on', !!K.bass); }
     Array.prototype.forEach.call(tr.querySelectorAll('.smode[data-k]'), function(b){ var k = b.dataset.k;
       if (k === 'scale'){ b.innerHTML = '<small>SCALE</small>' + ['AUTO', 'MAJ', 'MIN', 'PEN'][SMP.scale || 0]; b.classList.toggle('on', !!SMP.scale); }
@@ -3499,11 +3504,12 @@ function smpFrame(now, dt){
         else if (f.cmt) smpCaption(f.cmt, 2800, true);
         else if (f.ui) smpUiAct(f.ui, now);
         else if (f.anim) G.dAnim = {d:f.anim, t0:now, fast:f.fast};
+        else if (f.plan){ if (G.dAnim) smpAnimDone(); G.dAnim = {plan:f.plan, o0:f.o0, t0:now, SD:STEPdur() * 1000}; }
         else if (f.knob){ knobsRedraw(); if (STRIP) renderStrip(); f.knob.forEach(function(k){ G.khot[k] = now; });   // 回しているつまみ・押したボタンを光らせ、そのページを見せる
           if (STRIP && window.stripPage) stripPage(/^(tone|lofi|pump)$/.test(f.knob[0]) ? 0 : 1);
           if (STRIP) smpFingerOn('[data-k="' + f.knob[0] + '"]', now, f.knob[0]); }
-        else if (f.dbl){ (G.taps = G.taps || []).push({x:f.x, y:f.y, t:now}, {x:f.x, y:f.y, t:now + 180}); G.flash = {x:f.x, y:f.y, t:now}; }   // ダブルタップ: 輪を2回
-        else { (G.taps = G.taps || []).push({x:f.x, y:f.y, t:now}); G.flash = {x:f.x, y:f.y, t:now}; } });
+        else if (f.dbl){ (G.taps = G.taps || []).push({x:f.x, y:f.y, t:now}, {x:f.x, y:f.y, t:now + 180}); G.flash = {x:f.x, y:f.y, t:now}; smpFingerCell(f.x, f.y, now, 1); }   // ダブルタップ: 輪を2回
+        else { (G.taps = G.taps || []).push({x:f.x, y:f.y, t:now}); G.flash = {x:f.x, y:f.y, t:now}; smpFingerCell(f.x, f.y, now); } });
       if (mm.length) lcdNote(mm.slice(0, 2).join(' / '), 1500); }
     if (e.st !== G.lcdSt || e.ch !== G.lcdCh){ G.lcdSt = e.st; G.lcdCh = e.ch; if (performance.now() > lcdNoteUntil) renderTitle(); }
     if (e.ev){
@@ -3576,6 +3582,7 @@ function drawSmp(now, dt){
   // 物
   G.parts.forEach(function(d){
     if (drag && drag.from === 'board' && drag.part === d) return;
+    if (G.demoHide === d.x + ',' + d.y) return;   // 再生の指が持ち上げている装置
     var key = d.x + ',' + d.y, bn = G.bn[key] || 0, cx = d.x*s+s/2, cy = d.y*s+s/2, a = G.angs[key] || 0;
     G.angs[key] = a + (d.k === 'fan' || d.k === 'mill' || d.k === 'sensor' ? 2 + 14*bn : 0) * dt * (d.k === 'fan' ? 1 : (d.d || 1));
     if (bn > .02){ c.save(); c.globalCompositeOperation = 'lighter';
@@ -3597,8 +3604,11 @@ function drawSmp(now, dt){
   if (G.taps && G.taps.length){ G.taps = G.taps.filter(function(tp){ return now - tp.t < 1000; });
     G.taps.forEach(function(tp){ if (now < tp.t) return; var e = (now - tp.t) / 1000, cx = tp.x*s+s/2, cy = tp.y*s+s/2;
       c.strokeStyle = 'rgba(255,255,255,' + (.9 * (1 - e)).toFixed(3) + ')'; c.lineWidth = Math.max(2, s*.08);
-      c.beginPath(); c.arc(cx, cy, s*(.35 + e*.75), 0, 7); c.stroke(); c.beginPath(); c.arc(cx, cy, s*(.35 + e*.35), 0, 7); c.stroke();
-      if (e < .6){ c.font = Math.round(s*.55) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = 1 - e / .6; c.fillText('👆', cx + s*.18, cy + s*.38); c.globalAlpha = 1; } }); }
+      c.beginPath(); c.arc(cx, cy, s*(.35 + e*.75), 0, 7); c.stroke(); c.beginPath(); c.arc(cx, cy, s*(.35 + e*.35), 0, 7); c.stroke(); }); }
+  // 再生の指が電線をなぞっている所(電線は、なぞり終わったコマで本物になる)
+  if (G.demoTrace && G.demoTrace.length){ c.save(); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = 'rgba(246,211,101,.55)'; c.lineWidth = s*.22; c.beginPath();
+    G.demoTrace.forEach(function(q, n){ var px = q[0]*s + s/2, py = q[1]*s + s/2; if (n) c.lineTo(px, py); else c.moveTo(px, py); });
+    if (G.demoTrace.length === 1){ c.arc(G.demoTrace[0][0]*s + s/2, G.demoTrace[0][1]*s + s/2, s*.11, 0, 7); } c.stroke(); c.restore(); }
   // 湯気
   if (ev) ev.puffs.forEach(function(p){
     if (!p.age) return;
@@ -3625,14 +3635,14 @@ SMP.tinfo = SMP.tinfo || [null, null, null, null];
 if (typeof SMP.tk !== 'number') SMP.tk = 0;
 function smpSnap(){
   return {p:JSON.stringify(VS.pack(G.B.wire, G.parts)), k:JSON.stringify(K),
-          s:JSON.stringify({song:SET.song, kit:SET.kit, sc:SMP.scale || 0, ch:SMP.chord ? 1 : 0, bt:SMP.beat ? 1 : 0, old:SET.bgmOld ? 1 : 0})};
+          s:JSON.stringify({song:SET.song, kit:SET.kit, sc:SMP.scale || 0, ch:SMP.chord ? 1 : 0, bt:SMP.beat ? 1 : 0, old:SET.bgmOld ? 1 : 0, pt:SMP.cur || 0})};
 }
 function smpApply(f, v){
   if (f === 'c' || f === 'm' || f === 'u') return;   // デモの字幕・コメント・画面の操作(見せるだけ)
   var o = JSON.parse(v);
   if (f === 'p') smpLoad(o);
   else if (f === 'k'){ Object.keys(o).forEach(function(z){ K[z] = o[z]; }); setCrush(); if (!PLAY.on && window.knobsRedraw) knobsRedraw(); }   // 再生中は、耳に届く時刻に合わせて回す(smpFrame)
-  else { SET.song = o.song; SET.kit = o.kit; KIT = KITS[o.kit] || KITS[0]; SMP.scale = o.sc; SMP.chord = o.ch; SMP.beat = o.bt; SET.bgmOld = o.old ? 1 : 0; setCrush(); }
+  else { SET.song = o.song; SET.kit = o.kit; KIT = KITS[o.kit] || KITS[0]; SMP.scale = o.sc; SMP.chord = o.ch; SMP.beat = o.bt; SET.bgmOld = o.old ? 1 : 0; setCrush(); if (PLAY.on && o.pt != null){ PLAY.pt = o.pt; PLAY.ptQ = null; G.uiDirty = 1; } }
 }
 function smCopy(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach(function(g){ g.t0 -= i0; }); return c; }
 function smBack(sm, i0){ var c = JSON.parse(JSON.stringify(sm)); c.gusts.forEach(function(g){ g.t0 += i0; }); return c; }
@@ -3674,6 +3684,7 @@ function smpPre(i){
     }
     while (PLAY.n < T.ev.length && T.ev[PLAY.n][0] <= o2){ var e = T.ev[PLAY.n++]; smpShow(e[1], e[2]); smpApply(e[1], e[2]); }
     if (PLAY.slot === 4){ var ld = PLAY.seg === 0 ? DLEAD : 6; smpDemoAdds(T).forEach(function(ad){ if (ad.off - ld === o2) (G.pfx = G.pfx || []).push({anim:ad, fast:PLAY.seg > 0}); }); }
+    else { var fp = smpFingerPlan(T)[o2]; if (fp) G.pfx = (G.pfx || []).concat(fp); }
     if (bar0) G.uiDirty = 1;
   } else if (PLAY.arm >= 0 && bar0){
     var tk = PLAY.arm === 4 ? SMP_DEMO_TAKE : lsGet(TAKE_KEY + PLAY.arm, null);
@@ -3684,7 +3695,8 @@ function smpPre(i){
     smpApply('s', t0.start.s); smpApply('k', t0.start.k); smpApply('p', t0.start.p);
     useSong(SET.song); BGM.want = SET.song; BGM.off = i - t0.start.j;
     G.sm = smBack(t0.start.sm, i); G.lock = true; G.uiDirty = 1;
-    if (tk.segs) G.pfx = (G.pfx || []).concat([{ui:PLAY.seg === 0 ? 'strip0q' : 'strip1q'}]);   // 使い方は装置の列から、ほかはつまみの列で
+    G.pfx = (G.pfx || []).concat([{ui:tk.segs && PLAY.seg === 0 ? 'strip0q' : 'strip1q'}]);   // 使い方は装置の列から、ほか(録音した TAKE も)はつまみの列で
+    PLAY.ptQ = null; if (PLAY.pt == null) PLAY.pt = SMP.cur || 0;
   }
 }
 // 再生中に、何をしたかを見せる(タップした所に指の輪、液晶に「キック OFF」「TONE 55」など)
@@ -3717,6 +3729,7 @@ function smpShow(f, v){
       else if ((q.r || 0) !== (p.r || 0)){ fx.push({x:p.x, y:p.y, dbl:1}); msg.push('ダブルタップ ⚡ ' + RATEN[p.r || 0]); }
       else if ((q.d || 1) !== (p.d || 1)){ fx.push({x:p.x, y:p.y, dbl:1}); msg.push('ダブルタップ 扇風機 ' + ((p.d || 1) > 0 ? '→' : '←')); } });
     Object.keys(now).forEach(function(z){ var q = now[z]; fx.push({x:q.x, y:q.y}); msg.push(smpPartName(q) + ' 外す'); });
+    if (msg.length > 4){ for (var r = fx.length - 1; r >= 0 && fx[r].x != null; r--) fx.splice(r, 1); return; }   // パターンの入れかえ・CLEAR など(液晶は PAT の表示で)
     if (msg.length) fx.push({msg:msg.slice(0, 2).join(' / ')});
   } else if (f === 'k'){
     var ms = [], ks = []; KN.forEach(function(d){ if (Math.abs((o[d.k] || 0) - (K[d.k] || 0)) > .001){ ms.push(d.fmt(o[d.k])); ks.push(d.k); } });
@@ -3730,6 +3743,7 @@ function smpShow(f, v){
     if (o.ch !== (SMP.chord ? 1 : 0)){ m2.push('CHORD ' + (o.ch ? 'ON' : 'OFF')); k2.push('chord'); }
     if (o.bt !== (SMP.beat ? 1 : 0)){ m2.push('BEAT ' + (o.bt ? 'ON' : 'OFF')); k2.push('beat'); }
     if (o.sc !== (SMP.scale || 0)){ m2.push('SCALE ' + SCNAME[o.sc]); k2.push('scale'); }
+    if (PLAY.on && o.pt != null && PLAY.pt != null && o.pt !== PLAY.pt) m2.unshift('PAT ' + (o.pt + 1));
     if (m2.length) fx.push({msg:m2.slice(0, 2).join(' / ')});
     if (k2.length) fx.push({knob:k2});
   }
@@ -3751,6 +3765,7 @@ function smpDemoAdds(T){
 }
 function smpDemoAnim(now){
   var A = G.dAnim; if (!A) return;
+  if (A.plan) return smpPlanAnim(now);
   var e = now - A.t0, d = A.d;
   if (A.fast) return smpDemoAnimFast(now);
   if (!A.st){ A.st = 1; A.wasStrip = STRIP; if (STRIP) toggleStrip(false); $('smpCap').classList.toggle('low', d.y < 4); return; }   // 置く所が上なら字幕は下へ
@@ -3764,24 +3779,24 @@ function smpDemoAnim(now){
   for (var z=0;z<K.length-1;z++) if (e >= K[z][0] && e < K[z+1][0]){ var f = (e - K[z][0]) / (K[z+1][0] - K[z][0]), a = P[K[z][1]], b = P[K[z+1][1]], ff = f*f*(3 - 2*f);
     pos = [a[0] + (b[0] - a[0])*ff, a[1] + (b[1] - a[1])*ff]; if (K[z][1] === K[z+1][1]) cell = K[z][1]; }
   [[700, 1], [1250, 2], [1750, 3]].forEach(function(s2){ if (e >= s2[0] && !A['a' + s2[0]]){ A['a' + s2[0]] = 1; var cc = [d.x, [0, y1, y2, d.y][s2[1]]]; smpAudition(d.k, cc[0], cc[1]); lcdNote((SINFO[d.k] || [''])[0] + ' ' + smpLabel(d.k, cc[1], smpCurSh()), 700); } });
-  if (pos && e < 2380){ showGhost(d.k, 1, pos[0], pos[1]); var h = $('hand'); h.style.display = 'block'; h.style.opacity = 1; h.style.transform = 'translate(' + (pos[0] - 14) + 'px,' + (pos[1] - 4) + 'px)';
+  if (pos && e < 2380){ showGhost(d.k, 1, pos[0], pos[1]); handAt(pos[0], pos[1], true);
     var bc = boardCell(pos[0], pos[1] - ghostOffset()); G.demoCell = bc; }
   else if (e >= 2380 && !A.hid){ A.hid = 1; G.demoCell = null; $('ghost').style.display = 'none'; $('hand').style.display = 'none'; }
   if (e >= 3000){ if (A.wasStrip) toggleStrip(true); G.dAnim = null; setTimeout(function(){ $('smpCap').classList.remove('low'); }, 1200); }
 }
 function smpDemoAnimFast(now){   // 2周目から: テキパキ。液晶のタブで装置の列を出す→まっすぐ運んで置く(途中で鳴らさない)→タブでつまみの列へ
   var A = G.dAnim, d = A.d, e = now - A.t0, L = 6 * STEPdur() * 1000, h = $('hand');
-  function show(x, y){ h.style.display = 'block'; h.style.opacity = 1; h.style.transform = 'translate(' + (x - 14) + 'px,' + (y - 4) + 'px)'; }
+  function show(x, y, pr){ handAt(x, y, pr); }
   if (!A.st){ A.st = 1; A.wasStrip = STRIP; if (STRIP){ var kr = $('ktab').getBoundingClientRect(); A.tab = [kr.left + kr.width/2, kr.top + kr.height*.6]; toggleStrip(false); } $('smpCap').classList.toggle('low', d.y < 4); }
-  if (A.tab && e < L * .22){ show(A.tab[0], A.tab[1] + (e < 140 ? 5 : 0)); return; }
+  if (A.tab && e < L * .22){ show(A.tab[0], A.tab[1], e < 160); return; }
   var sl = $('tray').querySelector('.slot[data-k="' + d.k + '"]'), sr = sl ? sl.getBoundingClientRect() : null;
   if (!sr){ G.dAnim = null; return; }
   var a = [sr.left + sr.width/2, sr.top + sr.height/2], p = cellPt(d.x, d.y), b = [p[0], p[1] + ghostOffset()];
   var e0 = L * .25, e1 = L * .95;
   if (e < e1){ var f = Math.max(0, (e - e0) / (e1 - e0)), ff = f*f*(3 - 2*f), x = a[0] + (b[0] - a[0])*ff, y = a[1] + (b[1] - a[1])*ff;
-    show(x, y); if (e > e0) showGhost(d.k, 1, x, y); G.demoCell = e > e0 ? boardCell(x, y - ghostOffset()) : null; return; }
+    show(x, y, e > e0); if (e > e0) showGhost(d.k, 1, x, y); G.demoCell = e > e0 ? boardCell(x, y - ghostOffset()) : null; return; }
   if (!A.hid){ A.hid = 1; G.demoCell = null; $('ghost').style.display = 'none'; }
-  if (A.wasStrip && e < L + 500){ if (e > L + 150){ var kr2 = $('ktab').getBoundingClientRect(); show(kr2.left + kr2.width/2, kr2.top + kr2.height*.6 + (e < L + 290 ? 5 : 0)); if (!A.back){ A.back = 1; toggleStrip(true); } } return; }
+  if (A.wasStrip && e < L + 500){ if (e > L + 150){ var kr2 = $('ktab').getBoundingClientRect(); show(kr2.left + kr2.width/2, kr2.top + kr2.height*.6, e < L + 310); if (!A.back){ A.back = 1; toggleStrip(true); } } return; }
   h.style.display = 'none'; if (A.wasStrip && !A.back) toggleStrip(true);
   G.dAnim = null; setTimeout(function(){ $('smpCap').classList.remove('low'); }, 1200);
 }
@@ -3794,19 +3809,123 @@ function smpFingerOn(sel, now, k){
   var el = typeof sel === 'string' ? $('tray').querySelector(sel) : sel; if (!el) return;
   var r = el.getBoundingClientRect(); if (!r.width) return;
   var dy = 0; if (k){ var d = KN.filter(function(x){ return x.k === k; })[0]; if (d) dy = -((K[k] - d.min) / (d.max - d.min) - .5) * 18; }   // つまみは上下に動かして回す
-  var keep = G.hnd && G.hnd.el === el && now - G.hnd.t0 < 900;
-  G.hnd = {x:r.left + r.width/2, y:r.top + r.height*.55 + dy, t0:keep ? G.hnd.t0 : now, until:now + 650, el:el};
+  var keep = G.hnd && G.hnd.el === el && now < G.hnd.until + 120;
+  smpFingerTo(r.left + r.width/2, r.top + r.height*.55 + dy, now, {keep:keep, el:el});
+}
+function smpFingerCell(x, y, now, dbl){ if (G.dAnim) return; var p = cellPt(x, y); smpFingerTo(p[0], p[1], now, {dbl:dbl}); }
+function smpFingerTo(x, y, now, o){   // 指を (x, y) へ。出ていれば前の場所からすべらせる
+  var H = G.hnd, live = H && now < H.until && H.lx != null;
+  if (o.keep && H){ H.x = x; H.y = y; H.until = now + 650; H.fx = null; H.hold = 1; return; }   // 回している間は押したまま
+  G.hnd = {x:x, y:y, t0:now, until:now + (o.dbl ? 800 : 650), el:o.el || null, dbl:o.dbl, fx:live ? H.lx : null, fy:live ? H.ly : null};
 }
 function smpUiAct(a, now){
   var q = a.slice(-1) === 'q'; if (q) a = a.slice(0, -1);   // q: 指を出さずに切りかえるだけ(再生の始まり)
   if (a === 'strip0' || a === 'strip1'){ if (!q) smpFingerOn($('ktab'), now); var on = a === 'strip1'; if (STRIP !== on) toggleStrip(on); }
+  else if (/^pat\d$/.test(a)){ if (!STRIP) toggleStrip(true); stripPage(0); PLAY.ptQ = +a.slice(3); renderStrip(); var pb = $('tray').querySelector('.spat[data-p="' + a.slice(3) + '"]'); if (pb) smpFingerOn(pb, now); }
   else if (a === 'page0' || a === 'page1'){ if (!STRIP) toggleStrip(true); var b = $('tray').querySelector(a === 'page1' ? '.spg2' : '.spg1'); if (b && !q) smpFingerOn(b, now); stripPage(a === 'page1' ? 1 : 0); }
 }
 function smpHandFrame(now){   // デモの指(ドラッグ中は smpDemoAnim が動かす)
   if (G.dAnim) return;
-  var h = $('hand'), H = G.hnd;
-  if (H && now < H.until){ var pr = now - H.t0 < 160 ? 5 : 0; h.style.display = 'block'; h.style.opacity = 1; h.style.transform = 'translate(' + (H.x - 14) + 'px,' + (H.y - 4 + pr) + 'px)'; }
-  else if (H){ G.hnd = null; h.style.display = 'none'; }
+  var H = G.hnd;
+  if (H && now < H.until){ var e = now - H.t0, x = H.x, y = H.y;
+    if (H.fx != null && e < 110){ var f = e / 110, ff = f*f*(3 - 2*f); x = H.fx + (x - H.fx)*ff; y = H.fy + (y - H.fy)*ff; }
+    handAt(x, y, e < 170 || H.hold || (H.dbl && e > 200 && e < 360)); H.lx = x; H.ly = y; }
+  else if (H){ G.hnd = null; hideHand(); }
+}
+// 録音した演奏(TAKE)の再生で見せる指。記録は盤・つまみ・設定の変化だけなので、指の動きはそこから仮想的に組み立てる
+// 置いた=トレイから運ぶ / 動かした=盤の上ですべらせる / 外した=トレイへもどす / 電線=✎ を押してなぞる / パターン=切りかわる小節の前に PAT を押す
+// 盤をさわる流れは、液晶のタブで装置の列にしてから、終わったらタブでつまみの列へもどす
+function smpPath(cs){   // 増えた(消えた)電線のマスを、なぞる順に並べる
+  var left = cs.slice(), nb = function(a, b){ return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; };
+  var st = left.filter(function(c){ return left.filter(function(d){ return nb(c, d); }).length <= 1; })[0] || left[0], out = [st];
+  left.splice(left.indexOf(st), 1);
+  while (left.length){ var lc = out[out.length - 1], bi = 0, bd = 1e9; left.forEach(function(c, n){ var dd = Math.abs(c[0] - lc[0]) + Math.abs(c[1] - lc[1]); if (dd < bd){ bd = dd; bi = n; } }); out.push(left.splice(bi, 1)[0]); }
+  return out;
+}
+function smpFingerPlan(T){
+  if (T._plan) return T._plan;
+  var plan = {}, ed = [], lastP = JSON.parse(T.start.p), lastS = JSON.parse(T.start.s), evs = T.ev, i = 0;
+  function put(o, f){ o = Math.max(0, o); (plan[o] = plan[o] || []).push(f); }
+  function key(p){ return p.k + p.x + ',' + p.y; }
+  while (i < evs.length){
+    var o = evs[i][0], P = null, S = null;
+    while (i < evs.length && evs[i][0] === o){ if (evs[i][1] === 'p') P = JSON.parse(evs[i][2]); else if (evs[i][1] === 's') S = JSON.parse(evs[i][2]); i++; }
+    var sw = S && S.pt != null && lastS.pt != null && S.pt !== lastS.pt;
+    if (S) lastS = S;
+    if (sw){ put(o - 4, {ui:'pat' + S.pt}); if (P) lastP = P; continue; }
+    if (!P) continue;
+    var A = {}, Bm = {}; lastP.parts.forEach(function(p){ A[key(p)] = 1; }); P.parts.forEach(function(p){ Bm[key(p)] = 1; });
+    var add = P.parts.filter(function(p){ return !A[key(p)]; }), del = lastP.parts.filter(function(p){ return !Bm[key(p)]; }), wa = [], wd = [];
+    for (var y=0;y<P.wire.length;y++) for (var x=0;x<P.wire[y].length;x++){ var a = lastP.wire[y][x] !== '.', b = P.wire[y][x] !== '.'; if (b && !a) wa.push([x, y]); else if (a && !b) wd.push([x, y]); }
+    lastP = P;
+    if (add.length + del.length > 4 || wa.length + wd.length > 8) continue;   // CLEAR・戻る など、まとめて変わったときは指を出さない(輪だけ)
+    add.forEach(function(p){ var j = -1; del.forEach(function(q, n){ if (j < 0 && q.k === p.k) j = n; });
+      if (j >= 0){ var q = del.splice(j, 1)[0]; ed.push({o:o, t:'mv', k:p.k, fx:q.x, fy:q.y, x:p.x, y:p.y}); }
+      else ed.push({o:o, t:'add', k:p.k, x:p.x, y:p.y}); });
+    del.forEach(function(q){ ed.push({o:o, t:'del', k:q.k, x:q.x, y:q.y}); });
+    [[wa, 0], [wd, 1]].forEach(function(w){ if (!w[0].length) return; var cs = smpPath(w[0]), lw = ed[ed.length - 1];
+      if (lw && lw.t === 'wire' && lw.del === w[1] && o - lw.o <= 3){ var lc = lw.cs[lw.cs.length - 1];
+        if (Math.abs(cs[cs.length - 1][0] - lc[0]) + Math.abs(cs[cs.length - 1][1] - lc[1]) < Math.abs(cs[0][0] - lc[0]) + Math.abs(cs[0][1] - lc[1])) cs.reverse();
+        cs.forEach(function(c){ lw.cs.push(c); lw.os.push(o); }); lw.o = o; return; }
+      ed.push({o:o, t:'wire', del:w[1], cs:cs, os:cs.map(function(){ return o; })}); });
+  }
+  for (var k = 0; k < ed.length; ){   // 間が10コマ以内の手入れは、ひと続きの流れに
+    var grp = [ed[k++]];
+    while (k < ed.length && ed[k].o - grp[grp.length - 1].o <= 10) grp.push(ed[k++]);
+    var st = grp[0].t === 'wire' ? grp[0].os[0] - 4 : grp[0].o - 6;
+    put(st, {plan:grp, o0:Math.max(0, st)});
+  }
+  return (T._plan = plan);
+}
+function smpPlanKeys(A){   // 指の通り道: [時刻ms, どこ, 押す, 運ぶ装置, する事, 持ち上げる装置, なぞったマス]
+  var SD = A.SD, ks = [], tp = 0, pen = false;
+  function T(o){ return (o - A.o0) * SD; }
+  function K(t, at, pr, g, act, hide, tr){ ks.push({t:t, at:at, pr:pr, g:g, act:act, hide:hide, tr:tr}); tp = Math.max(tp, t); }
+  if (A.wasStrip){ K(0, {tab:1}, 0); K(60, {tab:1}, 1, null, 'strip0'); K(220, {tab:1}, 0); tp = 300; }
+  A.plan.forEach(function(d, n){
+    var te = T(d.o), nx = A.plan[n + 1];
+    if (d.t === 'wire'){
+      if (!pen){ var tw = Math.max(tp + 160, T(d.os[0]) - 3 * SD); K(tw, {pen:1}, 0); K(tw + 70, {pen:1}, 1, null, 'pen1'); K(tw + 200, {pen:1}, 0); pen = true; }
+      var n2 = d.cs.length, done = [], tc = Math.max(tp + 160, T(d.os[0]) - SD);   // 1マスずつ、記録のコマに合わせてなぞる(同じコマのマスは少しずつずらす)
+      d.cs.forEach(function(c, m){ if (m) tc = Math.max(tc + Math.min(60, SD * .4), T(d.os[m])); done = done.concat([c]); K(tc, {cell:c}, 1, null, null, null, done); });
+      K(tp + 90, {cell:d.cs[n2 - 1]}, 0);
+      if (!nx || nx.t !== 'wire'){ K(tp + 180, {pen:1}, 0); K(tp + 250, {pen:1}, 1, null, 'pen0'); K(tp + 380, {pen:1}, 0); pen = false; }
+      return;
+    }
+    if (pen){ K(tp + 160, {pen:1}, 0); K(tp + 230, {pen:1}, 1, null, 'pen0'); K(tp + 360, {pen:1}, 0); pen = false; }
+    var from = d.t === 'add' ? {slot:d.k} : {cell:[d.fx != null ? d.fx : d.x, d.fy != null ? d.fy : d.y]}, to = d.t === 'del' ? {slot:d.k} : {cell:[d.x, d.y], up:1};
+    var hd = d.t === 'add' ? null : (d.fx != null ? d.fx : d.x) + ',' + (d.fy != null ? d.fy : d.y);
+    var t0 = Math.max(tp + 160, te - 4 * SD), t1 = Math.max(te, t0 + 260);
+    K(t0, from, 0, null, null, hd); K(t0 + 80, from, 1, d.k, null, hd); K(t1, to, 1, d.k, null, hd); K(t1 + 90, to, 0);
+  });
+  if (A.wasStrip){ K(tp + 220, {tab:1}, 0); K(tp + 290, {tab:1}, 1, null, 'strip1'); K(tp + 430, {tab:1}, 0); }
+  K(tp + 150, ks.length ? ks[ks.length - 1].at : {tab:1}, 0, null, 'end');
+  return ks;
+}
+function smpPlanAt(at){   // 指先の画面の位置
+  if (at.tab){ var r = $('ktab').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height*.6]; }
+  if (at.pen || at.slot){ var sl = $('tray').querySelector('.slot[data-k="' + (at.pen ? 'wire' : at.slot) + '"]'); if (!sl) return null; var r2 = sl.getBoundingClientRect(); return [r2.left + r2.width/2, r2.top + r2.height/2]; }
+  var p = cellPt(at.cell[0], at.cell[1]); return [p[0], p[1] + (at.up ? ghostOffset() : 0)];   // 運んで置くときは、装置が指の少し上
+}
+function smpPlanAnim(now){
+  var A = G.dAnim, e = now - A.t0;
+  if (!A.ks){ A.wasStrip = STRIP; A.ks = smpPlanKeys(A); A.fired = 0; }
+  var ks = A.ks;
+  while (A.fired < ks.length && ks[A.fired].t <= e){ var act = ks[A.fired++].act;
+    if (act === 'strip0' && STRIP) toggleStrip(false); else if (act === 'strip1' && !STRIP) toggleStrip(true);
+    else if (act === 'pen1' || act === 'pen0') A.pen = act === 'pen1';
+    else if (act === 'end'){ smpAnimDone(); G.dAnim = null; return; } }
+  var sl = $('tray').querySelector('.slot[data-k="wire"]'); if (sl){ var pn = !!(A.pen || G.pen); sl.classList.toggle('pen', pn); var lb = sl.querySelector('b'); if (lb) lb.textContent = '✎ ' + (pn ? 'ON' : 'OFF'); }
+  var j = Math.max(0, A.fired - 1), k0 = ks[j], k1 = ks[Math.min(ks.length - 1, j + 1)];
+  var a = smpPlanAt(k0.at), b = smpPlanAt(k1.at); if (!a){ return; } if (!b) b = a;
+  var f = k1.t > k0.t ? Math.max(0, Math.min(1, (e - k0.t) / (k1.t - k0.t))) : 1, ff = f*f*(3 - 2*f), x = a[0] + (b[0] - a[0])*ff, y = a[1] + (b[1] - a[1])*ff;
+  handAt(x, y, !!k0.pr); G.hnd = {x:x, y:y, t0:now, until:now, lx:x, ly:y};
+  if (k0.g){ showGhost(k0.g, 1, x, y); } else $('ghost').style.display = 'none';
+  G.demoHide = k0.hide || null; G.demoTrace = k0.tr || null;
+}
+function smpAnimDone(){   // 再生の指の動きを片づける
+  var A = G && G.dAnim; G.demoHide = null; G.demoTrace = null; G.demoCell = null; $('ghost').style.display = 'none';
+  if (A && A.plan){ if (A.wasStrip && !STRIP) toggleStrip(true); var sl = $('tray').querySelector('.slot[data-k="wire"]'); if (sl) sl.classList.toggle('pen', !!G.pen); }
 }
 function smpRecEnd(len){
   REC.on = false; REC.stop = false;
@@ -3818,8 +3937,8 @@ function smpRecEnd(len){
 }
 function smpPlayEnd(){
   if (!PLAY.on) return;
-  PLAY.on = false; G.lock = false; $('smpCap').classList.remove('on');
-  if (G.dAnim || G.hnd){ G.dAnim = null; G.hnd = null; G.demoCell = null; $('ghost').style.display = 'none'; $('hand').style.display = 'none'; }
+  PLAY.on = false; G.lock = false; $('smpCap').classList.remove('on'); PLAY.pt = PLAY.ptQ = null;
+  if (G.dAnim || G.hnd){ smpAnimDone(); G.dAnim = null; G.hnd = null; G.demoCell = null; $('ghost').style.display = 'none'; $('hand').style.display = 'none'; }
   var b = PLAY.back; PLAY.back = null;
   if (b){ smpApply('s', b.s); smpApply('k', b.k); smpApply('p', b.p); }
   G.sm = VS.newState(); G.uiDirty = 1; G.lcdMsg = (PLAY.slot === 4 ? 'DEMO' : 'TAKE ' + (PLAY.slot + 1)) + ' おわり';
@@ -3861,6 +3980,8 @@ function smpLocked(){ if (G && G.smp && (PLAY.on || PLAY.arm >= 0)){ lcdNote('TA
 /* ---------- 指のお手本(チュートリアル面) ---------- */
 var guideT = 0;
 function hideHand(){ $('hand').style.display = 'none'; }
+// 指(光る指先)を出す: 指先が (x, y) に来る。pr=押している(少し下がって光が強く、指先に輪)
+function handAt(x, y, pr, op){ var h = $('hand'); h.style.display = 'block'; h.style.opacity = op == null ? 1 : op; h.classList.toggle('pr', !!pr); h.style.transform = 'translate(' + (x - 18) + 'px,' + (y - 7 + (pr ? 3 : 0)) + 'px)'; }
 function slotRect(k){ var sl = $('tray').querySelector('.slot[data-k="' + k + '"]'); return sl ? sl.getBoundingClientRect() : null; }
 function cellPt(x, y){ var r = $('board').getBoundingClientRect(); return [r.left + OFF + x*CS + CS/2, r.top + OFF + y*CS + CS/2]; }
 function updateGuide(now){
@@ -3876,7 +3997,7 @@ function updateGuide(now){
     G.parts.forEach(function(p){ if (p.k === 'fan' && p.d === 1) step = {tap:p}; });
   }
   if (!step){ hideHand(); return; }
-  var ph = ((now - G.t0) / 1000) % 2.4, x, y, op = 1;
+  var ph = ((now - G.t0) / 1000) % 2.4, x, y, op = 1, pr7 = false;
   if (step.drag){
     var sr = slotRect(step.drag.k); if (!sr) { hideHand(); return; }
     var a = [sr.left + sr.width/2, sr.top + sr.height/2], b = cellPt(step.drag.x, step.drag.y);
@@ -3884,17 +4005,17 @@ function updateGuide(now){
     x = a[0] + (b[0] - a[0])*e; y = a[1] + (b[1] - a[1])*e;
     op = ph < .25 ? ph/.25 : ph > 1.9 ? Math.max(0, 1 - (ph - 1.9)/.4) : 1;
     // 運んでいる装置もうっすら
+    pr7 = ph > .45 && ph < 1.9;
     if (ph > .45 && ph < 1.9){ showGhost(step.drag.k, 1, x, y + ghostOffset() - CS*.2); $('ghost').style.opacity = .55; }
     else hideGhost();
   } else {
     var r2 = step.run ? $('tRun').getBoundingClientRect() : null;
     var c2 = step.run ? [r2.left + r2.width/2, r2.top + r2.height/2] : cellPt(step.tap.x, step.tap.y);
     var tap = Math.sin(ph / 2.4 * Math.PI * 4);
-    x = c2[0]; y = c2[1] + (tap > 0 ? 0 : 8);
+    x = c2[0]; y = c2[1]; pr7 = tap < 0;
     op = .95;
   }
-  h.style.display = 'block'; h.style.opacity = op;
-  h.style.transform = 'translate(' + (x - 14) + 'px,' + (y - 4) + 'px)';
+  handAt(x, y, pr7, op);
 }
 // お手本のゴーストは、本物のドラッグで上書き
 var _showGhost = showGhost;
