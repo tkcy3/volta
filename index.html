@@ -81,6 +81,11 @@ button:active{transform:scale(.95)}
 #demoMenu.on{display:flex}
 #demoMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:10px;background:#2a2617;border:1px solid #0e0d08;color:#f6d365;font-size:15px;font-weight:800;white-space:nowrap;text-align:left}
 #demoMenu button small{font-size:11px;font-weight:600;color:#c9b77a}
+#demoMenu .dmSeg{display:flex;gap:5px}
+#demoMenu .dmSeg button{flex:1;align-items:center;padding:6px 4px;font-size:16px}
+#demoMenu .dmSeg button small{font-size:10px}
+#demoMenu .dmSeg button.last{border-color:#f2c14e}
+#demoMenu .dmNote{font-size:10px;color:#8a8470;text-align:center}
 #smpPill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:none;flex-direction:column;align-items:center;gap:1px;padding:10px 18px;border-radius:14px;background:#17150d;border:2px solid #f2c14e;color:#f6d365;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 0 0 0 rgba(242,193,78,.6),0 8px 20px rgba(0,0,0,.5);animation:pillPulse 1.6s ease-out infinite}
 #smpPill small{font-size:11px;font-weight:600;color:#c9b77a}
 #smpPill.on{display:flex}
@@ -374,7 +379,7 @@ button:active{transform:scale(.95)}
     <button class="icoBtn hidden" id="gSet" aria-label="設定">⚙</button>
     <button class="icoBtn" id="gMenu" aria-label="メニュー">☰</button>
   </div>
-  <div id="boardWrap"><canvas id="board"></canvas><div id="smpCap"></div><div id="demoMenu"><button data-d="tut">▶ 使い方<small>字幕つきで1つずつ（約3分）→ そのまま演奏へ</small></button><button data-d="loop">▶ 演奏だけ<small>字幕なしのライブとアレンジを、止めるまでくり返す</small></button></div><button id="smpPill">▶ デモ演奏を見る<small>つまみやボタンの使い方がわかる</small></button><div class="kpanel" id="kpanel"></div></div>
+  <div id="boardWrap"><canvas id="board"></canvas><div id="smpCap"></div><div id="demoMenu"><button data-d="tut">▶ 使い方<small>字幕つきで1つずつ（約3分）→ そのまま演奏へ</small></button><button data-d="loop">▶ 演奏だけ<small id="dmLoop">字幕なしの4曲を、止めるまでくり返す</small></button><div class="dmSeg"><button data-d="1">1<small>ライブ</small></button><button data-d="2">2<small>宇宙チル</small></button><button data-d="3">3<small>ダンス</small></button><button data-d="4">4<small>ミニマル</small></button></div><div class="dmNote">再生中は ⏮ 前の曲 ／ ⏭ 次の曲</div></div><button id="smpPill">▶ デモ演奏を見る<small>つまみやボタンの使い方がわかる</small></button><div class="kpanel" id="kpanel"></div></div>
   <div id="tray"></div>
   <div class="dock">
     <div class="msg" id="msg"></div>
@@ -460,7 +465,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、矢印が動いて見せる）。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ 使い方を見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">字幕つきで1つずつ → そのまま演奏へ</small></button>
-  <button class="smpDemo" id="smpDemoLoop" style="margin-top:6px">▶ 演奏だけ見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">ライブとアレンジを、止めるまでくり返す</small></button>
+  <button class="smpDemo" id="smpDemoLoop" style="margin-top:6px">▶ 演奏だけ見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">4曲を止めるまでくり返す（前に止めた曲から）。再生中は ⏮ ⏭ で曲を送れる</small></button>
   <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>液晶か FX をタップ ＝ 下の列がライブ用に<small>パターン1〜4（鳴らしているときは次の小節から切りかわる）と TONE・LO-FI・PUMP。▸ か横にすべらせて2ページ目：TEMPO・SWING・SCALE・CHORD・BEAT・BASS・DEMO。盤は隠れないので、見ながら装置の ON/OFF とつまみを動かせる（このときは盤の装置は動かない）。FX ⋯ で SONG・KIT・TAKE。</small></p></div>
   <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎵</div><p>SONG・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
   <button class="closeBtn" data-close>OK</button>
@@ -1489,8 +1494,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.6';
+var VERSION = '0.12.7';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.7', t:['🎬 デモ演奏の4曲（1 ライブ・2 宇宙チル・3 ダンス・4 ミニマル）を、DEMO ボタンのメニューから選んで始められるようにしました','デモの再生中は、下の「戻る」「進む」が「⏮ 前の曲」「⏭ 次の曲」になります（次の小節の頭で切りかわる。⏮ は曲の途中なら、その曲の頭へ）','デモを止めても、次の「演奏だけ」は止めた曲から始まります（メニューに「続きから」と出ます）']},
   {d:'2026-12-07', v:'0.12.6', t:['🎬 デモ演奏は、曲ごとに最後まで演奏して終わるようにしました。次の曲のためのセットやテンポの切りかえを、前の曲の終わりでしなくなりました。次の曲は、その曲のセット・テンポで1拍目から始まります（アレンジは曲の頭でパネルを開いてセットを見せます）','デモの LAPIS のアレンジで、ハイハットが入らなくなっていたのを直しました']},
   {d:'2026-12-07', v:'0.12.5', t:['SAMPLER の下の列の2ページ目で、TEMPO と SWING のつまみが少し重なっていたのを直しました（列がせまい画面では、つまみが少し小さくなってすき間を空けます）']},
   {d:'2026-12-07', v:'0.12.4', t:['デモ演奏の ARRANGE 2（LAPIS のセット）は LO-FI のざらつきをなくして「宇宙チル」にしました。ガラスの音と遠いエレピがすっきり広がります']},
@@ -2326,10 +2332,12 @@ $('smpDemoLoop').onclick = function(){ smpDemoFrom('loop'); };
 function smpDemoMenu(anchor){
   if (PLAY.on && PLAY.slot === 4 || PLAY.arm === 4){ smpTakePlay(); smpUI(); if (STRIP) renderStrip(); return; }
   var m = $('demoMenu'); if (m.classList.contains('on')){ m.classList.remove('on'); return; }
+  var ls = SMP.demoSeg || 1; $('dmLoop').textContent = SMP.demoSeg ? '続きから：' + ls + ' ' + SEGN[ls] + ' → 止めるまでくり返す' : '字幕なしの4曲を、止めるまでくり返す';
+  Array.prototype.forEach.call(m.querySelectorAll('.dmSeg button'), function(b){ b.classList.toggle('last', +b.dataset.d === ls); });
   m.classList.add('on'); var r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px'; m.style.top = Math.max(6, r.top - h - 8) + 'px';
 }
-Array.prototype.forEach.call($('demoMenu').querySelectorAll('button'), function(b){ b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); b.onclick = function(){ smpDemoFrom(b.dataset.d); }; });
+Array.prototype.forEach.call($('demoMenu').querySelectorAll('button'), function(b){ b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); b.onclick = function(){ smpDemoFrom(/^\d$/.test(b.dataset.d) ? +b.dataset.d : b.dataset.d); }; });
 document.addEventListener('pointerdown', function(e){ var m = $('demoMenu'); if (m.classList.contains('on') && !m.contains(e.target) && !(e.target.closest && e.target.closest('.sdemo,[data-t="demo"]'))) m.classList.remove('on'); }, true);
 $('hSmp').onclick = function(){
   if (smpOpen()){ startSampler(); return; }
@@ -2818,7 +2826,12 @@ function renderTray(){
     ['src', 'wire'].concat(ORDER).forEach(function(k){ hs += '<div class="slot' + (k === 'wire' && G.pen ? ' pen' : '') + '" data-k="' + k + '"><canvas></canvas><b>' + (k === 'wire' ? '✎ ' + (G.pen ? 'ON' : 'OFF') : '') + '</b></div>'; });
     if (!ST){ $('tray').className = 'smp'; $('tray').innerHTML = hs;
     Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 46, {d:1}); }); }
-    $('tUndo').classList.toggle('dis', !G.hist.length); $('tRedo').classList.toggle('dis', !G.redo.length);
+    var dm = PLAY.on && PLAY.slot === 4;   // デモ再生中は 戻る・進む が「前の曲」「次の曲」
+    [['tUndo', '前の曲', 'M6 5v14M19 5L9 12l10 7z'], ['tRedo', '次の曲', 'M18 5v14M5 5l10 7-10 7z']].forEach(function(b){ var el = $(b[0]);
+      if (!el.dataset.html) el.dataset.html = el.innerHTML;
+      if (dm && !el.dataset.skip){ el.dataset.skip = 1; el.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + b[2] + '"/></svg><small>' + b[1] + '</small>'; }
+      else if (!dm && el.dataset.skip){ el.dataset.skip = ''; el.innerHTML = el.dataset.html; } });
+    $('tUndo').classList.toggle('dis', !dm && !G.hist.length); $('tRedo').classList.toggle('dis', !dm && !G.redo.length);
     $('tReset').classList.remove('dis'); $('tReset').classList.toggle('recOn', REC.on); $('tReset').classList.toggle('recArm', REC.arm);
     $('tReset').querySelector('small').textContent = REC.on ? 'REC 止める' : REC.arm ? 'REC 待機' : 'REC';
     return;
@@ -2898,8 +2911,8 @@ function stopRun(silent){
 }
 $('tRun').onclick = function(){ if (!G) return; if (G.running) stopRun(); else startRun(); };
 function editStop(){ if (!G.smp) stopRun(true); }   // サンプラーは鳴らしたまま置きかえられる
-$('tUndo').onclick = function(){ if (!G || !G.hist.length || smpLocked()) return; ss('undo'); editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
-$('tRedo').onclick = function(){ if (!G || !G.redo.length || smpLocked()) return; ss('undo'); editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
+$('tUndo').onclick = function(){ if (G && G.smp && PLAY.on && PLAY.slot === 4){ smpDemoSkip(-1); return; } if (!G || !G.hist.length || smpLocked()) return; ss('undo'); editStop(); G.undos = (G.undos || 0) + 1; G.redo.push(gsave()); gload(G.hist.pop()); SFX.back(); commit(); };
+$('tRedo').onclick = function(){ if (G && G.smp && PLAY.on && PLAY.slot === 4){ smpDemoSkip(1); return; } if (!G || !G.redo.length || smpLocked()) return; ss('undo'); editStop(); G.hist.push(gsave()); gload(G.redo.pop()); SFX.flip(); commit(); };
 function smpClear(){ snapshot(); G.parts = []; G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); }
 $('tReset').onclick = function(){ if (G && G.smp){ smpRecTap(); return; }
   if (!G || (!G.parts.length && !(G.smp && smpWires()))) return; editStop(); snapshot(); G.parts = []; if (G.smp) G.B.wire.forEach(function(r){ for (var x=0;x<r.length;x++) r[x] = false; }); SFX.back(); commit(); };
@@ -3699,16 +3712,13 @@ function smpPre(i){
   // 再生
   if (PLAY.on){
     var o2 = i - PLAY.i0, T = PLAY.take.segs ? PLAY.take.segs[PLAY.seg] : PLAY.take;
+    if (PLAY.jumpTo != null && bar0 && PLAY.take.segs){ T = smpSegGo(i, PLAY.jumpTo, true); PLAY.jumpTo = null; o2 = 0; }   // 早送り・巻き戻し(小節の頭で)
     if (o2 >= T.len){
       if (PLAY.slot !== 4){ smpPlayEnd(); return; }
       // デモは区切りごとに次へ(1周目=使い方 → 2〜5周目=ライブとアレンジ)、最後まで行ったら2周目から。止めるまでくり返す
       // 曲はそれぞれ最後まで演奏して終わる。次の曲は、その曲の始まりの状態(セット・テンポ・つまみ・盤)で、曲の頭から始める
       if (PLAY.seg === 0){ SMP.tutDone = 1; smpSave(); }
-      var nx = PLAY.seg + 1 < PLAY.take.segs.length ? PLAY.seg + 1 : PLAY.take.loop;
-      PLAY.seg = nx; T = PLAY.take.segs[nx]; PLAY.i0 = i; PLAY.n = 0; o2 = 0; G.uiDirty = 1;
-      smpApply('s', T.start.s); smpApply('k', T.start.k); smpApply('p', T.start.p); useSong(SET.song); BGM.want = SET.song; BGM.off = i - (T.start.j || 0);
-      (G.pfx = G.pfx || []).push({redraw:1});
-      if (nx >= 1 && !STRIP) G.pfx = (G.pfx || []).concat([{ui:'strip1'}]);
+      T = smpSegGo(i, PLAY.seg + 1 < PLAY.take.segs.length ? PLAY.seg + 1 : PLAY.take.loop); o2 = 0;
     }
     while (PLAY.n < T.ev.length && T.ev[PLAY.n][0] <= o2){ var e = T.ev[PLAY.n++]; smpShow(e[1], e[2]); smpApply(e[1], e[2]); }
     if (PLAY.slot === 4){ var ld = PLAY.seg === 0 ? DLEAD : 6; smpDemoAdds(T).forEach(function(ad){ if (ad.off - ld === o2) (G.pfx = G.pfx || []).push({anim:ad, fast:PLAY.seg > 0}); }); }
@@ -3727,6 +3737,28 @@ function smpPre(i){
     G.pfx = (G.pfx || []).concat([{ui:tk.segs && PLAY.seg === 0 ? 'strip0q' : 'strip1q'}]);   // 使い方は装置の列から、ほか(録音した TAKE も)はつまみの列で
     PLAY.ptQ = null; if (PLAY.pt == null) PLAY.pt = SMP.cur || 0;
   }
+}
+// デモの曲へ進む: その曲の始まりの状態(セット・テンポ・つまみ・盤)を当て、曲の頭から。jump=早送り・巻き戻し(途中の動きを片づける)
+var SEGN = ['使い方', 'ライブ', '宇宙チル', 'ダンス', 'ミニマル'];
+function smpSegGo(i, nx, jump){
+  var T = PLAY.take.segs[nx];
+  if (jump){ if (G.dAnim) smpAnimDone(); G.dAnim = null; G.hnd = null; G.demoCell = null; hideHand(); $('smpCap').classList.remove('on', 'low');
+    if (PLAY.fxOpen){ PLAY.fxOpen = 0; if ($('kpanel').classList.contains('on')) togglePanel(); }
+    G.sm = smBack(T.start.sm, i); }
+  PLAY.seg = nx; PLAY.i0 = i; PLAY.n = 0; G.uiDirty = 1;
+  smpApply('s', T.start.s); smpApply('k', T.start.k); smpApply('p', T.start.p); useSong(SET.song); BGM.want = SET.song; BGM.off = i - (T.start.j || 0);
+  var fx = G.pfx = G.pfx || []; fx.push({redraw:1});
+  if (jump) fx.push({ui:nx === 0 ? 'strip0q' : 'strip1q'}); else if (nx >= 1 && !STRIP) fx.push({ui:'strip1'});
+  if (nx >= 1){ SMP.demoSeg = nx; smpSave(); }   // 止めても、次はこの曲から
+  return T;
+}
+function smpDemoSkip(d){   // ⏮ ⏭: 次の小節の頭で切りかえ。⏮ は曲の2小節目より後なら、その曲の頭へ
+  if (!(PLAY.on && PLAY.slot === 4)) return;
+  var n = PLAY.take.segs.length, cur = PLAY.jumpTo != null ? PLAY.jumpTo : PLAY.seg, t;
+  if (d > 0) t = cur + 1 < n ? cur + 1 : PLAY.take.loop;
+  else if (PLAY.jumpTo == null && BGM.step - PLAY.i0 > 32) t = cur;
+  else t = cur === 0 ? 0 : cur - 1 >= 1 ? cur - 1 : n - 1;
+  PLAY.jumpTo = t; vib(8); SFX.flip(); lcdNote((d > 0 ? '⏭ ' : '⏮ ') + (t === 0 ? '' : t + ' ') + SEGN[t], 1500);
 }
 // 再生中に、何をしたかを見せる(タップした所に指の輪、液晶に「キック OFF」「TONE 55」など)
 function smpPartName(p){
@@ -3972,7 +4004,7 @@ function smpRecEnd(len){
 }
 function smpPlayEnd(){
   if (!PLAY.on) return;
-  PLAY.on = false; G.lock = false; $('smpCap').classList.remove('on'); PLAY.pt = PLAY.ptQ = null;
+  PLAY.on = false; G.lock = false; $('smpCap').classList.remove('on'); PLAY.pt = PLAY.ptQ = null; PLAY.jumpTo = null;
   if (PLAY.fxOpen){ PLAY.fxOpen = 0; if ($('kpanel').classList.contains('on')) togglePanel(); }
   if (G.dAnim || G.hnd){ smpAnimDone(); G.dAnim = null; G.hnd = null; G.demoCell = null; $('ghost').style.display = 'none'; $('hand').style.display = 'none'; }
   var b = PLAY.back; PLAY.back = null;
@@ -3981,7 +4013,7 @@ function smpPlayEnd(){
 }
 function pad3(n){ return ('00' + n).slice(-3); }
 function smpStatus(i){   // 液晶の左: いまの状態(録音中は何小節目か)
-  if (PLAY.on) return (PLAY.slot === 4 ? (PLAY.seg ? '▶DEMO' + (PLAY.seg + 1) + ' ' : '▶HOWTO ') : '▶TK' + (PLAY.slot + 1) + ' ') + pad3(Math.floor((i - PLAY.i0) / 16) + 1);
+  if (PLAY.on) return (PLAY.slot === 4 ? (PLAY.seg ? '▶DEMO' + PLAY.seg + ' ' : '▶HOWTO ') : '▶TK' + (PLAY.slot + 1) + ' ') + pad3(Math.floor((i - PLAY.i0) / 16) + 1);
   if (PLAY.arm >= 0) return (PLAY.arm === 4 ? '▶DEMO' : '▶TK' + (PLAY.arm + 1)) + ' ---';
   if (REC.on) return '●REC ' + pad3(Math.floor((i - REC.i0) / 16) + 1);
   if (REC.arm) return '●REC ---';
@@ -4003,7 +4035,8 @@ function smpRecTap(){
 function smpTakePlay(demo){
   if (!G || !G.smp) return;
   if (demo){ if (PLAY.on || PLAY.arm >= 0){ smpTakePlay(); return; } if (REC.on || REC.arm){ lcdNote('録音中は再生できない', 1200); return; }
-    PLAY.seg0 = demo === 'tut' ? 0 : demo === 'loop' ? 1 : SMP.tutDone ? 1 : 0;   // tut=使い方から / loop=演奏だけ / true=使い方を見たあとは演奏から
+    PLAY.seg0 = demo === 'tut' ? 0 : typeof demo === 'number' ? demo : demo === 'loop' || SMP.tutDone ? SMP.demoSeg || 1 : 0;   // tut=使い方 / 数字=その曲から / loop=演奏だけ(前に止めた曲から)
+    PLAY.jumpTo = null; if (PLAY.seg0 >= 1){ SMP.demoSeg = PLAY.seg0; }
     PLAY.arm = 4; ss('tplay'); SMP.demoN = (SMP.demoN || 0) + 1; smpSave(); $('smpPill').classList.remove('on'); if (!G.running) startRun(); G.uiDirty = 1; lcdNote('▶ 次の小節から デモ演奏', 1400); return; }
   if (PLAY.on){ smpPlayEnd(); return; }
   if (PLAY.arm >= 0){ PLAY.arm = -1; G.uiDirty = 1; return; }
