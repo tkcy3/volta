@@ -1475,8 +1475,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.11.3';
+var VERSION = '0.11.4';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.11.4', t:['🎛 SAMPLER で装置をドラッグしている間、重なったマスの音が鳴るようにしました。ドラッグしながら音を探して、いい所で指をはなせます（CHORD ON のときは、いまの和音に合わせた高さで鳴ります）']},
   {d:'2026-12-07', v:'0.11.3', t:['🎛 SAMPLER の下の列を2ページにしました（▸ か横にすべらせる）。2ページ目に TEMPO・SWING・SCALE・CHORD・BEAT・BASS・DEMO。デモ演奏では、いま使っているつまみやボタンのページに自動で切りかわって光るので、どこを触っているかが全部見えます','デモ演奏は止めるまでくり返すようにしました','はじめて SAMPLER に入ると、そのままデモ演奏が始まります。2回目からは盤の下に「▶ デモ演奏を見る」が出ます（3回見るまで）。タイトルの SAMPLER ボタンには、入るまで NEW が付きます']},
   {d:'2026-12-07', v:'0.11.2', t:['🎛 デモ演奏を作り直しました（32小節）。すっきりした音から始めて、ON/OFF・電源の間隔・TONE・CHORD・PUMP・SWING・鳴らしたまま置く・SCALE MIN・LO-FI・BEAT・扇風機の向きと、機能を1つずつ足していきます。いま何を見せているかは、盤の上の字幕でわかります']},
   {d:'2026-12-07', v:'0.11.1', t:['🎛 デモ演奏を見やすくしました。始まってすぐ1つ目の操作が入り、つまみは少しずつ回していくので、下の列のつまみが光りながら回るのが見えます。装置の ON/OFF は、その場所に大きめの輪とパッドの光で出ます。つまみの動きは音に合わせて見えるようにしました']},
@@ -3199,7 +3200,9 @@ window.addEventListener('pointermove', function(e){
   if (drag){
     showGhost(drag.k, drag.d, e.clientX, e.clientY);
     var oc = drag.cell; drag.cell = boardCell(e.clientX, e.clientY - ghostOffset());
-    if (G.smp && drag.cell && (!oc || oc[0] !== drag.cell[0] || oc[1] !== drag.cell[1])) lcdNote((SINFO[drag.k] || [''])[0] + ' ' + (drag.k === 'src' ? RATEL[drag.part ? drag.part.r || 0 : 0] : smpLabel(drag.k, drag.cell[1])), 900);
+    if (G.smp && drag.cell && (!oc || oc[0] !== drag.cell[0] || oc[1] !== drag.cell[1])){   // ドラッグ中: 重なったマスの音を鳴らして、音を探せるように
+      var nt2 = performance.now(); if (!drag.at || nt2 - drag.at > 70){ drag.at = nt2; smpAudition(drag.k, drag.cell[0], drag.cell[1]); } }
+    if (G.smp && drag.cell && (!oc || oc[0] !== drag.cell[0] || oc[1] !== drag.cell[1])) lcdNote((SINFO[drag.k] || [''])[0] + ' ' + (drag.k === 'src' ? RATEL[drag.part ? drag.part.r || 0 : 0] : smpLabel(drag.k, drag.cell[1], smpCurSh())), 900);
   }
 });
 function up(e){
@@ -3291,10 +3294,10 @@ function smpNote(r, oct, sh, add){
   r += (sh || 0) + (add || 0);
   return s.root + 12 * oct + 12 * Math.floor(r / 7) + s.seven[r % 7];
 }
-function smpLabel(k, y){
+function smpLabel(k, y, sh){
   var r = VS.H - 1 - y;
   if (k === 'fan') return DRUMS[r];
-  var m = smpNote(r, SOCT[k] != null ? SOCT[k] : 0, 0);
+  var m = smpNote(r, SOCT[k] != null ? SOCT[k] : 0, sh || 0);
   return NOTEN[m % 12] + (Math.floor(m / 12) - 1);
 }
 function smpDrum(a, r, t, S){
@@ -3358,9 +3361,15 @@ function smpStep(a, i, t, q, bar, S){
   G.smq.push({t:t, ev:ev, fx:pfx, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
 }
-function smpAudition(k, x, y){   // 置いたとき・タップしたときの試し鳴らし
-  var a = AC; if (!a || !SET.bgm || k === 'src') return;
-  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), 0);   // OFF の装置でも試し鳴らしは鳴る
+function smpCurSh(){   // いま鳴っている小節の和音に合わせたずらし(CHORD ON のとき)。試し鳴らしも演奏と同じ高さにする
+  if (!SMP.chord || !SONG) return 0;
+  var j = BGM.step - (BGM.off || 0), k = ((j % SONG.len) + SONG.len) % SONG.len, c = chordAt(k >> 4, k % 16), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12, sh = 0;
+  for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z;
+  return sh;
+}
+function smpAudition(k, x, y){   // 置いたとき・タップしたとき・ドラッグで重ねたときの試し鳴らし
+  var a = AC; if (!a || !SET.bgm || k === 'src' || k === 'wire') return;
+  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), smpCurSh());   // OFF の装置でも試し鳴らしは鳴る
   G.bn[x + ',' + y] = 1;
 }
 function startSampler(){
