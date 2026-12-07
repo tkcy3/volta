@@ -61,7 +61,7 @@ button:active{transform:scale(.95)}
 #tray.smp .slot.pen b{color:#ffe9a0}
 #tray.strip{align-items:center;gap:4px}
 #tray.strip .kn{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 1 50px;min-width:0;touch-action:none}
-#tray.strip .kn canvas{width:44px;height:44px;touch-action:none}
+#tray.strip .kn canvas{width:100%;max-width:44px;height:auto;aspect-ratio:1/1;touch-action:none}   /* 列がせまいときは、となりと重ならないように縮む */
 #tray.strip .kn b{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.5px;color:var(--muted)}
 #tray.strip .kn.hot canvas{filter:drop-shadow(0 0 6px rgba(246,211,101,.9))}
 #tray.strip .kn.hot b{color:#f2c14e}
@@ -241,7 +241,7 @@ button:active{transform:scale(.95)}
   .bar .title{height:42px;font-size:19px}
   #boardWrap{padding:4px var(--side)}
   #tray{min-height:68px;padding:4px var(--side)}
-  #tray.strip .kn canvas{width:40px;height:40px}
+  #tray.strip .kn canvas{max-width:40px}
   .slot{height:62px;flex-basis:64px}
   .slot canvas{width:46px;height:46px}
   .tools{padding:2px var(--side) 8px}
@@ -255,7 +255,7 @@ button:active{transform:scale(.95)}
   .bar .title{height:40px;font-size:18px}
   #boardWrap{padding:3px var(--side)}
   #tray{min-height:58px;padding:3px var(--side)}
-  #tray.strip .kn canvas{width:34px;height:34px}
+  #tray.strip .kn canvas{max-width:34px}
   #tray.strip .kn b{font-size:9px}
   #tray.strip .spat{height:44px;font-size:15px}
   .slot{height:54px;flex-basis:56px;border-radius:12px}
@@ -1489,8 +1489,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.4';
+var VERSION = '0.12.5';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.5', t:['SAMPLER の下の列の2ページ目で、TEMPO と SWING のつまみが少し重なっていたのを直しました（列がせまい画面では、つまみが少し小さくなってすき間を空けます）']},
   {d:'2026-12-07', v:'0.12.4', t:['デモ演奏の ARRANGE 2（LAPIS のセット）は LO-FI のざらつきをなくして「宇宙チル」にしました。ガラスの音と遠いエレピがすっきり広がります']},
   {d:'2026-12-07', v:'0.12.3', t:['🎬 DEMO ボタンで「▶ 使い方」と「▶ 演奏だけ」を選べるようにしました。使い方はいつでも何度でも見られます。演奏だけは、字幕なしのライブとアレンジを止めるまでくり返します（☰ → 遊び方にも2つのボタン）','🎵 デモ演奏で、曲と音色のセットの切りかえを見せます（FX ⋯ を開いて SONG と KIT を押す）。使い方では PHOTON、アレンジは LAPIS でチル・TOWER でダンス・KROPKI でミニマル。まだ手に入れていないセットも、デモの中ではおためしで鳴ります','デモの LO-FI（ざらつき）は控えめにして、ブレイクで少しだけ上げ、ドロップで抜くようにしました','使い方の字幕と演奏中のコメントは、同じ場所（盤の上）に出すようにしました','録音した演奏の再生でも、曲・音色を切りかえた所はパネルを開いて押す矢印で見せます']},
   {d:'2026-12-07', v:'0.12.2', t:['☝ 指の絵を、琥珀色の矢印に変えました。押すと矢印の先の輪が大きく光ります（ステージのお手本・デモ演奏・録音の再生）']},
