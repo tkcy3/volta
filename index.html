@@ -1494,10 +1494,8 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.11';
+var VERSION = '0.12.9';
 var UPDATES = [
-  {d:'2026-12-07', v:'0.12.11', t:['🎹 SAMPLER の不協和音を直しました。同じ拍で鳴る2つの装置（たとえば電線の端と端の電球）が、和音によっては E と F、A と B♭ のように半音でぶつかっていました。和音の音のすぐ半音上になる音は、その和音の音にそろえて鳴らします（しゃろう風の 9th・13th の音も含めて。根音はそのまま）。前の版で寄せ方が足りず、かえって目立った所も直しています']},
-  {d:'2026-12-07', v:'0.12.10', t:['🎹 SAMPLER で、曲のキーの外の音を使う和音（KROPKI・PHOTON の A7、SCAN の E7、LAPIS の F#7、TOWER の D7、D.CHAIN の E7 など）のときに、装置の音が和音と半音でぶつかって濁っていたのを直しました。ぶつかる段の音だけ、その和音の音に寄せて鳴らします（ほかの和音・SCALE で選んだ響きはそのまま）']},
   {d:'2026-12-07', v:'0.12.9', t:['🔧 デモ演奏の途中で下の列が切りかわると、デモの曲・音色・つまみ（PUMP など）・SCALE/CHORD/BEAT が自分の設定として保存されてしまう不具合を直しました。デモや録音の再生中は、再生前の自分の設定を保存します','この不具合でデモの設定が残っていた場合は、つまみ・曲・音色・SCALE/CHORD/BEAT を初めの状態にもどしました（1回だけ）','SAMPLER の盤の左はしの音の名前（D5 など）を、左はしに装置や電線があっても見えるようにしました']},
   {d:'2026-12-07', v:'0.12.8', t:['⚡ 電球の光がたくさん出る場面（デモのミニマルなど）で画面がカクカクしていたのを直しました。光の帯の描き方を軽くして、見た目はそのままです（ステージの画面も同じく軽くなります）']},
   {d:'2026-12-07', v:'0.12.7', t:['🎬 デモ演奏の4曲（1 ライブ・2 宇宙チル・3 ダンス・4 ミニマル）を、DEMO ボタンのメニューから選んで始められるようにしました','デモの再生中は、下の「戻る」「進む」が「⏮ 前の曲」「⏭ 次の曲」になります（次の小節の頭で切りかわる。⏮ は曲の途中なら、その曲の頭へ）','デモを止めても、次の「演奏だけ」は止めた曲から始まります（メニューに「続きから」と出ます）']},
@@ -3408,34 +3406,14 @@ function smpDrum(a, r, t, S){
     default: bnoise(a, t, 1.1, 6000, .12, true); bnoise(a, t, .3, 3000, .06);
   }
 }
-// 装置の音が、うしろで鳴っている和音や、同時に鳴るほかの装置と半音でぶつからないようにする
-// (段の音は曲のキーの7音なので、和音によっては「ぶつかる音」がある。E7 の上の F、A7 の上の B♭、しゃろう風の 9th の B の上の C など)
-// 1) 和音の音(しゃろう風の 9th・13th も)のすぐ半音上の音は、その音へ下げる(根音だけはそのまま。ずらすと和音がわからなくなる)
-// 2) キーの外の音を使う和音(ヘ長調の A7 の C# など)の、その音の半音下の音は、上げてそろえる
-// 寄せる先は和音の音なので、同じ小節で同時に鳴る装置どうしも半音でぶつからない
-function fitChord(m, c){
-    if (!c) return m;
-  var k = SKEY[SONG.id] || [60, 0], ks = k[1] ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], inKey = {}, base = {}, all = {}, root = c[3] % 12;
-  ks.forEach(function(v){ inKey[(k[0] + v) % 12] = 1; });
-  [c[0], c[1], c[2], c[3]].forEach(function(n){ base[n % 12] = all[n % 12] = 1; });
-  (c[4] || []).forEach(function(n){ all[n % 12] = 1; });
-  for (var z = 0; z < 3; z++){
-    var p = ((m % 12) + 12) % 12, dn = (p + 11) % 12, up = (p + 1) % 12;
-    if (p !== root && all[dn]) { m--; continue; }
-    if (!base[p] && base[up] && !inKey[up]) { m++; continue; }
-    break;
-  }
-  return m;
-}
-function smpSound(a, d, t, S, sh, c){
+function smpSound(a, d, t, S, sh){
   var r = VS.H - 1 - d.y, m;
   if (d.k === 'fan') return smpDrum(a, r, t, S);
-  function N(r2, o2, s2, z2){ return fitChord(smpNote(r2, o2, s2, z2), c); }   // 和音にぶつからないように寄せた音
-  if (d.k === 'bulb'){ m = N(r, 0, sh); bnote(a, m, t, S * 1.4, 'p25', .26, {role:'arp'}); }
-  else if (d.k === 'solar'){ m = N(r, 1, sh); bnote(a, m, t, S * .8, 'p25', .2, {role:'spark'}); bnote(a, m + 12, t + S * .5, S * .5, 'p25', .07, {role:'spark'}); }
-  else if (d.k === 'kettle'){ m = N(r, 1, sh); bnote(a, m, t, S * 2.4, 'p25', .34, {blip:true, role:'lead'}); if (SHALO()) bnote(a, m - 12, t, S * 3, 'sine', .14, {sing:1}); }
-  else if (d.k === 'sensor'){ [0, 2, 4].forEach(function(z, i){ bnote(a, N(r, -1, sh, z), t + i * .012, S * 7, 'triangle', .11, {pad:1, role:'pad'}); }); }
-  else if (d.k === 'mill'){ m = N(r, -2, sh); if (SHALO()) bnote(a, m, t, S * 2.2, 'sine', .42, {bass:1}); else bnote(a, m, t, S * 2, 'triangle', .45, {role:'bass'}); }
+  if (d.k === 'bulb'){ m = smpNote(r, 0, sh); bnote(a, m, t, S * 1.4, 'p25', .26, {role:'arp'}); }
+  else if (d.k === 'solar'){ m = smpNote(r, 1, sh); bnote(a, m, t, S * .8, 'p25', .2, {role:'spark'}); bnote(a, m + 12, t + S * .5, S * .5, 'p25', .07, {role:'spark'}); }
+  else if (d.k === 'kettle'){ m = smpNote(r, 1, sh); bnote(a, m, t, S * 2.4, 'p25', .34, {blip:true, role:'lead'}); if (SHALO()) bnote(a, m - 12, t, S * 3, 'sine', .14, {sing:1}); }
+  else if (d.k === 'sensor'){ [0, 2, 4].forEach(function(z, i){ bnote(a, smpNote(r, -1, sh, z), t + i * .012, S * 7, 'triangle', .11, {pad:1, role:'pad'}); }); }
+  else if (d.k === 'mill'){ m = smpNote(r, -2, sh); if (SHALO()) bnote(a, m, t, S * 2.2, 'sine', .42, {bass:1}); else bnote(a, m, t, S * 2, 'triangle', .45, {role:'bass'}); }
 }
 // 曲のキーと和音の名前(液晶に出す)。ヘ長調のときは♭で書く
 var NOTEF = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -3465,15 +3443,13 @@ function smpStep(a, i, t, q, bar, S){
     ev = VS.step(G.sm, {wire:G.B.wire, parts:G.parts}, i);
     var sh = 0;
     if (SMP.chord){ var c = chordAt(bar, q), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12; for (var z=0;z<7;z++) if (sc.seven[z] <= dpc) sh = z; }
-    var cq = chordAt(bar, q);
-    ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh, cq); BGM.pat[q] = 1; } });
+    ev.trig.forEach(function(d){ if (!d.m){ smpSound(a, d, t, S, sh); BGM.pat[q] = 1; } });
     if (G.ss){ G.ss.play += S; G.ss.songs[SONG.id] = 1; G.ss.kits[KIT.id] = 1; if (G.parts.length > G.ss.maxp) G.ss.maxp = G.parts.length; }
       }
   var pfx = G.pfx; G.pfx = null;
   G.smq.push({t:t, ev:ev, fx:pfx, st:smpStatus(i), ch:SMP.chord ? chordName(chordAt(bar, q)) : null});
   if (G.smq.length > 64) G.smq.shift();
 }
-function smpCurChord(){ if (!SONG) return null; var j = BGM.step - (BGM.off || 0), k = ((j % SONG.len) + SONG.len) % SONG.len; return chordAt(k >> 4, k % 16); }
 function smpCurSh(){   // いま鳴っている小節の和音に合わせたずらし(CHORD ON のとき)。試し鳴らしも演奏と同じ高さにする
   if (!SMP.chord || !SONG) return 0;
   var j = BGM.step - (BGM.off || 0), k = ((j % SONG.len) + SONG.len) % SONG.len, c = chordAt(k >> 4, k % 16), sc = smpScale(), dpc = ((c[3] - sc.root) % 12 + 12) % 12, sh = 0;
@@ -3482,7 +3458,7 @@ function smpCurSh(){   // いま鳴っている小節の和音に合わせたず
 }
 function smpAudition(k, x, y){   // 置いたとき・タップしたとき・ドラッグで重ねたときの試し鳴らし
   var a = AC; if (!a || !SET.bgm || k === 'src' || k === 'wire') return;
-  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), smpCurSh(), smpCurChord());   // OFF の装置でも試し鳴らしは鳴る
+  smpSound(a, {k:k, x:x, y:y}, a.currentTime + .01, STEPdur(), smpCurSh());   // OFF の装置でも試し鳴らしは鳴る
   G.bn[x + ',' + y] = 1;
 }
 function startSampler(){
