@@ -1494,8 +1494,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.7';
+var VERSION = '0.12.8';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.8', t:['⚡ 電球の光がたくさん出る場面（デモのミニマルなど）で画面がカクカクしていたのを直しました。光の帯の描き方を軽くして、見た目はそのままです（ステージの画面も同じく軽くなります）']},
   {d:'2026-12-07', v:'0.12.7', t:['🎬 デモ演奏の4曲（1 ライブ・2 宇宙チル・3 ダンス・4 ミニマル）を、DEMO ボタンのメニューから選んで始められるようにしました','デモの再生中は、下の「戻る」「進む」が「⏮ 前の曲」「⏭ 次の曲」になります（次の小節の頭で切りかわる。⏮ は曲の途中なら、その曲の頭へ）','デモを止めても、次の「演奏だけ」は止めた曲から始まります（メニューに「続きから」と出ます）']},
   {d:'2026-12-07', v:'0.12.6', t:['🎬 デモ演奏は、曲ごとに最後まで演奏して終わるようにしました。次の曲のためのセットやテンポの切りかえを、前の曲の終わりでしなくなりました。次の曲は、その曲のセット・テンポで1拍目から始まります（アレンジは曲の頭でパネルを開いてセットを見せます）','デモの LAPIS のアレンジで、ハイハットが入らなくなっていたのを直しました']},
   {d:'2026-12-07', v:'0.12.5', t:['SAMPLER の下の列の2ページ目で、TEMPO と SWING のつまみが少し重なっていたのを直しました（列がせまい画面では、つまみが少し小さくなってすき間を空けます）']},
@@ -3038,9 +3039,7 @@ function draw(now, dt){
     c.beginPath(); c.arc(x*s+s/2, y*s+s/2, s*.11, 0, 7); c.fillStyle = pw[B.wire[y][x]] ? '#fff1b8' : '#7b818a'; c.fill(); }
   // 光: 角のないやわらかい光の帯(断面も長さ方向もぼかす)
   if (S){
-    if (!LB) LB = document.createElement('canvas');
-    if (LB.width !== cv.width || LB.height !== cv.height){ LB.width = cv.width; LB.height = cv.height; }
-    var lc = LB.getContext('2d'), tw = 1 + .06*Math.sin(T*3.1);
+    var tw = 1 + .06*Math.sin(T*3.1);
     S.rays.forEach(function(r){ drawBeam(c, r, BW, BH, s, tw, 1); });
     // 風
     c.save(); c.lineCap = 'round';
@@ -3126,30 +3125,40 @@ function draw(now, dt){
   }
 }
 
+// 光の帯。前は1本ごとに盤と同じ大きさの下書きキャンバスへ描いて重ねていたため、光が多い曲(デモのミニマルなど)で絵が追いつかなかった。
+// いまは「長さ・当たり・明るさ」ごとに帯の絵を1回だけ小さく作って取っておき、向きに回して置くだけ
+var BEAMC = {}, BEAMN = 0, BEAMK = 0;
+function beamSprite(n, hit, tw, s){
+  var key = n + (hit ? 'h' : 'm') + tw, sp;
+  if (BEAMK !== s * DPR){ BEAMC = {}; BEAMN = 0; BEAMK = s * DPR; }   // マスの大きさが変わったら作り直す
+  if ((sp = BEAMC[key])) return sp;
+  if (BEAMN > 400){ BEAMC = {}; BEAMN = 0; }
+  var len = (n + .5) * s, hw = s*.34, W = len + s*.2, sc = DPR;
+  sp = document.createElement('canvas'); sp.width = Math.max(1, Math.ceil(W*sc)); sp.height = Math.max(1, Math.ceil(hw*2*sc));
+  var lc = sp.getContext('2d'); lc.setTransform(sc, 0, 0, sc, 0, hw*sc);
+  var g = lc.createLinearGradient(0, -hw, 0, hw);
+  g.addColorStop(0, 'rgba(255,214,110,0)'); g.addColorStop(.3, 'rgba(255,214,110,.16)');
+  g.addColorStop(.44, 'rgba(255,232,160,.5)'); g.addColorStop(.5, 'rgba(255,250,225,.85)');
+  g.addColorStop(.56, 'rgba(255,232,160,.5)'); g.addColorStop(.7, 'rgba(255,214,110,.16)'); g.addColorStop(1, 'rgba(255,214,110,0)');
+  lc.fillStyle = g; lc.fillRect(0, -hw, W, hw*2);
+  // 長さ方向: 電球のところは光にとけこみ、何にも当たらない光は先へいくほど消える
+  lc.globalCompositeOperation = 'destination-in';
+  var m = lc.createLinearGradient(0, 0, len, 0), f = Math.min(.9, s*1.6/len);
+  m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(Math.min(.45, s*.45/len), 'rgba(0,0,0,' + (.85*tw) + ')');
+  if (hit){ m.addColorStop(Math.max(.5, 1 - s*.3/len), 'rgba(0,0,0,' + (.8*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,.35)'); }
+  else { m.addColorStop(Math.max(.46, 1 - f), 'rgba(0,0,0,' + (.7*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,0)'); }
+  lc.fillStyle = m; lc.fillRect(0, -hw, W, hw*2);
+  BEAMC[key] = sp; BEAMN++; return sp;
+}
 function drawBeam(c, r, BW, BH, s, tw, al){
-  if (!LB) LB = document.createElement('canvas');
-  var lc = LB.getContext('2d');
-  if (tw == null) tw = 1;
-      var len = (r.n + .5) * s, x0 = r.x*s+s/2, y0 = r.y*s+s/2, hw = s*.34;
-      lc.setTransform(DPR,0,0,DPR,0,0); lc.clearRect(0, 0, BW, BH);
-      lc.translate(OFF + x0, OFF + y0); lc.rotate(Math.atan2(r.dy, r.dx));
-      var g = lc.createLinearGradient(0, -hw, 0, hw);
-      g.addColorStop(0, 'rgba(255,214,110,0)'); g.addColorStop(.3, 'rgba(255,214,110,.16)');
-      g.addColorStop(.44, 'rgba(255,232,160,.5)'); g.addColorStop(.5, 'rgba(255,250,225,.85)');
-      g.addColorStop(.56, 'rgba(255,232,160,.5)'); g.addColorStop(.7, 'rgba(255,214,110,.16)'); g.addColorStop(1, 'rgba(255,214,110,0)');
-      lc.fillStyle = g; lc.fillRect(0, -hw, len + s*.2, hw*2);
-      // 長さ方向: 電球のところは光にとけこみ、何にも当たらない光は先へいくほど消える
-      lc.globalCompositeOperation = 'destination-in';
-      var m = lc.createLinearGradient(0, 0, len, 0), f = Math.min(.9, s*1.6/len);
-      m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(Math.min(.45, s*.45/len), 'rgba(0,0,0,' + (.85*tw) + ')');
-      if (r.hit){ m.addColorStop(Math.max(.5, 1 - s*.3/len), 'rgba(0,0,0,' + (.8*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,.35)'); }
-      else { m.addColorStop(Math.max(.46, 1 - f), 'rgba(0,0,0,' + (.7*tw) + ')'); m.addColorStop(1, 'rgba(0,0,0,0)'); }
-      lc.fillStyle = m; lc.fillRect(0, -hw, len + s*.2, hw*2);
-      lc.globalCompositeOperation = 'source-over';
-      c.save(); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = al; c.drawImage(LB, 0, 0); c.restore();
-      // 当たったところに、ふわっと光だまり
-      if (r.hit){ c.save(); c.globalCompositeOperation = 'lighter';
-        glow(c, x0 + r.dx*(len - s*.05), y0 + r.dy*(len - s*.05), s*.42, 'rgba(255,226,140,A)', .32*tw*al); c.restore(); }
+  if (!(al > .003)) return;
+  tw = tw == null ? 1 : Math.round(tw * 50) / 50;
+  var len = (r.n + .5) * s, x0 = r.x*s+s/2, y0 = r.y*s+s/2, hw = s*.34, sp = beamSprite(r.n, !!r.hit, tw, s);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = al; c.translate(x0, y0); c.rotate(Math.atan2(r.dy, r.dx));
+  c.drawImage(sp, 0, -hw, sp.width / DPR, sp.height / DPR); c.restore();
+  // 当たったところに、ふわっと光だまり
+  if (r.hit){ c.save(); c.globalCompositeOperation = 'lighter';
+    glow(c, x0 + r.dx*(len - s*.05), y0 + r.dy*(len - s*.05), s*.42, 'rgba(255,226,140,A)', .32*tw*al); c.restore(); }
 }
 function drawPad(c, x, y, s, o){
   var p = Math.max(2, s*.055), w = s - p*2, r = s*.16;
@@ -3608,8 +3617,6 @@ function drawSmp(now, dt){
       c.beginPath(); c.arc(px, py, s*.13, 0, 7); c.fillStyle = 'rgba(255,250,225,' + a.toFixed(3) + ')'; c.fill(); });
     c.restore(); }
   // 光
-  if (!LB) LB = document.createElement('canvas');
-  if (LB.width !== cv.width || LB.height !== cv.height){ LB.width = cv.width; LB.height = cv.height; }
   G.rays.forEach(function(x){ drawBeam(c, x.r, BW, BH, s, 1, Math.max(0, 1 - (now - x.t) / 420)); });
   // 風
   if (ev){ c.save(); c.lineCap = 'round';
