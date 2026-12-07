@@ -273,11 +273,14 @@ button:active{transform:scale(.95)}
 #card .hd{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin-bottom:4px}
 #card .hd canvas{width:34px;height:34px}
 #card p{margin:0;font-size:15.5px;line-height:1.5}
-#hand{position:fixed;left:0;top:0;z-index:42;pointer-events:none;width:40px;height:64px;display:none;filter:drop-shadow(0 0 5px rgba(246,211,101,.75)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+#hand{position:fixed;left:0;top:0;z-index:42;pointer-events:none;width:40px;height:50px;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #hand svg{display:block;overflow:visible}
-#hand .rg{opacity:0;transition:opacity .08s}
-#hand.pr{filter:drop-shadow(0 0 9px rgba(246,211,101,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-#hand.pr .rg{opacity:1}
+#hand .ar{transform-origin:0 0;transition:transform .06s}
+#hand.pr .ar{transform:scale(.92)}
+#hand .r1{opacity:.45}
+#hand .r2{opacity:0}
+#hand.pr .r1{opacity:0}
+#hand.pr .r2{opacity:.9}
 
 /* sheets */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
@@ -382,7 +385,7 @@ button:active{transform:scale(.95)}
 
 <canvas id="ghost"></canvas>
 <div id="card"><div class="hd"><canvas id="cardIco" width="68" height="68"></canvas><span id="cardName"></span></div><p id="cardTx"></p></div>
-<div id="hand"><svg width="40" height="64" viewBox="-20 -24 40 64"><defs><linearGradient id="hndG" x1="0" y1="-17" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#f2c14e" stop-opacity=".85"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></linearGradient></defs><g transform="rotate(-6.9)"><path d="M-9 40V-6Q-9-17 0-17Q9-17 9-6V40Z" fill="url(#hndG)"/><path d="M-9 30V-6Q-9-17 0-17Q9-17 9-6V30" fill="none" stroke="rgba(255,246,210,.95)" stroke-width="2"/><rect x="-5" y="-14" width="10" height="9" rx="3" fill="rgba(255,255,255,.55)"/></g><circle class="rg" cx="-2" cy="-17" r="13" fill="none" stroke="rgba(255,236,170,.85)" stroke-width="2"/></svg></div>
+<div id="hand"><svg width="40" height="50" viewBox="-14 -14 40 50"><circle class="r1" r="8" fill="none" stroke="rgb(255,236,170)" stroke-width="2"/><circle class="r2" r="12" fill="none" stroke="rgb(255,236,170)" stroke-width="2"/><path class="ar" d="M0 0L0 26L7 20L12 31L17 29L12 18L21 18Z" fill="#f6d365" stroke="#2a2410" stroke-width="2" stroke-linejoin="round"/></svg></div>
 
 <!-- SETTINGS -->
 <div class="ov" id="setOv"><div class="sheet">
@@ -451,7 +454,7 @@ button:active{transform:scale(.95)}
   <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサーは、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、光る指が動いて見せる）。録音は4つまで</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、矢印が動いて見せる）。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ デモ演奏を見る</button>
   <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>液晶か FX をタップ ＝ 下の列がライブ用に<small>パターン1〜4（鳴らしているときは次の小節から切りかわる）と TONE・LO-FI・PUMP。▸ か横にすべらせて2ページ目：TEMPO・SWING・SCALE・CHORD・BEAT・BASS・DEMO。盤は隠れないので、見ながら装置の ON/OFF とつまみを動かせる（このときは盤の装置は動かない）。FX ⋯ で SONG・KIT・TAKE。</small></p></div>
   <div class="ex" style="border:none"><div class="pair" style="font-size:22px">🎵</div><p>SONG・CHORD・BEAT<small>SONG で曲のキーと和音の進み方が変わり、曲ごとの音（SCAN はエレピの和音、KROPKI はオルゴールとブラシ、LAPIS は遠いパッド、TOWER は 3-3-2 の和音、PHOTON は鐘のつつき、D.CHAIN は低い持続音と鐘）がうしろで小さく鳴る。CHORD ON で、曲の和音の進行に合わせて音の高さがついていく（液晶に和音の名前）。BEAT ON で曲のビートとベースを重ねる</small></p></div>
@@ -1481,8 +1484,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.1';
+var VERSION = '0.12.2';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.12.2', t:['☝ 指の絵を、琥珀色の矢印に変えました。押すと矢印の先の輪が大きく光ります（ステージのお手本・デモ演奏・録音の再生）']},
   {d:'2026-12-07', v:'0.12.1', t:['☝ 指の絵を、液晶と同じ琥珀色に光る指先に変えました（ステージのお手本・デモ演奏・録音の再生）','🎬 録音した演奏（TAKE）を再生すると、どこをさわったかを指が動いて見せます。置く＝トレイから運ぶ、動かす＝盤の上ですべらせる、外す＝トレイへもどす、電線＝✎ を押してなぞる、パターン＝切りかわる小節の前に PAT を押す、つまみ＝回している間は指をのせたまま、ON/OFF・ダブルタップ＝そこをタップ','録音は、盤・つまみ・設定の変化だけを記録していて、指の動きはそこから組み立てています（記録の大きさはそのまま）。この版からはパターンの番号も記録します']},
   {d:'2026-12-07', v:'0.12.0', t:['🎛 デモ演奏を5部構成にしました。1周目は使い方（64小節、曲の速さはそのままで1つずつゆっくり、字幕つき。下の列の切りかえ・ページの切りかえも指で見せます）。2周目からは字幕なしで指だけの演奏と短いコメント：同じ盤でライブ → LO-FI チル → ダンス → ミニマルと、同じ盤のままアレンジを変えていき、そのあとは2周目からくり返します','2周目からは、装置を置くときもテキパキ運んで、途中で音を鳴らしません','使い方を最後まで見たあとは、DEMO ボタンは2周目から始まります（遊び方の「デモ演奏を見る」は、いつも使い方から）']},
   {d:'2026-12-07', v:'0.11.6', t:['🎛 SAMPLER で装置をドラッグしているとき、通りすぎたマスでは鳴らさず、指を止めたマスの音だけ鳴るようにしました（0.14秒止めると鳴る）。すっと動かせば静かに、止めれば試し聞きできます','デモ演奏で電球を置く場面では、下の列を装置の列に切りかえ、トレイから電球をドラッグして運び、途中で指を止めて音を探してから置くまでを見せるようにしました']},
@@ -3980,8 +3984,8 @@ function smpLocked(){ if (G && G.smp && (PLAY.on || PLAY.arm >= 0)){ lcdNote('TA
 /* ---------- 指のお手本(チュートリアル面) ---------- */
 var guideT = 0;
 function hideHand(){ $('hand').style.display = 'none'; }
-// 指(光る指先)を出す: 指先が (x, y) に来る。pr=押している(少し下がって光が強く、指先に輪)
-function handAt(x, y, pr, op){ var h = $('hand'); h.style.display = 'block'; h.style.opacity = op == null ? 1 : op; h.classList.toggle('pr', !!pr); h.style.transform = 'translate(' + (x - 18) + 'px,' + (y - 7 + (pr ? 3 : 0)) + 'px)'; }
+// 指(琥珀の矢印)を出す: 矢印の先が (x, y) に来る。pr=押している(矢印が少し縮み、先の輪が大きく明るく)
+function handAt(x, y, pr, op){ var h = $('hand'); h.style.display = 'block'; h.style.opacity = op == null ? 1 : op; h.classList.toggle('pr', !!pr); h.style.transform = 'translate(' + (x - 14) + 'px,' + (y - 14) + 'px)'; }
 function slotRect(k){ var sl = $('tray').querySelector('.slot[data-k="' + k + '"]'); return sl ? sl.getBoundingClientRect() : null; }
 function cellPt(x, y){ var r = $('board').getBoundingClientRect(); return [r.left + OFF + x*CS + CS/2, r.top + OFF + y*CS + CS/2]; }
 function updateGuide(now){
