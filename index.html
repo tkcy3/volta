@@ -1475,8 +1475,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.11.4';
+var VERSION = '0.11.5';
 var UPDATES = [
+  {d:'2026-12-07', v:'0.11.5', t:['クリアの瞬間がはっきりわかるようにしました。つながったら次の拍で、シンバルと「ドン」と一緒にお祝いのビート（4つ打ち・16分のハイハット・クラップ）に変わり、次の小節から曲が1音上に転調して、メロディにハモりが付きます。お祝いの間は、拍ごとに盤が光ってゴールから光の輪が広がります']},
   {d:'2026-12-07', v:'0.11.4', t:['🎛 SAMPLER で装置をドラッグしている間、重なったマスの音が鳴るようにしました。ドラッグしながら音を探して、いい所で指をはなせます（CHORD ON のときは、いまの和音に合わせた高さで鳴ります）']},
   {d:'2026-12-07', v:'0.11.3', t:['🎛 SAMPLER の下の列を2ページにしました（▸ か横にすべらせる）。2ページ目に TEMPO・SWING・SCALE・CHORD・BEAT・BASS・DEMO。デモ演奏では、いま使っているつまみやボタンのページに自動で切りかわって光るので、どこを触っているかが全部見えます','デモ演奏は止めるまでくり返すようにしました','はじめて SAMPLER に入ると、そのままデモ演奏が始まります。2回目からは盤の下に「▶ デモ演奏を見る」が出ます（3回見るまで）。タイトルの SAMPLER ボタンには、入るまで NEW が付きます']},
   {d:'2026-12-07', v:'0.11.2', t:['🎛 デモ演奏を作り直しました（32小節）。すっきりした音から始めて、ON/OFF・電源の間隔・TONE・CHORD・PUMP・SWING・鳴らしたまま置く・SCALE MIN・LO-FI・BEAT・扇風機の向きと、機能を1つずつ足していきます。いま何を見せているかは、盤の上の字幕でわかります']},
@@ -1819,7 +1820,7 @@ function useSong(i){ SONG = SONGS[i]; CB = SONG.CB; MEL = SONG.MEL; SONG.len = M
 function SHALO(){ return !SET.bgmOld; }   // 曲: しゃろう風(はじめ) / 元の曲(設定で選べる。ほかのゲームと同じ)
 function chordAt(bar, q){ var r = CB[bar][0][1]; CB[bar].forEach(function(x){ if (x[0] <= q) r = x[1]; }); return r; }
 useSong(SET.song);
-var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[], sim:[], pat:[], want:SET.song};
+var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[], sim:[], pat:[], want:SET.song, beats:[]};
 ORDER.forEach(function(k){ BGM.lv[k] = 0; });
 for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
@@ -1828,6 +1829,7 @@ function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValu
 var VMUL = 1;   // いま鳴らす音の大きさの倍率(サンプラーの曲の「らしさ」の層を小さく鳴らすため)
 function bnote(a, m, t, dur, type, vol, opt){
   vol *= VMUL; opt = opt || {}; if (vol < .004 || !SET.bgm) return;
+  if (BGM.festK && !opt.drum) m += 2;   // クリアのお祝い: 全音上に転調
   var kt = KIT, hz = opt.hz, sl = opt.slide, end;
   if (opt.drum){ if (sl && kt.kHz){ hz *= kt.kHz; sl *= kt.kHz; dur *= kt.kLen; } }
   else if (opt.ep){ vFM(a, mtof(m), t, 1, 1.1, .04, .7, vol, Math.max(.4, dur), BMEL); return; }   // エレピ(FM)
@@ -1915,9 +1917,10 @@ function bgmStep(a, i, t){
   var SM = !!(G && G.smp && $('game').classList.contains('on')), BT = !SM || SMP.beat;   // サンプラー中は、曲のビートは BEAT ON のときだけ
   var pl = SM ? {} : placedKinds(), live = SM ? {} : liveKinds(), np = Object.keys(live).length, hot = np > 0 || BGM.clear > 0;
   var cyc = hot ? 1 : Math.floor(j / SONG.len) % CYCLES;
-  if (BGM.clear > 0){ BGM.clear--; if (!BGM.clear){ BGM.fest = 0; bgmLift(t); } }
-  var festIn = false;
-  if (BGM.clear > 0 && !BGM.fest && q === 0){ BGM.fest = 1; festIn = true; }   // お祝いの展開は次の小節の頭から(曲は止めない)
+  if (BGM.clear > 0){ BGM.clear--; if (!BGM.clear){ BGM.fest = 0; BGM.festK = 0; bgmLift(t); } }
+  var festIn = false, keyIn = false;
+  if (BGM.clear > 0 && !BGM.fest && q % 4 === 0){ BGM.fest = 1; festIn = true; }   // お祝い: 次の拍からビートが変わり(曲は止めない)、
+  if (BGM.fest && !BGM.festK && q === 0){ BGM.festK = 1; keyIn = true; }          // 次の小節の頭から 1音(全音)上に転調する
   BGM.sim.push(t); if (BGM.sim.length > 64) BGM.sim.shift();
   BGM.pat[q] = 0;
   // 楽器の大きさ: 置いたら0.7(すぐ鳴る)、動いたら0.85、クリア後は全部1.0(クリアの前は少し余裕を残しておき、お祝いで開ける)
@@ -1972,14 +1975,18 @@ function bgmStep(a, i, t){
     if (m > 0 && cyc !== 3) bnote(a, m + 12, t + S, S*.5, 'p25', .09*v);
   }
   // お祝いの展開: 4つ打ち・裏のオープンハット・2拍4拍のクラップ・メロディを1オクターブ上に・きらきらの裏メロ・4小節ごとのシンバル
-  if (BGM.clear > 0 && !BGM.fest && q >= 12 && !SM){ bnoise(a, t, .07, 1800, .12 + (q - 12) * .05); bnote(a, 0, t, .09, 'triangle', .16 + (q - 12) * .04, {hz:200 - (q - 12) * 25, slide:110, drum:true}); }   // 小節の最後: 次の小節へ入るフィル
   if (BGM.fest && !SM){
-    if (q === 0 && (festIn || bar % 4 === 0)){ bnoise(a, t, 1.4, 6000, .2, true); bnoise(a, t, .35, 3000, .08); }
+    if (festIn || keyIn || (q === 0 && bar % 4 === 0)){ bnoise(a, t, 1.6, 6000, .24, true); bnoise(a, t, .4, 3000, .1); }   // シンバル
+    if (festIn) bnote(a, 0, t, .9, 'sine', .5, {hz:70, slide:38, drum:true});   // 入った瞬間のドン
+    if (q % 4 === 0) BGM.beats.push(t);   // 画面の拍の光
+    if (q % 2 === 1) bnoise(a, t, .02, 9000, .06, true);   // 16分のハイハット
     if (q % 4 === 0 && !kk){ if (sh) bnote(a, 0, t, .28, 'sine', .45, {hz:105, slide:46, drum:true}); else bnote(a, 0, t, .11, 'triangle', .6, {hz:mtof(52), slide:38, drum:true});
       if (PUMP && K.pump > .01){ var dp2 = .9 * Math.pow(K.pump, .6); PUMP.gain.setValueAtTime(1 - dp2, t); PUMP.gain.setTargetAtTime(1, t + .012, S * .9); } }
     if (q % 4 === 2) bnoise(a, t, .14, 7500, .11, true);
     if (q === 4 || q === 12){ bnoise(a, t, .02, 1500, .22); bnoise(a, t + .012, .02, 1500, .18); bnoise(a, t + .024, .08, 1300, .22); }
-    if (m > 0 && cyc !== 3) bnote(a, m + 12, t, S * bhold(MEL[bar], q) * .5, 'p25', .16, {blip:true});
+    if (m > 0 && cyc !== 3){ var dd = S * bhold(MEL[bar], q) * .5; bnote(a, m + 12, t, dd, 'p25', .16, {blip:true});
+      var hm = null; [c[0], c[1], c[2]].forEach(function(n){ for (var o=-24;o<=36;o+=12){ var x = n + o; if (x > m + 12 && x <= m + 17 && (hm === null || x < hm)) hm = x; } });   // メロディの上に和音の音でハモる
+      if (hm !== null) bnote(a, hm, t, dd, 'p25', .09, {blip:true}); }
     if (q % 2 === 1) bnote(a, c[(q >> 1) % 3] + 24, t, S * .5, 'p25', .06, {role:'spark'});
   }
   if (SM) smpStep(a, i, t, q, bar, S);
@@ -2851,7 +2858,7 @@ function stopRun(silent){
   if (!G || !G.running) return;
   if (G.smp){ if (REC.on) smpRecEnd(BGM.step - REC.i0); REC.arm = false; REC.on = false; if (PLAY.on) smpPlayEnd(); PLAY.arm = -1; G.patQ = null; G.uiDirty = 1; G.lcdSt = null; }
   G.running = false; G.S = null; G.sv = null; setRun(false);
-  if (BGM.clear){ BGM.clear = 0; BGM.fest = 0; bgmLift(AC ? AC.currentTime : 0); }   // クリア後の「全部の楽器」は、止めたら(もう一度・次へ・タイトルへ)終わり。次の面に前の面の楽器を持ちこまない
+  if (BGM.clear){ BGM.clear = 0; BGM.fest = 0; BGM.festK = 0; BGM.beats = []; bgmLift(AC ? AC.currentTime : 0); }   // クリア後の「全部の楽器」は、止めたら(もう一度・次へ・タイトルへ)終わり。次の面に前の面の楽器を持ちこまない
   if (!silent) SFX.stop();
   $('msg').classList.remove('on');
 }
@@ -2878,7 +2885,8 @@ function tick(){
     SV.clr[G.st.id] = SV.clr[G.st.id] || Date.now(); save();
     var got = checkAch(true);
     shareClear(first); refreshA2H();
-    setTimeout(function(){ BGM.clear = 256; BGM.fest = 0; bgmLift(AC ? AC.currentTime : 0); if (G && G.won && G.running) showWin(first, got); }, 650);
+    BGM.clear = 256; BGM.fest = 0; BGM.festK = 0; BGM.beats = []; bgmLift(AC ? AC.currentTime : 0);   // 曲はすぐ次の拍から変わる
+    setTimeout(function(){ if (G && G.won && G.running) showWin(first, got); }, 650);
   }
 }
 function showWin(first, got){
@@ -3054,12 +3062,20 @@ function draw(now, dt){
       c.beginPath(); c.arc(qx*s+s/2 - r*.35, qy*s+s/2, r*.75, 0, 7); c.arc(qx*s+s/2 + r*.35, qy*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
     });
   }
-  // クリアの光
+  // クリアの光: ゴールから輪、お祝いの間は拍ごとに盤全体が光り、ゴールから輪が広がる
   if (G.won && G.wonAt){
     var e = (now - G.wonAt) / 1000, tx = B.tgt[0]*s+s/2, ty = B.tgt[1]*s+s/2;
     if (e < 1.2){ c.save(); c.globalCompositeOperation = 'lighter';
       c.strokeStyle = 'rgba(255,228,138,' + (1 - e/1.2)*.8 + ')'; c.lineWidth = s*.08;
       c.beginPath(); c.arc(tx, ty, s*(.4 + e*2.2), 0, 7); c.stroke(); c.restore(); }
+    if (BGM.fest && AC){
+      var an = aNow(); while (BGM.beats.length > 1 && BGM.beats[1] <= an) BGM.beats.shift();
+      var bt = BGM.beats[0], be = bt != null && an >= bt ? an - bt : 9;
+      if (be < .6){ var pu = 1 - be / .6; c.save(); c.globalCompositeOperation = 'lighter';
+        c.fillStyle = 'rgba(255,214,110,' + (.1 * pu).toFixed(3) + ')'; c.fillRect(-OFF, -OFF, BW, BH);
+        c.strokeStyle = 'rgba(255,236,160,' + (.7 * pu).toFixed(3) + ')'; c.lineWidth = s*.07;
+        c.beginPath(); c.arc(tx, ty, s*(.5 + be*7), 0, 7); c.stroke(); c.restore(); }
+    }
   }
 }
 
