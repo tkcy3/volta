@@ -1514,8 +1514,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.18';
+var VERSION = '0.12.19';
 var UPDATES = [
+  {d:'2026-12-13', v:'0.12.19', t:['🔋 電気を流していない・さわっていないときは描き直す回数を半分にして、電池の減りと発熱を抑えました（見た目は変わりません）']},
   {d:'2026-12-13', v:'0.12.18', t:['🎼 設定の「曲」（しゃろう風／元の曲）をなくしました。曲はしゃろう風に決めました']},
   {d:'2026-12-13', v:'0.12.17', t:['🎵 BGMの「小・中・大」をなくして、ON／OFFだけにしました（音量はこれまでの「中」。いま小や大にしていた人も「中」で鳴ります）']},
   {d:'2026-12-13', v:'0.12.16', t:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
@@ -2984,7 +2985,8 @@ function showWin(first, got){
 }
 
 /* ---------- 描画 ---------- */
-var lastFrame = performance.now(), LB = null;
+var lastFrame = performance.now(), LB = null, V_SKIP = false, V_DT = 0, V_ACT = 0;
+['pointerdown', 'pointermove', 'pointerup', 'keydown'].forEach(function(k){ addEventListener(k, function(){ V_ACT = performance.now(); }, true); });
 function frame(now){
   requestAnimationFrame(frame);
   var dt = Math.min(.05, (now - lastFrame) / 1000); lastFrame = now;
@@ -2998,7 +3000,10 @@ function frame(now){
     while (now - G.lastTick >= TICK){ G.lastTick += TICK; tick(); if (!G || !G.running) return; }
   }
   bounceTick();
-  draw(now, dt);
+  // 電気が流れていない・さわっていない・演出がないときは、描き直しを30コマ/秒に落とす(見た目は変わらず、電池と発熱を抑える 2026-12-13)
+  var idle = !G.running && !G.smp && !G.won && !drag && !press && now - V_ACT > 1500 && !(G.flash && now - G.flash.t < 300) && !ORDER.some(function(k){ return BNC[k]; });
+  V_DT += dt;
+  if (!(idle && (V_SKIP = !V_SKIP))){ draw(now, V_DT); V_DT = 0; }
   updateGuide(now);
   lcdTick();
 }
