@@ -1515,8 +1515,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.15';
+var VERSION = '0.12.16';
 var UPDATES = [
+  {d:'2026-12-13', v:'0.12.16', t:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
   {d:'2026-12-13', v:'0.12.15', t:['🔊 全体の音（BGMと効果音）を大きくしました。ふつうのスマホゲームと同じくらいの大きさになります（BGMと効果音のバランスはそのまま。音割れしないよう上限をおさえています）']},
   {d:'2026-12-13', v:'0.12.14', t:['🎵 クリアしたときに曲のキーを1音上げるのをやめました。お祝いのビートとハモりはそのままです']},
   {d:'2026-12-07', v:'0.12.13', t:['🎵 0.12.12 で、やかんのリードまで鳴らなくなる場面がありました（デモ1 の18・20小節目など）。やかんのリードは消さず、ぶつかる電球・パネルのほうを鳴らさないようにしました']},
@@ -1881,7 +1882,7 @@ var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[]
 ORDER.forEach(function(k){ BGM.lv[k] = 0; });
 for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-function bgmVol(){ return ([0, .081, .126, .178][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
+function bgmVol(){ return ([0, .063, .126, .178][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
 function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValues(t); BGMG.gain.setTargetAtTime(bgmVol(), t, .25); } }   // 小・中・大（中がほかのゲームの中と同じくらい）
 var VMUL = 1;   // いま鳴らす音の大きさの倍率(サンプラーの曲の「らしさ」の層を小さく鳴らすため)
 function bnote(a, m, t, dur, type, vol, opt){
