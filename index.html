@@ -400,7 +400,6 @@ button:active{transform:scale(.95)}
 <div class="ov" id="setOv"><div class="sheet">
   <h2>⚙ 設定</h2>
   <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="2">ON</button><button data-v="0">OFF</button></div></div>
-  <div class="row">曲<div class="seg" data-k="bgmOld"><button data-v="0">しゃろう風</button><button data-v="1">元の曲</button></div></div>
   <div class="row">効果音<div class="seg" data-k="se"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">振動<div class="seg" data-k="vib"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row"><span>プレイ記録を送る<br><button class="plain" id="csInfo" style="font-size:14px;padding:2px 0">送信内容について ›</button></span><div class="seg" data-k="share"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -1515,8 +1514,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.17';
+var VERSION = '0.12.18';
 var UPDATES = [
+  {d:'2026-12-13', v:'0.12.18', t:['🎼 設定の「曲」（しゃろう風／元の曲）をなくしました。曲はしゃろう風に決めました']},
   {d:'2026-12-13', v:'0.12.17', t:['🎵 BGMの「小・中・大」をなくして、ON／OFFだけにしました（音量はこれまでの「中」。いま小や大にしていた人も「中」で鳴ります）']},
   {d:'2026-12-13', v:'0.12.16', t:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
   {d:'2026-12-13', v:'0.12.15', t:['🔊 全体の音（BGMと効果音）を大きくしました。ふつうのスマホゲームと同じくらいの大きさになります（BGMと効果音のバランスはそのまま。音割れしないよう上限をおさえています）']},
@@ -1582,7 +1582,7 @@ function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(
 var SV = lsGet(SAVE_KEY, {clr:{}, wip:{}, flip:{}});
 SV.clr = SV.clr || {}; SV.wip = SV.wip || {}; SV.flip = SV.flip || {}; SV.ins = SV.ins || {};
 var SET = lsGet(SET_KEY, {se:1, vib:1, bgm:2});
-SET.bgmOld = SET.bgmOld ? 1 : 0;
+SET.bgmOld = 0;   /* 曲はしゃろう風に固定(2026-12-13 曲の切りかえをなくした) */
 if (SET.bgm == null) SET.bgm = 2; if (SET.bgm) SET.bgm = 2;   // BGMは ON/OFF だけ(2026-12-13 小・大をなくした)
 var wiping = false;
 function save(){ if (!wiping) lsSet(SAVE_KEY, SV); }
