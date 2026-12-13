@@ -399,7 +399,7 @@ button:active{transform:scale(.95)}
 <!-- SETTINGS -->
 <div class="ov" id="setOv"><div class="sheet">
   <h2>⚙ 設定</h2>
-  <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="0">OFF</button><button data-v="1">小</button><button data-v="2">中</button><button data-v="3">大</button></div></div>
+  <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="2">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">曲<div class="seg" data-k="bgmOld"><button data-v="0">しゃろう風</button><button data-v="1">元の曲</button></div></div>
   <div class="row">効果音<div class="seg" data-k="se"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">振動<div class="seg" data-k="vib"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -1515,8 +1515,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.12.16';
+var VERSION = '0.12.17';
 var UPDATES = [
+  {d:'2026-12-13', v:'0.12.17', t:['🎵 BGMの「小・中・大」をなくして、ON／OFFだけにしました（音量はこれまでの「中」。いま小や大にしていた人も「中」で鳴ります）']},
   {d:'2026-12-13', v:'0.12.16', t:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
   {d:'2026-12-13', v:'0.12.15', t:['🔊 全体の音（BGMと効果音）を大きくしました。ふつうのスマホゲームと同じくらいの大きさになります（BGMと効果音のバランスはそのまま。音割れしないよう上限をおさえています）']},
   {d:'2026-12-13', v:'0.12.14', t:['🎵 クリアしたときに曲のキーを1音上げるのをやめました。お祝いのビートとハモりはそのままです']},
@@ -1582,7 +1583,7 @@ var SV = lsGet(SAVE_KEY, {clr:{}, wip:{}, flip:{}});
 SV.clr = SV.clr || {}; SV.wip = SV.wip || {}; SV.flip = SV.flip || {}; SV.ins = SV.ins || {};
 var SET = lsGet(SET_KEY, {se:1, vib:1, bgm:2});
 SET.bgmOld = SET.bgmOld ? 1 : 0;
-if (SET.bgm == null) SET.bgm = 2;
+if (SET.bgm == null) SET.bgm = 2; if (SET.bgm) SET.bgm = 2;   // BGMは ON/OFF だけ(2026-12-13 小・大をなくした)
 var wiping = false;
 function save(){ if (!wiping) lsSet(SAVE_KEY, SV); }
 function saveSet(){ if (wiping) return; var b = typeof PLAY !== 'undefined' && PLAY.on && PLAY.back;
@@ -1882,8 +1883,8 @@ var CYCLES = 6, BGM = {timer:null, step:0, next:0, clear:0, lv:{}, q:[], hits:[]
 ORDER.forEach(function(k){ BGM.lv[k] = 0; });
 for (var pi=0; pi<16; pi++) BGM.pat.push(0);
 function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-function bgmVol(){ return ([0, .063, .126, .178][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
-function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValues(t); BGMG.gain.setTargetAtTime(bgmVol(), t, .25); } }   // 小・中・大（中がほかのゲームの中と同じくらい）
+function bgmVol(){ return ([0, .126, .126, .126][SET.bgm] || 0) * (BGM.clear > 0 ? 1.22 : 1); }   // クリア後のお祝いの間だけ少し大きく(+1.7dB)
+function bgmLift(t){ if (AC && BGMG && BGM.timer){ BGMG.gain.cancelScheduledValues(t); BGMG.gain.setTargetAtTime(bgmVol(), t, .25); } }   // BGMは ON/OFF だけ（音量はかつての「中」）
 var VMUL = 1;   // いま鳴らす音の大きさの倍率(サンプラーの曲の「らしさ」の層を小さく鳴らすため)
 function bnote(a, m, t, dur, type, vol, opt){
   vol *= VMUL; opt = opt || {}; if (vol < .004 || !SET.bgm) return;
@@ -2651,7 +2652,7 @@ function bootNext(){ if (TKCS.needAsk()) openConsent(null); }
 
 /* ---------- BGMワンタップ(全ゲーム共通): 設定・遊び方ボタンのすぐ左の♪。押すとBGMだけ消える／もう一度で戻る(音量は覚えておく) ---------- */
 var BGM1 = {on:function(){ return !!SET.bgm; },
-  toggle:function(){ if (SET.bgm){ SET.bgmLast = SET.bgm; SET.bgm = 0; } else SET.bgm = SET.bgmLast || 2; saveSet(); audioReady = true; bgmStart(); syncSet(); },
+  toggle:function(){ if (SET.bgm){ SET.bgmLast = SET.bgm; SET.bgm = 0; } else SET.bgm = 2; saveSet(); audioReady = true; bgmStart(); syncSet(); },
   place:function(mk){ var h = $('hHelp'); h.parentNode.insertBefore(mk('icoBtn'), h); var g = $('gHelp'); g.parentNode.insertBefore(mk('icoBtn'), g); }};
 (function(){
   var NOTE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="sl" d="M3.5 3.5l17 17"/></svg>';
