@@ -856,6 +856,7 @@ var VS = (function(){
    inv: 使える装置  sol: 想定解(確認用)  guide: 指アニメの手順(チュートリアル面だけ)
    id はステージ固有。順番を入れかえたり途中に足してもセーブが壊れないよう、決して使い回さない */
 var STAGES = [
+ /* ===== BANK A ===== */
  {id:'c1s01', map:[
    '.....',
    'aaa..',
@@ -864,7 +865,6 @@ var STAGES = [
    '.....'], src:[0,1], tgt:[4,3],
   inv:{bulb:1, solar:1},
   sol:[{k:'bulb',x:2,y:1},{k:'solar',x:2,y:3}], guide:true},
-
  {id:'c1s02', map:[
    'a....',
    'a....',
@@ -873,7 +873,6 @@ var STAGES = [
    '....b'], src:[0,0], tgt:[4,4],
   inv:{fan:1, mill:1},
   sol:[{k:'fan',x:0,y:2,d:1},{k:'mill',x:4,y:2}], guide:true},
-
  {id:'c1s03', map:[
    '.bbb.',
    '.....',
@@ -883,7 +882,6 @@ var STAGES = [
    'aaa..'], src:[0,5], tgt:[1,0],
   inv:{kettle:1, sensor:1},
   sol:[{k:'kettle',x:2,y:5},{k:'sensor',x:2,y:0}], guide:true},
-
  {id:'c1s04', map:[
    'aaa...',
    '......',
@@ -894,7 +892,6 @@ var STAGES = [
    '....cc'], src:[0,0], tgt:[4,6],
   inv:{bulb:2, solar:2},
   sol:[{k:'bulb',x:2,y:0},{k:'solar',x:2,y:3},{k:'bulb',x:5,y:3},{k:'solar',x:5,y:6}]},
-
  {id:'c1s05', map:[
    'aaaa...',
    '.......',
@@ -905,7 +902,6 @@ var STAGES = [
    '.....cc'], src:[0,0], tgt:[5,6],
   inv:{bulb:1, solar:1, fan:1, mill:1},
   sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:3},{k:'fan',x:3,y:5,d:1},{k:'mill',x:6,y:5}]},
-
  {id:'c1s06', map:[
    '.......',
    '.......',
@@ -917,7 +913,15 @@ var STAGES = [
    'aaa....'], src:[0,7], tgt:[6,2],
   inv:{kettle:1, fan:1, sensor:1},
   sol:[{k:'kettle',x:2,y:7},{k:'fan',x:0,y:2,d:1},{k:'sensor',x:5,y:2}]},
-
+ {id:'c6s01', map:[
+   'aaa....',
+   '.......',
+   '.......',
+   '.......',
+   '.......',
+   '...#.bb'], src:[0,0], tgt:[6,5],
+  inv:{bulb:1, mirror:1, solar:1},
+  sol:[{k:'bulb',x:2,y:0},{k:'mirror',x:5,y:0,d:-1},{k:'solar',x:5,y:5}]},
  {id:'c1s07', map:[
    '......',
    '.....a',
@@ -929,7 +933,6 @@ var STAGES = [
    '..aaaa'], src:[5,7], tgt:[0,4],
   inv:{kettle:1, fan:1, sensor:1},
   sol:[{k:'kettle',x:3,y:7},{k:'fan',x:5,y:2,d:-1},{k:'sensor',x:0,y:2}], flipGuide:true},
-
  {id:'c1s08', map:[
    '.......',
    '....ccc',
@@ -942,7 +945,18 @@ var STAGES = [
    'aaa....'], src:[0,8], tgt:[6,1],
   inv:{kettle:1, fan:1, sensor:1},
   sol:[{k:'kettle',x:1,y:8},{k:'fan',x:0,y:5,d:1},{k:'sensor',x:5,y:1}]},
-
+ {id:'c6s02', map:[
+   'cc.#..',
+   'c.#...',
+   '#bbb.#',
+   'a##...',
+   'a.....',
+   'a#....',
+   '.d....',
+   'dd....'], src:[0,5], tgt:[0,1],
+  inv:{mirror:1, solar:2, bulb:2},
+  sol:[{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:4},{k:'solar',x:1,y:0},{k:'bulb',x:1,y:2}]},
+ /* ===== BANK B ===== */
  {id:'c1s09', map:[
    '.......',
    'dcccc..',
@@ -956,7 +970,6 @@ var STAGES = [
    'aaa....'], src:[0,9], tgt:[0,3],
   inv:{bulb:1, solar:1, kettle:1, sensor:1, fan:1, mill:1},
   sol:[{k:'bulb',x:2,y:9},{k:'solar',x:2,y:5},{k:'kettle',x:4,y:5},{k:'sensor',x:4,y:1},{k:'fan',x:1,y:1,d:-1},{k:'mill',x:0,y:1}]},
-
  {id:'c1s10', map:[
    'aaaa...',
    '.......',
@@ -970,7 +983,15 @@ var STAGES = [
    'ccc....'], src:[0,0], tgt:[1,5],
   inv:{bulb:1, solar:1, fan:1, mill:1, kettle:1, sensor:1},
   sol:[{k:'bulb',x:3,y:0},{k:'solar',x:3,y:4},{k:'fan',x:6,y:8,d:-1},{k:'mill',x:2,y:8},{k:'kettle',x:0,y:9},{k:'sensor',x:0,y:5}]},
-
+ {id:'c6s04', map:[
+   '..aaaa.',
+   '.......',
+   '.......',
+   '.......',
+   '.#.#.#.',
+   'bbbbbbb'], src:[2,0], tgt:[0,5],
+  inv:{faucet:1, wheel:1},
+  sol:[{k:'faucet',x:4,y:0},{k:'wheel',x:4,y:5}]},
  {id:'c2s01', map:[
    'eee...',
    '..dddd',
@@ -983,7 +1004,6 @@ var STAGES = [
   inv:{bulb:1, mill:1, fan:1, kettle:1},
   fixed:[{k:'solar',x:1,y:5},{k:'sensor',x:5,y:1}],
   sol:[{k:'bulb',x:1,y:7},{k:'mill',x:3,y:4},{k:'fan',x:0,y:4,d:1},{k:'kettle',x:5,y:3}]},
-
  {id:'c2s02', map:[
    'a.bbbcc',
    'a..#bc.',
@@ -997,7 +1017,18 @@ var STAGES = [
   inv:{fan:2, sensor:1, kettle:1},
   fixed:[{k:'mill',x:2,y:0}],
   sol:[{k:'fan',x:0,y:0,d:1},{k:'sensor',x:6,y:0},{k:'kettle',x:4,y:1},{k:'fan',x:3,y:0,d:1}]},
-
+ {id:'c6s05', map:[
+   '...bbb.',
+   'ae#b...',
+   'a..b...',
+   'a....#.',
+   'a..#ccc',
+   '..dd#..',
+   '...d...',
+   '.....##',
+   '.......'], src:[0,4], tgt:[2,5],
+  inv:{solar:2, bulb:2, wheel:1, faucet:1, mirror:1},
+  sol:[{k:'solar',x:3,y:2},{k:'bulb',x:0,y:2},{k:'wheel',x:4,y:4},{k:'faucet',x:4,y:0},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:4}]},
  {id:'c2s03', map:[
    '.....d',
    '....dd',
@@ -1010,7 +1041,6 @@ var STAGES = [
   inv:{solar:1, bulb:1, mill:1, fan:1, kettle:1},
   fixed:[{k:'sensor',x:5,y:0}],
   sol:[{k:'solar',x:2,y:4},{k:'bulb',x:2,y:7},{k:'mill',x:4,y:2},{k:'fan',x:2,y:2,d:1},{k:'kettle',x:5,y:3}]},
-
  {id:'c2s04', map:[
    '.......',
    '.....#.',
@@ -1023,7 +1053,18 @@ var STAGES = [
    '..dddd.'], src:[0,4], tgt:[0,6],
   inv:{mill:1, fan:2, sensor:1, kettle:1},
   sol:[{k:'mill',x:4,y:3},{k:'fan',x:0,y:3,d:1},{k:'sensor',x:3,y:5},{k:'kettle',x:4,y:6},{k:'fan',x:6,y:5,d:-1}]},
-
+ {id:'c6s03', map:[
+   '.....#.',
+   '.......',
+   'cccc...',
+   'c.d..#.',
+   '##d....',
+   'bb#..e.',
+   'b....e.',
+   'aa.#.e.',
+   '.....e.'], src:[0,7], tgt:[2,4],
+  inv:{sensor:1, kettle:1, mirror:1, solar:1, bulb:1, mill:1, fan:1},
+  sol:[{k:'sensor',x:1,y:5},{k:'kettle',x:1,y:7},{k:'mirror',x:3,y:6,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:6},{k:'mill',x:2,y:3},{k:'fan',x:0,y:3,d:1}]},
  {id:'c2s05', map:[
    '...#dd',
    '....cc',
@@ -1036,7 +1077,17 @@ var STAGES = [
   inv:{solar:1, bulb:1, fan:1, sensor:1, kettle:1},
   fixed:[{k:'mill',x:4,y:3}],
   sol:[{k:'solar',x:1,y:4},{k:'bulb',x:1,y:7},{k:'fan',x:1,y:3,d:1},{k:'sensor',x:4,y:0},{k:'kettle',x:4,y:2}]},
-
+ /* ===== BANK C ===== */
+ {id:'c6s07', map:[
+   'aa....',
+   '......',
+   '......',
+   '######',
+   '......',
+   '...bbb'], src:[0,0], tgt:[5,5],
+  inv:{bulb:1, solar:1},
+  fixed:[{k:'warp',x:5,y:0},{k:'warp',x:0,y:5}],
+  sol:[{k:'bulb',x:1,y:0},{k:'solar',x:3,y:5}]},
  {id:'c2s06', map:[
    '.e.....',
    '.e#.bcc',
@@ -1050,7 +1101,6 @@ var STAGES = [
   inv:{solar:1, bulb:1, kettle:1, mill:1, fan:1},
   fixed:[{k:'sensor',x:5,y:1}],
   sol:[{k:'solar',x:4,y:1},{k:'bulb',x:4,y:6},{k:'kettle',x:5,y:3},{k:'mill',x:2,y:4},{k:'fan',x:6,y:4,d:-1}]},
-
  {id:'c2s07', map:[
    'c...#..',
    'c......',
@@ -1063,7 +1113,18 @@ var STAGES = [
    'aa.be..'], src:[0,7], tgt:[0,0],
   inv:{mill:1, fan:2, sensor:1, kettle:1},
   sol:[{k:'mill',x:3,y:8},{k:'fan',x:0,y:8,d:1},{k:'sensor',x:0,y:4},{k:'kettle',x:3,y:6},{k:'fan',x:4,y:4,d:-1}]},
-
+ {id:'c6s06', map:[
+   '..#....',
+   '#.bbb#.',
+   'a#.....',
+   'a..#...',
+   'a.#..#.',
+   'a#.....',
+   'a.#.ccc',
+   '...#c.d',
+   '#ee.c.d'], src:[0,6], tgt:[6,7],
+  inv:{mirror:1, solar:1, bulb:1, wheel:2, faucet:2, fan:1},
+  sol:[{k:'mirror',x:2,y:3,d:1},{k:'solar',x:2,y:1},{k:'bulb',x:0,y:3},{k:'wheel',x:4,y:6},{k:'faucet',x:4,y:1},{k:'wheel',x:6,y:8},{k:'faucet',x:5,y:6},{k:'fan',x:4,y:8,d:1}]},
  {id:'c2s08', map:[
    '#...eee',
    '.....fe',
@@ -1076,7 +1137,6 @@ var STAGES = [
    '...#.bb'], src:[0,5], tgt:[3,6],
   inv:{solar:1, bulb:1, sensor:1, kettle:1, mill:1, fan:1},
   sol:[{k:'solar',x:5,y:7},{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:4},{k:'kettle',x:6,y:8},{k:'mill',x:3,y:3},{k:'fan',x:6,y:3,d:-1}]},
-
  {id:'c2s09', map:[
    '.#d.#..',
    '..d....',
@@ -1089,7 +1149,20 @@ var STAGES = [
    '.....#.'], src:[0,4], tgt:[1,7],
   inv:{mill:1, fan:2, sensor:1, kettle:1},
   sol:[{k:'mill',x:5,y:4},{k:'fan',x:2,y:4,d:1},{k:'sensor',x:3,y:5},{k:'kettle',x:5,y:6},{k:'fan',x:6,y:5,d:-1}]},
-
+ {id:'c6s08', map:[
+   '........',
+   '........',
+   '........',
+   'a......#',
+   'a...####',
+   'a####bbb',
+   '#ccc..#b',
+   'd#.#...b',
+   'd#.ee#..',
+   'ddde#...'], src:[0,5], tgt:[0,7],
+  inv:{solar:3, bulb:3, mirror:1},
+  fixed:[{k:'warp',x:3,y:4},{k:'warp',x:5,y:7}],
+  sol:[{k:'solar',x:7,y:7},{k:'bulb',x:0,y:4},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:5},{k:'solar',x:2,y:9},{k:'bulb',x:2,y:6}]},
  {id:'c2s10', map:[
    '.#c....',
    'e#c..d.',
@@ -1102,7 +1175,6 @@ var STAGES = [
    'a......'], src:[0,8], tgt:[5,3],
   inv:{solar:1, bulb:1, sensor:1, kettle:1, mill:1, fan:1},
   sol:[{k:'solar',x:0,y:5},{k:'bulb',x:0,y:7},{k:'sensor',x:2,y:2},{k:'kettle',x:2,y:5},{k:'mill',x:5,y:1},{k:'fan',x:2,y:1,d:1}]},
-
  {id:'c3s01', map:[
    'eddd.#.',
    'e......',
@@ -1117,7 +1189,32 @@ var STAGES = [
   inv:{solar:1, bulb:2, fan:1, kettle:1},
   fixed:[{k:'mill',x:4,y:7},{k:'sensor',x:3,y:0},{k:'solar',x:0,y:0}],
   sol:[{k:'solar',x:6,y:8},{k:'bulb',x:0,y:8},{k:'fan',x:6,y:7,d:-1},{k:'kettle',x:3,y:5},{k:'bulb',x:2,y:0}]},
-
+ {id:'c6s09', map:[
+   'cccc....',
+   '#...#...',
+   '........',
+   '........',
+   '...bbbb.',
+   '........',
+   'dd##...e',
+   '#......e',
+   'aaa.....',
+   '........'], src:[0,8], tgt:[0,6],
+  inv:{sensor:2, kettle:2, wheel:1, faucet:1},
+  fixed:[{k:'warp',x:1,y:7},{k:'warp',x:6,y:9}],
+  sol:[{k:'sensor',x:6,y:4},{k:'kettle',x:1,y:8},{k:'sensor',x:3,y:0},{k:'kettle',x:3,y:4},{k:'wheel',x:1,y:6},{k:'faucet',x:1,y:0}]},
+ /* ===== BANK D ===== */
+ {id:'c7s01', map:[
+   '...#...',
+   'aaa#...',
+   '...#...',
+   '...#bbb',
+   '...#...',
+   '...#...',
+   '...#.cc'], src:[0,1], tgt:[6,6],
+  inv:{tx:1, rx:1, bulb:1},
+  fixed:[{k:'solar',x:5,y:6}],
+  sol:[{k:'tx',x:2,y:1},{k:'rx',x:4,y:3},{k:'bulb',x:5,y:3}]},
  {id:'c3s02', map:[
    '...d..cc',
    '...d#ec.',
@@ -1132,7 +1229,6 @@ var STAGES = [
   inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
   fixed:[{k:'sensor',x:3,y:0}],
   sol:[{k:'sensor',x:1,y:3},{k:'kettle',x:1,y:5},{k:'solar',x:6,y:4},{k:'bulb',x:0,y:4},{k:'kettle',x:6,y:1},{k:'fan',x:7,y:0,d:-1}]},
-
  {id:'c3s03', map:[
    'eeee...',
    '...#.#.',
@@ -1147,7 +1243,19 @@ var STAGES = [
   inv:{solar:1, bulb:2, mill:1, fan:1, sensor:1, kettle:1},
   fixed:[{k:'solar',x:0,y:0}],
   sol:[{k:'solar',x:5,y:8},{k:'bulb',x:0,y:8},{k:'mill',x:4,y:9},{k:'fan',x:6,y:9,d:-1},{k:'sensor',x:3,y:4},{k:'kettle',x:3,y:9},{k:'bulb',x:0,y:4}]},
-
+ {id:'c7s02', map:[
+   '.##.....',
+   '..#..eee',
+   'b.#.....',
+   'b....#..',
+   'b#......',
+   'bb#.....',
+   '#..#cccc',
+   'a#...#..',
+   'a..#..#.',
+   'aa#.#ddd'], src:[0,7], tgt:[5,9],
+  inv:{rx:1, tx:1, mirror:1, solar:1, bulb:1, wheel:1, faucet:1},
+  sol:[{k:'rx',x:1,y:5},{k:'tx',x:0,y:8},{k:'mirror',x:4,y:3,d:-1},{k:'solar',x:4,y:6},{k:'bulb',x:0,y:3},{k:'wheel',x:7,y:9},{k:'faucet',x:7,y:6}]},
  {id:'c3s04', map:[
    '........',
    '........',
@@ -1162,7 +1270,6 @@ var STAGES = [
   inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
   fixed:[{k:'sensor',x:4,y:3}],
   sol:[{k:'sensor',x:3,y:7},{k:'kettle',x:3,y:9},{k:'solar',x:2,y:5},{k:'bulb',x:2,y:7},{k:'kettle',x:3,y:5},{k:'fan',x:2,y:3,d:1}]},
-
  {id:'c3s05', map:[
    '..ff...',
    '......#',
@@ -1177,7 +1284,20 @@ var STAGES = [
   inv:{solar:2, bulb:2, fan:1, sensor:1, kettle:1},
   fixed:[{k:'mill',x:5,y:9}],
   sol:[{k:'solar',x:3,y:7},{k:'bulb',x:0,y:7},{k:'fan',x:3,y:9,d:1},{k:'sensor',x:6,y:4},{k:'kettle',x:6,y:9},{k:'solar',x:0,y:3},{k:'bulb',x:6,y:3}]},
-
+ {id:'c6s10', map:[
+   '.......c',
+   '#.##..#c',
+   'd##....c',
+   'd.#.###c',
+   'd...#...',
+   'd..#....',
+   '##..#.f.',
+   'aa##e..#',
+   'a.#ee...',
+   'abbbbb..'], src:[0,9], tgt:[0,2],
+  inv:{wheel:1, faucet:1, mirror:2, solar:2, bulb:2},
+  fixed:[{k:'warp',x:4,y:2},{k:'warp',x:2,y:5}],
+  sol:[{k:'wheel',x:1,y:9},{k:'faucet',x:1,y:7},{k:'mirror',x:5,y:5,d:1},{k:'mirror',x:7,y:5,d:1},{k:'solar',x:7,y:3},{k:'bulb',x:5,y:9},{k:'solar',x:0,y:5},{k:'bulb',x:7,y:2}]},
  {id:'c3s06', map:[
    'bbbbb...',
    '........',
@@ -1192,7 +1312,6 @@ var STAGES = [
   inv:{sensor:1, kettle:2, solar:1, bulb:1, fan:1},
   fixed:[{k:'sensor',x:7,y:2}],
   sol:[{k:'sensor',x:0,y:0},{k:'kettle',x:0,y:3},{k:'solar',x:2,y:3},{k:'bulb',x:2,y:0},{k:'kettle',x:4,y:3},{k:'fan',x:3,y:2,d:1}]},
-
  {id:'c3s07', map:[
    'ee.ggg.',
    'e.#d...',
@@ -1207,7 +1326,6 @@ var STAGES = [
   inv:{bulb:2, mill:1, fan:1, sensor:1, kettle:1, solar:1},
   fixed:[{k:'solar',x:5,y:8}],
   sol:[{k:'bulb',x:0,y:8},{k:'mill',x:3,y:7},{k:'fan',x:5,y:7,d:-1},{k:'sensor',x:3,y:3},{k:'kettle',x:3,y:6},{k:'solar',x:0,y:2},{k:'bulb',x:3,y:2}]},
-
  {id:'c3s08', map:[
    '.....#..',
    '..fb....',
@@ -1221,7 +1339,16 @@ var STAGES = [
    '.#.ccc..'], src:[0,5], tgt:[6,5],
   inv:{sensor:2, kettle:2, solar:1, bulb:1, fan:1},
   sol:[{k:'sensor',x:1,y:3},{k:'kettle',x:1,y:7},{k:'solar',x:3,y:9},{k:'bulb',x:3,y:3},{k:'sensor',x:7,y:7},{k:'kettle',x:5,y:8},{k:'fan',x:4,y:7,d:1}]},
-
+ /* ===== BANK E ===== */
+ {id:'c7s03', map:[
+   'aaa....',
+   '.......',
+   '.......',
+   '.......',
+   '..bbb..',
+   '..#....'], src:[0,0], tgt:[4,4],
+  inv:{car:1},
+  sol:[{k:'car',x:2,y:0,d:2}]},
  {id:'c3s09', map:[
    '..ddddd',
    'b.c....',
@@ -1235,7 +1362,6 @@ var STAGES = [
    'aaaf...'], src:[0,9], tgt:[4,3],
   inv:{solar:2, bulb:2, mill:1, fan:1, sensor:1, kettle:1},
   sol:[{k:'solar',x:1,y:4},{k:'bulb',x:1,y:9},{k:'mill',x:2,y:3},{k:'fan',x:0,y:3,d:1},{k:'sensor',x:2,y:0},{k:'kettle',x:2,y:2},{k:'solar',x:6,y:3},{k:'bulb',x:6,y:0}]},
-
  {id:'c3s10', map:[
    '..#d.##.',
    '...d.#..',
@@ -1249,7 +1375,20 @@ var STAGES = [
    'aaaa.##.'], src:[0,8], tgt:[3,0],
   inv:{sensor:2, kettle:2, solar:1, bulb:1, fan:1},
   sol:[{k:'sensor',x:1,y:5},{k:'kettle',x:1,y:9},{k:'solar',x:7,y:3},{k:'bulb',x:1,y:3},{k:'sensor',x:3,y:2},{k:'kettle',x:6,y:5},{k:'fan',x:7,y:2,d:-1}]},
-
+ {id:'c7s04', map:[
+   '....eee.',
+   '...#....',
+   '........',
+   '........',
+   '##bbb#..',
+   '..b#....',
+   '##b....c',
+   'aa...##c',
+   'a.#..d.c',
+   'a.#..ddc'], src:[0,9], tgt:[6,9],
+  inv:{mirror:1, bulb:2, car:1, solar:1},
+  fixed:[{k:'solar',x:4,y:4}],
+  sol:[{k:'mirror',x:4,y:7,d:1},{k:'bulb',x:0,y:7},{k:'car',x:2,y:6,d:1},{k:'solar',x:5,y:8},{k:'bulb',x:7,y:8}]},
  {id:'c4s01', map:[
    '.........',
    '...e..gd.',
@@ -1266,7 +1405,6 @@ var STAGES = [
   inv:{fan:3, mill:1, kettle:1, bulb:1},
   fixed:[{k:'mill',x:3,y:8},{k:'sensor',x:7,y:4},{k:'solar',x:3,y:1}],
   sol:[{k:'fan',x:0,y:8,d:1},{k:'mill',x:6,y:6},{k:'fan',x:3,y:6,d:1},{k:'kettle',x:6,y:5},{k:'fan',x:4,y:4,d:1},{k:'bulb',x:7,y:1}]},
-
  {id:'c4s02', map:[
    '.....hhhh',
    'gg.#.#...',
@@ -1283,7 +1421,19 @@ var STAGES = [
   inv:{mill:2, fan:3, bulb:1, kettle:1},
   fixed:[{k:'solar',x:8,y:5},{k:'sensor',x:7,y:10}],
   sol:[{k:'mill',x:0,y:6},{k:'fan',x:2,y:6,d:-1},{k:'bulb',x:0,y:5},{k:'mill',x:5,y:8},{k:'fan',x:8,y:8,d:-1},{k:'kettle',x:5,y:11},{k:'fan',x:4,y:10,d:1}]},
-
+ {id:'c7s05', map:[
+   '........',
+   '.#..dddd',
+   'a...#.#.',
+   'a.##ee#.',
+   'a..b#.#.',
+   'a.#b.#cc',
+   '##.b##.c',
+   '..#b...#',
+   '.#.b.f#.',
+   '...fff..'], src:[0,5], tgt:[4,3],
+  inv:{car:1, mirror:1, solar:1, bulb:1, sensor:1, kettle:1, wheel:1, faucet:1},
+  sol:[{k:'car',x:0,y:4,d:1},{k:'mirror',x:6,y:7,d:1},{k:'solar',x:6,y:5},{k:'bulb',x:3,y:7},{k:'sensor',x:7,y:1},{k:'kettle',x:7,y:5},{k:'wheel',x:5,y:3},{k:'faucet',x:5,y:1}]},
  {id:'c4s03', map:[
    '#.......h',
    '........h',
@@ -1300,7 +1450,6 @@ var STAGES = [
   inv:{mill:2, fan:3, kettle:1, solar:1, bulb:1},
   fixed:[{k:'sensor',x:5,y:7}],
   sol:[{k:'mill',x:2,y:7},{k:'fan',x:0,y:7,d:1},{k:'mill',x:6,y:6},{k:'fan',x:2,y:6,d:1},{k:'kettle',x:6,y:8},{k:'fan',x:8,y:7,d:-1},{k:'solar',x:5,y:10},{k:'bulb',x:5,y:8}]},
-
  {id:'c4s04', map:[
    '..e......',
    '#.e......',
@@ -1317,7 +1466,21 @@ var STAGES = [
   inv:{fan:3, solar:1, bulb:1, mill:1, sensor:1, kettle:1},
   fixed:[{k:'mill',x:2,y:6}],
   sol:[{k:'fan',x:0,y:6,d:1},{k:'solar',x:8,y:8},{k:'bulb',x:2,y:8},{k:'mill',x:5,y:7},{k:'fan',x:8,y:7,d:-1},{k:'sensor',x:2,y:3},{k:'kettle',x:4,y:4},{k:'fan',x:6,y:3,d:-1}]},
-
+ {id:'c7s06', map:[
+   '..b#...cc',
+   '..b....c#',
+   '..b....##',
+   'a.b.###d.',
+   'a....#.d.',
+   'a.#..f.d.',
+   'g.#..f...',
+   'gg...f...',
+   '...eeeee.',
+   '.........',
+   '.........'], src:[0,5], tgt:[3,8],
+  inv:{solar:1, bulb:1, car:1, rx:1, tx:1, wheel:1, faucet:1},
+  sol:[{k:'solar',x:2,y:3},{k:'bulb',x:0,y:3},{k:'car',x:2,y:1,d:1},{k:'rx',x:7,y:3},{k:'tx',x:8,y:0},{k:'wheel',x:7,y:8},{k:'faucet',x:7,y:4}]},
+ /* ===== BANK F ===== */
  {id:'c4s05', map:[
    '..d..eee',
    '..dd.e..',
@@ -1334,7 +1497,6 @@ var STAGES = [
   inv:{sensor:2, kettle:2, bulb:2, fan:1, solar:1},
   fixed:[{k:'solar',x:2,y:0},{k:'mill',x:5,y:1}],
   sol:[{k:'sensor',x:2,y:6},{k:'kettle',x:2,y:10},{k:'sensor',x:0,y:2},{k:'kettle',x:0,y:6},{k:'bulb',x:2,y:2},{k:'fan',x:3,y:1,d:1},{k:'solar',x:6,y:2},{k:'bulb',x:6,y:0}]},
-
  {id:'c4s06', map:[
    '..#......',
    'eee...hh.',
@@ -1351,7 +1513,21 @@ var STAGES = [
   inv:{mill:2, fan:3, kettle:1, solar:1, bulb:1},
   fixed:[{k:'sensor',x:4,y:6}],
   sol:[{k:'mill',x:4,y:9},{k:'fan',x:0,y:9,d:1},{k:'kettle',x:5,y:9},{k:'fan',x:6,y:6,d:-1},{k:'mill',x:2,y:5},{k:'fan',x:5,y:5,d:-1},{k:'solar',x:2,y:1},{k:'bulb',x:2,y:3}]},
-
+ {id:'c7s07', map:[
+   '#eeee#...',
+   '.#...f...',
+   '..#....#.',
+   '..#......',
+   '.........',
+   '..#ddddd.',
+   '.....###.',
+   'a.#.#ccc#',
+   'a.b##....',
+   'a#b...#..',
+   '#.b.#gg..'], src:[0,9], tgt:[1,0],
+  inv:{mill:1, fan:1, mirror:1, bulb:1, faucet:1, car:1},
+  fixed:[{k:'solar',x:5,y:7},{k:'warp',x:6,y:8},{k:'warp',x:3,y:2},{k:'wheel',x:3,y:5}],
+  sol:[{k:'mill',x:2,y:8},{k:'fan',x:0,y:8,d:1},{k:'mirror',x:5,y:9,d:1},{k:'bulb',x:2,y:9},{k:'faucet',x:6,y:7},{k:'car',x:4,y:5,d:-2}]},
  {id:'c4s07', map:[
    'e........',
    'e#......d',
@@ -1368,7 +1544,6 @@ var STAGES = [
   inv:{fan:3, mill:1, sensor:1, kettle:1, solar:1, bulb:1},
   fixed:[{k:'mill',x:3,y:8}],
   sol:[{k:'fan',x:0,y:8,d:1},{k:'mill',x:7,y:7},{k:'fan',x:3,y:7,d:1},{k:'sensor',x:8,y:3},{k:'kettle',x:7,y:6},{k:'fan',x:5,y:3,d:1},{k:'solar',x:0,y:2},{k:'bulb',x:8,y:2}]},
-
  {id:'c4s08', map:[
    '.........',
    '....#....',
@@ -1385,7 +1560,21 @@ var STAGES = [
   inv:{mill:2, fan:3, sensor:1, kettle:1, bulb:1},
   fixed:[{k:'solar',x:6,y:8}],
   sol:[{k:'mill',x:4,y:11},{k:'fan',x:1,y:11,d:1},{k:'sensor',x:2,y:10},{k:'kettle',x:5,y:11},{k:'fan',x:6,y:10,d:-1},{k:'bulb',x:2,y:8},{k:'mill',x:8,y:6},{k:'fan',x:6,y:6,d:1}]},
-
+ {id:'c7s08', map:[
+   '.........',
+   '......#..',
+   '.#e#.....',
+   '.#eeee##.',
+   '##..#ddd.',
+   'ff##.#...',
+   '##g...#..',
+   '.#g##c#..',
+   'aa###c...',
+   'a.##.c#..',
+   'abbb#...#'], src:[0,10], tgt:[2,2],
+  inv:{wheel:2, faucet:2, rx:1, tx:1, mirror:1, solar:1, bulb:1},
+  fixed:[{k:'warp',x:6,y:5},{k:'warp',x:5,y:1}],
+  sol:[{k:'wheel',x:1,y:10},{k:'faucet',x:1,y:8},{k:'rx',x:5,y:9},{k:'tx',x:3,y:10},{k:'mirror',x:7,y:8,d:1},{k:'solar',x:7,y:4},{k:'bulb',x:5,y:8},{k:'wheel',x:5,y:3},{k:'faucet',x:6,y:4}]},
  {id:'c4s09', map:[
    '.ggh.....',
    '.g.h.....',
@@ -1402,7 +1591,6 @@ var STAGES = [
   inv:{mill:1, fan:3, solar:1, bulb:1, sensor:1, kettle:1},
   fixed:[{k:'mill',x:6,y:8}],
   sol:[{k:'mill',x:5,y:10},{k:'fan',x:1,y:10,d:1},{k:'solar',x:7,y:7},{k:'bulb',x:7,y:10},{k:'fan',x:8,y:8,d:-1},{k:'sensor',x:4,y:5},{k:'kettle',x:3,y:8},{k:'fan',x:2,y:5,d:1}]},
-
  {id:'c4s10', map:[
    '........',
    '.#.eeee.',
@@ -1418,7 +1606,6 @@ var STAGES = [
    '......bb'], src:[0,10], tgt:[7,2],
   inv:{solar:2, bulb:2, sensor:2, kettle:2, mill:1, fan:1},
   sol:[{k:'solar',x:7,y:10},{k:'bulb',x:1,y:10},{k:'sensor',x:6,y:7},{k:'kettle',x:6,y:11},{k:'mill',x:4,y:6},{k:'fan',x:6,y:6,d:-1},{k:'sensor',x:3,y:1},{k:'kettle',x:3,y:6},{k:'solar',x:5,y:3},{k:'bulb',x:5,y:1}]},
-
  {id:'c5s01', map:[
    '.......#i.',
    '........i.',
@@ -1437,7 +1624,6 @@ var STAGES = [
   inv:{bulb:2, mill:1, fan:1, sensor:2, kettle:2},
   fixed:[{k:'solar',x:8,y:8},{k:'solar',x:2,y:2}],
   sol:[{k:'bulb',x:0,y:8},{k:'mill',x:5,y:10},{k:'fan',x:8,y:10,d:-1},{k:'sensor',x:4,y:5},{k:'kettle',x:4,y:12},{k:'sensor',x:6,y:2},{k:'kettle',x:6,y:5},{k:'bulb',x:5,y:2}]},
-
  {id:'c5s02', map:[
    '#.hhh#...#',
    '.ih#......',
@@ -1456,7 +1642,7 @@ var STAGES = [
   inv:{sensor:1, kettle:2, fan:2, mill:1, bulb:2},
   fixed:[{k:'solar',x:7,y:13},{k:'sensor',x:8,y:7},{k:'solar',x:4,y:5}],
   sol:[{k:'sensor',x:3,y:8},{k:'kettle',x:1,y:9},{k:'fan',x:0,y:8,d:1},{k:'mill',x:7,y:9},{k:'fan',x:3,y:9,d:1},{k:'bulb',x:7,y:11},{k:'kettle',x:8,y:13},{k:'bulb',x:8,y:5}]},
-
+ /* ===== BANK G ===== */
  {id:'c5s03', map:[
    '..ii......',
    '#.i.......',
@@ -1475,7 +1661,6 @@ var STAGES = [
   inv:{sensor:1, kettle:2, fan:1, solar:2, bulb:2},
   fixed:[{k:'mill',x:3,y:8},{k:'sensor',x:7,y:5}],
   sol:[{k:'sensor',x:1,y:10},{k:'kettle',x:1,y:13},{k:'fan',x:0,y:8,d:1},{k:'solar',x:5,y:11},{k:'bulb',x:3,y:11},{k:'solar',x:7,y:13},{k:'bulb',x:5,y:13},{k:'kettle',x:7,y:12}]},
-
  {id:'c5s04', map:[
    '.cccdddd..',
    '....#.j...',
@@ -1494,7 +1679,21 @@ var STAGES = [
   inv:{sensor:2, kettle:2, mill:1, fan:1, bulb:2},
   fixed:[{k:'solar',x:5,y:4},{k:'solar',x:6,y:6}],
   sol:[{k:'sensor',x:4,y:2},{k:'kettle',x:4,y:9},{k:'sensor',x:1,y:0},{k:'kettle',x:1,y:2},{k:'mill',x:4,y:0},{k:'fan',x:2,y:0,d:1},{k:'bulb',x:5,y:0},{k:'bulb',x:6,y:4}]},
-
+ {id:'c7s09', map:[
+   '.#ccccfgg',
+   '...##.fg.',
+   '#bbb#.fg.',
+   '.##...f.#',
+   '......#.#',
+   '..#..#...',
+   '...#...##',
+   '.##...ddd',
+   'a.#...##.',
+   'a##...e#.',
+   'a..#..eee'], src:[0,10], tgt:[6,9],
+  inv:{mirror:2, solar:1, bulb:1, car:1, wheel:2, faucet:2},
+  fixed:[{k:'warp',x:5,y:2},{k:'warp',x:6,y:5}],
+  sol:[{k:'mirror',x:0,y:4,d:1},{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:8},{k:'car',x:2,y:2,d:-2},{k:'wheel',x:6,y:7},{k:'faucet',x:5,y:0},{k:'wheel',x:8,y:10},{k:'faucet',x:8,y:7}]},
  {id:'c5s05', map:[
    '..........',
    '.......#..',
@@ -1513,7 +1712,6 @@ var STAGES = [
   inv:{solar:1, bulb:2, sensor:2, kettle:2, mill:1, fan:1},
   fixed:[{k:'solar',x:7,y:6}],
   sol:[{k:'solar',x:1,y:13},{k:'bulb',x:1,y:7},{k:'sensor',x:3,y:11},{k:'kettle',x:3,y:13},{k:'sensor',x:4,y:7},{k:'kettle',x:4,y:12},{k:'bulb',x:4,y:6},{k:'mill',x:9,y:8},{k:'fan',x:7,y:8,d:1}]},
-
  {id:'c5s06', map:[
    '..jj.ff..e',
    '......f..e',
@@ -1532,7 +1730,6 @@ var STAGES = [
   inv:{solar:2, bulb:2, sensor:2, kettle:2, fan:1},
   fixed:[{k:'mill',x:9,y:3}],
   sol:[{k:'solar',x:2,y:13},{k:'bulb',x:2,y:7},{k:'sensor',x:4,y:9},{k:'kettle',x:4,y:13},{k:'sensor',x:6,y:3},{k:'kettle',x:6,y:9},{k:'fan',x:7,y:3,d:1},{k:'solar',x:6,y:1},{k:'bulb',x:9,y:1}]},
-
  {id:'c5s07', map:[
    '......dddd',
    '#.....cjjj',
@@ -1551,7 +1748,22 @@ var STAGES = [
   inv:{sensor:2, kettle:2, solar:2, bulb:2, fan:1},
   fixed:[{k:'mill',x:5,y:7}],
   sol:[{k:'sensor',x:2,y:5},{k:'kettle',x:2,y:10},{k:'solar',x:6,y:3},{k:'bulb',x:2,y:3},{k:'sensor',x:6,y:0},{k:'kettle',x:6,y:2},{k:'solar',x:8,y:6},{k:'bulb',x:8,y:0},{k:'fan',x:9,y:7,d:-1}]},
-
+ {id:'c7s10', map:[
+   'eee#...#.g',
+   '..e#.##ggg',
+   '..#dddd##c',
+   '......#..c',
+   '....##..cc',
+   '..#.......',
+   '#.##..#..#',
+   'a#.bb#....',
+   'a.##b.#...',
+   'a.#.b.....',
+   'a...b#...#',
+   'a..#.#ffff'], src:[0,11], tgt:[2,1],
+  inv:{car:1, mirror:1, solar:1, bulb:1, rx:1, tx:1, sensor:1, kettle:1},
+  fixed:[{k:'warp',x:4,y:1},{k:'warp',x:0,y:3}],
+  sol:[{k:'car',x:0,y:10,d:1},{k:'mirror',x:8,y:9,d:1},{k:'solar',x:8,y:4},{k:'bulb',x:4,y:9},{k:'rx',x:6,y:2},{k:'tx',x:9,y:2},{k:'sensor',x:0,y:0},{k:'kettle',x:4,y:2}]},
  {id:'c5s08', map:[
    '...ggg....',
    '#..e...j..',
@@ -1570,7 +1782,6 @@ var STAGES = [
   inv:{mill:1, fan:2, bulb:2, sensor:2, kettle:2},
   fixed:[{k:'solar',x:7,y:9},{k:'solar',x:1,y:3}],
   sol:[{k:'mill',x:4,y:11},{k:'fan',x:0,y:11,d:1},{k:'bulb',x:4,y:9},{k:'sensor',x:7,y:6},{k:'kettle',x:7,y:8},{k:'sensor',x:3,y:4},{k:'kettle',x:5,y:6},{k:'fan',x:7,y:4,d:-1},{k:'bulb',x:3,y:3}]},
-
  {id:'c5s09', map:[
    '..#......#',
    '.....fff..',
@@ -1589,7 +1800,6 @@ var STAGES = [
   inv:{sensor:2, kettle:2, solar:1, bulb:2, mill:1, fan:1},
   fixed:[{k:'solar',x:6,y:4}],
   sol:[{k:'sensor',x:2,y:6},{k:'kettle',x:2,y:8},{k:'solar',x:0,y:4},{k:'bulb',x:0,y:6},{k:'mill',x:4,y:3},{k:'fan',x:0,y:3,d:1},{k:'bulb',x:4,y:4},{k:'sensor',x:5,y:1},{k:'kettle',x:5,y:5}]},
-
  {id:'c5s10', map:[
    '.....iii..',
    '....#.ccc.',
@@ -1607,297 +1817,25 @@ var STAGES = [
    'jj.....#..'], src:[0,8], tgt:[3,10],
   inv:{bulb:2, sensor:2, kettle:2, solar:1, fan:2, mill:1},
   fixed:[{k:'solar',x:6,y:7}],
-  sol:[{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:1},{k:'kettle',x:6,y:5},{k:'solar',x:8,y:9},{k:'bulb',x:8,y:1},{k:'sensor',x:7,y:10},{k:'kettle',x:8,y:11},{k:'fan',x:9,y:10,d:-1},{k:'mill',x:3,y:8},{k:'fan',x:7,y:8,d:-1}]},
-
- /* ===== BANK F・G(v0.14.0): 鏡・給水器と水車・ワープ・送信機と受信機・電気自動車 ===== */
- {id:'c6s01', map:[
-   'aaa....',
-   '.......',
-   '.......',
-   '.......',
-   '.......',
-   '...#.bb'], src:[0,0], tgt:[6,5],
-  inv:{bulb:1, mirror:1, solar:1},
-  sol:[{k:'bulb',x:2,y:0},{k:'mirror',x:5,y:0,d:-1},{k:'solar',x:5,y:5}]},
-
- {id:'c6s02', map:[
-   'cc.#..',
-   'c.#...',
-   '#bbb.#',
-   'a##...',
-   'a.....',
-   'a#....',
-   '.d....',
-   'dd....'], src:[0,5], tgt:[0,1],
-  inv:{mirror:1, solar:2, bulb:2},
-  sol:[{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:4},{k:'solar',x:1,y:0},{k:'bulb',x:1,y:2}]},
-
- {id:'c6s03', map:[
-   '.....#.',
-   '.......',
-   'cccc...',
-   'c.d..#.',
-   '##d....',
-   'bb#..e.',
-   'b....e.',
-   'aa.#.e.',
-   '.....e.'], src:[0,7], tgt:[2,4],
-  inv:{sensor:1, kettle:1, mirror:1, solar:1, bulb:1, mill:1, fan:1},
-  sol:[{k:'sensor',x:1,y:5},{k:'kettle',x:1,y:7},{k:'mirror',x:3,y:6,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:6},{k:'mill',x:2,y:3},{k:'fan',x:0,y:3,d:1}]},
-
- {id:'c6s04', map:[
-   '..aaaa.',
-   '.......',
-   '.......',
-   '.......',
-   '.#.#.#.',
-   'bbbbbbb'], src:[2,0], tgt:[0,5],
-  inv:{faucet:1, wheel:1},
-  sol:[{k:'faucet',x:4,y:0},{k:'wheel',x:4,y:5}]},
-
- {id:'c6s05', map:[
-   '...bbb.',
-   'ae#b...',
-   'a..b...',
-   'a....#.',
-   'a..#ccc',
-   '..dd#..',
-   '...d...',
-   '.....##',
-   '.......'], src:[0,4], tgt:[2,5],
-  inv:{solar:2, bulb:2, wheel:1, faucet:1, mirror:1},
-  sol:[{k:'solar',x:3,y:2},{k:'bulb',x:0,y:2},{k:'wheel',x:4,y:4},{k:'faucet',x:4,y:0},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:4}]},
-
- {id:'c6s06', map:[
-   '..#....',
-   '#.bbb#.',
-   'a#.....',
-   'a..#...',
-   'a.#..#.',
-   'a#.....',
-   'a.#.ccc',
-   '...#c.d',
-   '#ee.c.d'], src:[0,6], tgt:[6,7],
-  inv:{mirror:1, solar:1, bulb:1, wheel:2, faucet:2, fan:1},
-  sol:[{k:'mirror',x:2,y:3,d:1},{k:'solar',x:2,y:1},{k:'bulb',x:0,y:3},{k:'wheel',x:4,y:6},{k:'faucet',x:4,y:1},{k:'wheel',x:6,y:8},{k:'faucet',x:5,y:6},{k:'fan',x:4,y:8,d:1}]},
-
- {id:'c6s07', map:[
-   'aa....',
-   '......',
-   '......',
-   '######',
-   '......',
-   '...bbb'], src:[0,0], tgt:[5,5],
-  inv:{bulb:1, solar:1},
-  fixed:[{k:'warp',x:5,y:0},{k:'warp',x:0,y:5}],
-  sol:[{k:'bulb',x:1,y:0},{k:'solar',x:3,y:5}]},
-
- {id:'c6s08', map:[
-   '........',
-   '........',
-   '........',
-   'a......#',
-   'a...####',
-   'a####bbb',
-   '#ccc..#b',
-   'd#.#...b',
-   'd#.ee#..',
-   'ddde#...'], src:[0,5], tgt:[0,7],
-  inv:{solar:3, bulb:3, mirror:1},
-  fixed:[{k:'warp',x:3,y:4},{k:'warp',x:5,y:7}],
-  sol:[{k:'solar',x:7,y:7},{k:'bulb',x:0,y:4},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:5},{k:'solar',x:2,y:9},{k:'bulb',x:2,y:6}]},
-
- {id:'c6s09', map:[
-   'cccc....',
-   '#...#...',
-   '........',
-   '........',
-   '...bbbb.',
-   '........',
-   'dd##...e',
-   '#......e',
-   'aaa.....',
-   '........'], src:[0,8], tgt:[0,6],
-  inv:{sensor:2, kettle:2, wheel:1, faucet:1},
-  fixed:[{k:'warp',x:1,y:7},{k:'warp',x:6,y:9}],
-  sol:[{k:'sensor',x:6,y:4},{k:'kettle',x:1,y:8},{k:'sensor',x:3,y:0},{k:'kettle',x:3,y:4},{k:'wheel',x:1,y:6},{k:'faucet',x:1,y:0}]},
-
- {id:'c6s10', map:[
-   '.......c',
-   '#.##..#c',
-   'd##....c',
-   'd.#.###c',
-   'd...#...',
-   'd..#....',
-   '##..#.f.',
-   'aa##e..#',
-   'a.#ee...',
-   'abbbbb..'], src:[0,9], tgt:[0,2],
-  inv:{wheel:1, faucet:1, mirror:2, solar:2, bulb:2},
-  fixed:[{k:'warp',x:4,y:2},{k:'warp',x:2,y:5}],
-  sol:[{k:'wheel',x:1,y:9},{k:'faucet',x:1,y:7},{k:'mirror',x:5,y:5,d:1},{k:'mirror',x:7,y:5,d:1},{k:'solar',x:7,y:3},{k:'bulb',x:5,y:9},{k:'solar',x:0,y:5},{k:'bulb',x:7,y:2}]},
-
- {id:'c7s01', map:[
-   '...#...',
-   'aaa#...',
-   '...#...',
-   '...#bbb',
-   '...#...',
-   '...#...',
-   '...#.cc'], src:[0,1], tgt:[6,6],
-  inv:{tx:1, rx:1, bulb:1},
-  fixed:[{k:'solar',x:5,y:6}],
-  sol:[{k:'tx',x:2,y:1},{k:'rx',x:4,y:3},{k:'bulb',x:5,y:3}]},
-
- {id:'c7s02', map:[
-   '.##.....',
-   '..#..eee',
-   'b.#.....',
-   'b....#..',
-   'b#......',
-   'bb#.....',
-   '#..#cccc',
-   'a#...#..',
-   'a..#..#.',
-   'aa#.#ddd'], src:[0,7], tgt:[5,9],
-  inv:{rx:1, tx:1, mirror:1, solar:1, bulb:1, wheel:1, faucet:1},
-  sol:[{k:'rx',x:1,y:5},{k:'tx',x:0,y:8},{k:'mirror',x:4,y:3,d:-1},{k:'solar',x:4,y:6},{k:'bulb',x:0,y:3},{k:'wheel',x:7,y:9},{k:'faucet',x:7,y:6}]},
-
- {id:'c7s03', map:[
-   'aaa....',
-   '.......',
-   '.......',
-   '.......',
-   '..bbb..',
-   '..#....'], src:[0,0], tgt:[4,4],
-  inv:{car:1},
-  sol:[{k:'car',x:2,y:0,d:2}]},
-
- {id:'c7s04', map:[
-   '....eee.',
-   '...#....',
-   '........',
-   '........',
-   '##bbb#..',
-   '..b#....',
-   '##b....c',
-   'aa...##c',
-   'a.#..d.c',
-   'a.#..ddc'], src:[0,9], tgt:[6,9],
-  inv:{mirror:1, bulb:2, car:1, solar:1},
-  fixed:[{k:'solar',x:4,y:4}],
-  sol:[{k:'mirror',x:4,y:7,d:1},{k:'bulb',x:0,y:7},{k:'car',x:2,y:6,d:1},{k:'solar',x:5,y:8},{k:'bulb',x:7,y:8}]},
-
- {id:'c7s05', map:[
-   '........',
-   '.#..dddd',
-   'a...#.#.',
-   'a.##ee#.',
-   'a..b#.#.',
-   'a.#b.#cc',
-   '##.b##.c',
-   '..#b...#',
-   '.#.b.f#.',
-   '...fff..'], src:[0,5], tgt:[4,3],
-  inv:{car:1, mirror:1, solar:1, bulb:1, sensor:1, kettle:1, wheel:1, faucet:1},
-  sol:[{k:'car',x:0,y:4,d:1},{k:'mirror',x:6,y:7,d:1},{k:'solar',x:6,y:5},{k:'bulb',x:3,y:7},{k:'sensor',x:7,y:1},{k:'kettle',x:7,y:5},{k:'wheel',x:5,y:3},{k:'faucet',x:5,y:1}]},
-
- {id:'c7s06', map:[
-   '..b#...cc',
-   '..b....c#',
-   '..b....##',
-   'a.b.###d.',
-   'a....#.d.',
-   'a.#..f.d.',
-   'g.#..f...',
-   'gg...f...',
-   '...eeeee.',
-   '.........',
-   '.........'], src:[0,5], tgt:[3,8],
-  inv:{solar:1, bulb:1, car:1, rx:1, tx:1, wheel:1, faucet:1},
-  sol:[{k:'solar',x:2,y:3},{k:'bulb',x:0,y:3},{k:'car',x:2,y:1,d:1},{k:'rx',x:7,y:3},{k:'tx',x:8,y:0},{k:'wheel',x:7,y:8},{k:'faucet',x:7,y:4}]},
-
- {id:'c7s07', map:[
-   '#eeee#...',
-   '.#...f...',
-   '..#....#.',
-   '..#......',
-   '.........',
-   '..#ddddd.',
-   '.....###.',
-   'a.#.#ccc#',
-   'a.b##....',
-   'a#b...#..',
-   '#.b.#gg..'], src:[0,9], tgt:[1,0],
-  inv:{mill:1, fan:1, mirror:1, bulb:1, faucet:1, car:1},
-  fixed:[{k:'solar',x:5,y:7},{k:'warp',x:6,y:8},{k:'warp',x:3,y:2},{k:'wheel',x:3,y:5}],
-  sol:[{k:'mill',x:2,y:8},{k:'fan',x:0,y:8,d:1},{k:'mirror',x:5,y:9,d:1},{k:'bulb',x:2,y:9},{k:'faucet',x:6,y:7},{k:'car',x:4,y:5,d:-2}]},
-
- {id:'c7s08', map:[
-   '.........',
-   '......#..',
-   '.#e#.....',
-   '.#eeee##.',
-   '##..#ddd.',
-   'ff##.#...',
-   '##g...#..',
-   '.#g##c#..',
-   'aa###c...',
-   'a.##.c#..',
-   'abbb#...#'], src:[0,10], tgt:[2,2],
-  inv:{wheel:2, faucet:2, rx:1, tx:1, mirror:1, solar:1, bulb:1},
-  fixed:[{k:'warp',x:6,y:5},{k:'warp',x:5,y:1}],
-  sol:[{k:'wheel',x:1,y:10},{k:'faucet',x:1,y:8},{k:'rx',x:5,y:9},{k:'tx',x:3,y:10},{k:'mirror',x:7,y:8,d:1},{k:'solar',x:7,y:4},{k:'bulb',x:5,y:8},{k:'wheel',x:5,y:3},{k:'faucet',x:6,y:4}]},
-
- {id:'c7s09', map:[
-   '.#ccccfgg',
-   '...##.fg.',
-   '#bbb#.fg.',
-   '.##...f.#',
-   '......#.#',
-   '..#..#...',
-   '...#...##',
-   '.##...ddd',
-   'a.#...##.',
-   'a##...e#.',
-   'a..#..eee'], src:[0,10], tgt:[6,9],
-  inv:{mirror:2, solar:1, bulb:1, car:1, wheel:2, faucet:2},
-  fixed:[{k:'warp',x:5,y:2},{k:'warp',x:6,y:5}],
-  sol:[{k:'mirror',x:0,y:4,d:1},{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:8},{k:'car',x:2,y:2,d:-2},{k:'wheel',x:6,y:7},{k:'faucet',x:5,y:0},{k:'wheel',x:8,y:10},{k:'faucet',x:8,y:7}]},
-
- {id:'c7s10', map:[
-   'eee#...#.g',
-   '..e#.##ggg',
-   '..#dddd##c',
-   '......#..c',
-   '....##..cc',
-   '..#.......',
-   '#.##..#..#',
-   'a#.bb#....',
-   'a.##b.#...',
-   'a.#.b.....',
-   'a...b#...#',
-   'a..#.#ffff'], src:[0,11], tgt:[2,1],
-  inv:{car:1, mirror:1, solar:1, bulb:1, rx:1, tx:1, sensor:1, kettle:1},
-  fixed:[{k:'warp',x:4,y:1},{k:'warp',x:0,y:3}],
-  sol:[{k:'car',x:0,y:10,d:1},{k:'mirror',x:8,y:9,d:1},{k:'solar',x:8,y:4},{k:'bulb',x:4,y:9},{k:'rx',x:6,y:2},{k:'tx',x:9,y:2},{k:'sensor',x:0,y:0},{k:'kettle',x:4,y:2}]}
+  sol:[{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:1},{k:'kettle',x:6,y:5},{k:'solar',x:8,y:9},{k:'bulb',x:8,y:1},{k:'sensor',x:7,y:10},{k:'kettle',x:8,y:11},{k:'fan',x:9,y:10,d:-1},{k:'mill',x:3,y:8},{k:'fan',x:7,y:8,d:-1}]}
 ];
 var CHAPTERS = [
- {n:1, from:'c1s01', to:'c1s10', icons:['bulb','fan','kettle']},
- {n:2, from:'c2s01', to:'c2s10', icons:['kettle','fan','sensor']},
- {n:3, from:'c3s01', to:'c3s10', icons:['bulb','kettle','mill']},
- {n:4, from:'c4s01', to:'c4s10', icons:['fan','mill','solar']},
- {n:5, from:'c5s01', to:'c5s10', icons:['solar','sensor','fan']},
- {n:6, from:'c6s01', to:'c6s10', icons:['mirror','faucet','warp']},
- {n:7, from:'c7s01', to:'c7s10', icons:['tx','car','wheel']}
+ {n:1, from:'c1s01', to:'c6s02', icons:['bulb','fan','mirror']},
+ {n:2, from:'c1s09', to:'c2s05', icons:['kettle','faucet','wheel']},
+ {n:3, from:'c6s07', to:'c6s09', icons:['warp','mirror','sensor']},
+ {n:4, from:'c7s01', to:'c3s08', icons:['tx','rx','mill']},
+ {n:5, from:'c7s03', to:'c7s06', icons:['car','solar','faucet']},
+ {n:6, from:'c4s05', to:'c5s02', icons:['warp','car','fan']},
+ {n:7, from:'c5s03', to:'c5s10', icons:['car','tx','mirror']}
 ];
 
 </script>
 <script>
 (function(){
 'use strict';
-var VERSION = '0.14.2';
+var VERSION = '0.15.0';
 var UPDATES = [
+  {d:'2026-12-24', v:'0.15.0', t:['🔀 面の並びを組み直しました。新しい装置が BANK A から1つずつ登場します（A 鏡 → B 水と水車 → C ワープ → D 電波 → E 電気自動車、F・G は組み合わせ）', 'クリアした記録はそのまま残っています']},
   {d:'2026-12-24', v:'0.14.2', t:['鏡を透けるガラス板にしました。ときどきキラッと光り、光が当たっている間はほんのり光ります']},
   {d:'2026-12-24', v:'0.14.1', t:['鏡の絵から、足のように見えていた黄色い印を外しました']},
   {d:'2026-12-24', v:'0.14.0', t:['🆕 BANK F・G の20面を追加！ 新しい装置が7つ登場します。光を曲げる「鏡」、水をポタポタ落とす「給水器」と水を受けて回る「水車」、光も湯気も車も飛ばす「ワープ」、壁ごしに電気を送る「送信機」と「受信機」、走って電気を運ぶ「電気自動車」', '新しい装置は、はじめて出てくる面で紹介します']},
