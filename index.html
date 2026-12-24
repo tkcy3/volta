@@ -562,6 +562,18 @@ html.clk .screen,html.clk .ov,html.clk #instOv,html.clk #boot{top:20px}
   };
   AudioNode.prototype.__tkBoost = 1;
 })();
+/* iPhone・iPad でも音が出るようにする（全ゲーム共通 2026-12-25）。
+   iPhone は「指を離したとき」（touchend・click）にしか音を出す許可をくれない。ゲームは指を置いたとき（pointerdown）に音を始めるので、
+   作られた音の出口（AudioContext）を覚えておき、指を離したときに止まったままなら動かし直す。Android・パソコンでは何も変わらない */
+(function(){
+  var C = window.AudioContext || window.webkitAudioContext; if (!C || window.__tkUnlock) return; window.__tkUnlock = 1;
+  var L = [];
+  function W(o){ var c = o === undefined ? new C() : new C(o); L.push(c); return c; }
+  W.prototype = C.prototype;
+  window.AudioContext = W; if (window.webkitAudioContext) window.webkitAudioContext = W;
+  function go(){ if (document.hidden) return; for (var i = 0; i < L.length; i++){ var s = L[i].state; if (s !== 'running' && s !== 'closed'){ try { var p = L[i].resume(); if (p && p.catch) p.catch(function(){}); } catch(e){} } } }
+  ['touchend', 'click', 'keydown'].forEach(function(k){ document.addEventListener(k, go, true); });
+})();
 </script>
 <script>
 /* ===== VOLTA engine (盤面・通電シミュレーション) ===== */
@@ -1919,8 +1931,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.16.7';
+var VERSION = '0.16.8';
 var UPDATES = [
+  {d:'2026-12-25', v:'0.16.8', t:['🔊 iPhone・iPadで音が出なかったのを直しました']},
   {d:'2026-12-25', v:'0.16.7', t:['🎛 SAMPLER の SCALE を直しました。MIN にすると、うしろの曲の和音・ベース・メロディもいっしょに短調になります（前は装置の音だけ短調で、曲の和音とぶつかっていました）。短調の曲で MAJ にしたときも同じ', 'PENTA は、その時の和音に合わせた五音音階に。どこに置いても和音とぶつかりません', 'デモの曲もこの SCALE で鳴ります（MIN・PENTA の場面はそのまま）']},
   {d:'2026-12-25', v:'0.16.6', t:['🎬 デモの「夜のさざなみ」の不協和音を減らしました。曲を LAPIS（音色は PHOTON のまま）にして、音階を曲のキーどおりに']},
   {d:'2026-12-25', v:'0.16.5', t:['🎬 デモの譜面 B「夜のさざなみ」を作り直しました。ローファイ・ヒップホップのリズム（キック1・3拍、スネア2・4拍）に、カリンバとしずくを最初から']},
