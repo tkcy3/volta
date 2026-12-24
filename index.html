@@ -1896,8 +1896,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.14.0';
+var VERSION = '0.14.1';
 var UPDATES = [
+  {d:'2026-12-24', v:'0.14.1', t:['鏡の絵から、足のように見えていた黄色い印を外しました']},
   {d:'2026-12-24', v:'0.14.0', t:['🆕 BANK F・G の20面を追加！ 新しい装置が7つ登場します。光を曲げる「鏡」、水をポタポタ落とす「給水器」と水を受けて回る「水車」、光も湯気も車も飛ばす「ワープ」、壁ごしに電気を送る「送信機」と「受信機」、走って電気を運ぶ「電気自動車」', '新しい装置は、はじめて出てくる面で紹介します']},
   {d:'2026-12-14', v:'0.13.1', t:['🕰️ 上の時計が、スマホの時刻やカメラの表示に重なって切れていたのを直しました']},
   {d:'2026-12-14', v:'0.13.0', t:['🕰️ 画面のいちばん上に時計と電池の残りを出しました（設定でON／OFF）']},
@@ -2629,11 +2630,6 @@ NI.mirror = function(c, s, o){
   if (ph < 1){ c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); var xx = -s*.5 + ph*s; c.moveTo(xx, -s*.08); c.lineTo(xx + s*.07, -s*.08); c.lineTo(xx + s*.03, s*.08); c.lineTo(xx - s*.04, s*.08); c.fill(); }
   c.restore();
   NI.line(c, s*.018, 'rgba(255,255,255,.7)'); c.beginPath(); c.moveTo(-s*.38, -s*.035); c.lineTo(s*.38, -s*.035); c.stroke();
-  c.restore();
-  // はね返る向きのしるし(黄色の小さな L)
-  NI.line(c, s*.04, 'rgba(246,211,101,.75)');
-  c.save(); if (d < 0) c.scale(-1, 1);
-  c.beginPath(); c.moveTo(-s*.42, s*.14); c.lineTo(-s*.16, s*.14); c.moveTo(s*.14, -s*.16); c.lineTo(s*.14, -s*.42); c.stroke();
   c.restore();
 };
 // 給水器: 青いタンクと下向きの口。電気が来るとしずくが落ちる
