@@ -141,7 +141,8 @@ button:active{transform:scale(.95)}
 #board{display:block;touch-action:none;border-radius:10px}
 #tray{flex:none;display:flex;justify-content:center;gap:8px;padding:6px var(--side) 6px;touch-action:none;min-height:84px}
 .slot{position:relative;flex:0 1 72px;min-width:0;height:72px;border-radius:14px;background:var(--panel);border:2px solid var(--btn);display:flex;align-items:center;justify-content:center;touch-action:none}
-.slot canvas{width:54px;height:54px;pointer-events:none}
+.slot canvas{width:min(54px,100%);height:auto;aspect-ratio:1;pointer-events:none}
+#tray.many{gap:4px}   /* 装置が7種類以上(BANK F・G)のときは、すき間を詰める */
 .slot b{position:absolute;right:5px;bottom:2px;font-size:16px;font-weight:800;color:var(--fg);pointer-events:none}
 .slot.zero{opacity:.28}
 .slot.zero b{color:var(--muted)}
@@ -248,7 +249,7 @@ button:active{transform:scale(.95)}
   #tray{min-height:68px;padding:4px var(--side)}
   #tray.strip .kn canvas{max-width:40px}
   .slot{height:62px;flex-basis:64px}
-  .slot canvas{width:46px;height:46px}
+  .slot canvas{width:min(46px,100%);height:auto}
   .tools{padding:2px var(--side) 8px}
   .tools button{height:56px}
   .logo{padding:58px 0 10px}
@@ -264,7 +265,7 @@ button:active{transform:scale(.95)}
   #tray.strip .kn b{font-size:9px}
   #tray.strip .spat{height:44px;font-size:15px}
   .slot{height:54px;flex-basis:56px;border-radius:12px}
-  .slot canvas{width:40px;height:40px}
+  .slot canvas{width:min(40px,100%);height:auto}
   .slot b{font-size:14px}
   .tools{padding:2px var(--side) 6px}
   .tools button{height:50px;gap:1px}
@@ -478,6 +479,11 @@ html.clk .screen,html.clk .ov,html.clk #instOv,html.clk #boot{top:20px}
   <div class="ex"><div class="pair"><canvas data-ico="bulb"></canvas>›<canvas data-ico="solar"></canvas></div><p>光をあてて発電<small>光は上下左右へ まっすぐ</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>風をあてて発電<small>風は4マス先まで。タップで向きを変える</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>湯気をあてて発電<small>湯気は上へ昇る。風が吹くと流される</small></p></div>
+  <div class="ex nk"><div class="pair"><canvas data-ico="bulb"></canvas>›<canvas data-ico="mirror"></canvas></div><p>鏡で光を曲げる<small>電気はいらない。タップで向きを変える</small></p></div>
+  <div class="ex nk"><div class="pair"><canvas data-ico="faucet"></canvas>›<canvas data-ico="wheel"></canvas></div><p>水をあてて発電<small>水は下へ落ちる。風が吹くと流される</small></p></div>
+  <div class="ex nk"><div class="pair"><canvas data-ico="warp"></canvas>›<canvas data-ico="warp"></canvas></div><p>ワープ<small>光・風・湯気・水・車が、もう1つのワープから同じ向きに出てくる</small></p></div>
+  <div class="ex nk"><div class="pair"><canvas data-ico="tx"></canvas>›<canvas data-ico="rx"></canvas></div><p>電波で発電<small>電波は壁を通りぬけて、まわり4マスまで届く</small></p></div>
+  <div class="ex nk"><div class="pair"><canvas data-ico="car"></canvas></div><p>電気自動車<small>電気で走り出し、止まった所の電線に電気を流す。タップで向きを変える</small></p></div>
   <div class="ex"><div class="pair" style="font-size:22px">🎛</div><p>上の液晶か FX をタップ ＝ 下の列がつまみに<small>盤を見ながら TEMPO・TONE などを回せる。もう一度タップで装置の列にもどる。⋯ で曲(SONG)と音色(KIT)。長押しで説明。実績を解除すると曲と音色が増える</small></p></div>
   <div class="ex" style="border:none"><p style="font-size:16px">長押しで 装置の説明<small>置いた装置はドラッグで動かせる。重ねると入れかわる。盤の外へ出すと戻る。四すみにねじのある装置は最初から置いてあって動かせない</small></p></div>
   <button class="closeBtn" data-close>OK</button>
@@ -547,13 +553,26 @@ var VE = (function(){
     kettle: {role:'consumer'},
     solar:  {role:'producer'},
     mill:   {role:'producer'},
-    sensor: {role:'producer'}
+    sensor: {role:'producer'},
+    // BANK F・G で増えた装置(v0.14.0)
+    mirror: {role:'passive', dir:true},   // 鏡: 光を直角に曲げる。d=1 は「/」、d=-1 は「\」。タップで向きを変える
+    faucet: {role:'consumer'},            // 給水器: 電気が来ると水のしずくを落とす
+    wheel:  {role:'producer'},            // 水車: 水を受けると発電する
+    warp:   {role:'passive'},             // ワープ: 入った光・風・湯気・水・車が、同じ色(c)のもう1つから出てくる
+    tx:     {role:'consumer'},            // 送信機: 電気が来ると電波を出す
+    rx:     {role:'producer'},            // 受信機: 4マス以内(壁は通りぬける)の送信機が電波を出している間、発電する
+    car:    {role:'consumer', dir:true}   // 電気自動車: 電気が届くと充電して走り出し、止まった所の電線に電気を流す。d=1 右 / 2 下 / -1 左 / -2 上
   };
+  var DIRV = {'1':[1,0], '2':[0,1], '-1':[-1,0], '-2':[0,-1]};
   var WIND_REACH = 4;      // 風が届くマス数
   var ON_DELAY = 2;        // 電気/入力を受けてから動き出すまでのコマ数
   var PUFF_EVERY = 3;      // やかんが湯気を出す間隔
   var SENSOR_HOLD = 6;     // 湯気を受けてから発電が続くコマ数
   var WIN_HOLD = 3;        // 目標に電気が届き続けたら成功となるコマ数
+  var DRIP_EVERY = 3;      // 給水器が水を落とす間隔
+  var WHEEL_HOLD = 6;      // 水を受けてから発電が続くコマ数
+  var CAR_EVERY = 2;       // 電気自動車が1マス進むのにかかるコマ数
+  var RADIO_R2 = 16;       // 電波が届く距離(マスの中心どうしの距離の2乗。4マスまで、壁は通りぬける)
 
   // ステージ定義 → 盤面
   function load(st){
@@ -582,67 +601,122 @@ var VE = (function(){
 
   function newState(B, parts){
     var devs = [];
-    var all = B.fixed.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1,fixed:true}; })
-      .concat(parts.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }));
+    var all = B.fixed.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1,c:p.c||0,fixed:true}; })
+      .concat(parts.map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1,c:p.c||0}; }));
     for (var i=0;i<all.length;i++){ var d = all[i]; d.t = 0; d.on = false; d.hold = 0; d.cnt = 0; devs.push(d); }
-    return {B:B, devs:devs, obj:objMap(B, devs), puffs:[], tick:0, powered:{}, rays:[], winds:[], tgtT:0, won:false, hits:[]};
+    // ワープの行き先: 同じ色(c、ないときは 0)の2つを結ぶ。相手がいないワープは壁と同じ
+    var wto = {}, wg = {};
+    devs.forEach(function(d){ if (d.k === 'warp'){ var c = d.c || 0; (wg[c] = wg[c] || []).push(d); } });
+    for (var c in wg) if (wg[c].length === 2){ var a = wg[c][0], b = wg[c][1]; wto[a.x+','+a.y] = [b.x, b.y]; wto[b.x+','+b.y] = [a.x, a.y]; }
+    devs.forEach(function(d){ d.px = d.x; d.py = d.y; d.go = false; d.park = false; });
+    return {B:B, devs:devs, obj:objMap(B, devs), puffs:[], drops:[], tick:0, powered:{}, rays:[], winds:[], tgtT:0, won:false, hits:[], dhits:[], wto:wto, tr:null};
   }
 
   function inside(B,x,y){ return x>=0 && y>=0 && x<B.w && y<B.h; }
 
+  function mark(S, kind, x, y){ if (S.tr) S.tr[kind][x+','+y] = 1; }
+  // 光をたどる: 鏡で曲がり、ワープで飛ぶ。描くための区切り(rays)と、当たったパネル(lit)
+  function traceRay(S, x0, y0, dx, dy, lit){
+    var B = S.B, obj = S.obj, seen = {}, x = x0, y = y0;
+    for (var seg=0; seg<24; seg++){
+      var k0 = x+','+y+','+dx+','+dy; if (seen[k0]) return; seen[k0] = 1;
+      var cx = x+dx, cy = y+dy, n = 0;
+      while (inside(B,cx,cy) && !obj[cy][cx]){ mark(S, 'light', cx, cy); cx += dx; cy += dy; n++; }
+      var hit = inside(B,cx,cy) ? obj[cy][cx] : null;
+      if (hit && hit.k === 'mirror'){
+        S.rays.push({x:x,y:y,dx:dx,dy:dy,n:n+.5,hit:false}); mark(S, 'light', cx, cy);
+        var nd = hit.d === 1 ? [-dy, -dx] : [dy, dx]; x = cx; y = cy; dx = nd[0]; dy = nd[1]; continue;
+      }
+      if (hit && hit.k === 'warp' && S.wto[cx+','+cy]){
+        S.rays.push({x:x,y:y,dx:dx,dy:dy,n:n+.5,hit:false,warp:1});
+        var to = S.wto[cx+','+cy]; x = to[0]; y = to[1]; continue;
+      }
+      if (hit && hit.k === 'solar') lit[cx+','+cy] = true;
+      S.rays.push({x:x,y:y,dx:dx,dy:dy,n:n,hit:!!hit});
+      return;
+    }
+  }
+  // 粒(湯気・水)を1マス動かす。dy=-1 は昇る湯気、+1 は落ちる水。風で横へ流れ、ワープで飛ぶ。ぶつかった物を返す
+  function moveBit(S, p, dy, wind, kind){
+    var B = S.B, obj = S.obj, wd = wind[p.x+','+p.y];
+    var nx = p.x + (wd ? wd : 0), ny = p.y + (wd ? 0 : dy);
+    if (!inside(B,nx,ny)) return {gone:true};
+    var o = obj[ny][nx];
+    if (o && o.k === 'warp' && S.wto[nx+','+ny]){ var to = S.wto[nx+','+ny]; p.px = to[0]; p.py = to[1]; p.x = to[0]; p.y = to[1]; p.age++; p.warp = 1; mark(S, kind, to[0], to[1]); return {}; }
+    if (o) return {hit:o, x:nx, y:ny};
+    p.px = p.x; p.py = p.y; p.x = nx; p.y = ny; p.age++; p.warp = 0; mark(S, kind, nx, ny);
+    return {};
+  }
+
   // 1コマ進める
   function step(S){
-    var B = S.B, obj = S.obj, devs = S.devs;
+    var B = S.B, obj = S.obj, devs = S.devs, i, d;
     S.tick++;
-    // 1. 電気が来ている回路
+    // 1. 電気が来ている回路(電源・発電している装置・止まった電気自動車)
     var pw = {};
     pw[B.wire[B.src[1]][B.src[0]]] = true;
-    for (var i=0;i<devs.length;i++){ var d = devs[i];
-      if (KIND[d.k].role === 'producer' && d.on){ var c = B.wire[d.y][d.x]; if (c) pw[c] = true; }
+    for (i=0;i<devs.length;i++){ d = devs[i];
+      if ((KIND[d.k].role === 'producer' && d.on) || (d.k === 'car' && d.park)){ var c = B.wire[d.y][d.x]; if (c) pw[c] = true; }
     }
     S.powered = pw;
-    // 2. 電気で動く装置
+    // 2. 電気で動く装置。電気自動車は一度充電したら、電気が切れても走りつづける
+    var txOn = [];
     for (i=0;i<devs.length;i++){ d = devs[i];
       if (KIND[d.k].role !== 'consumer') continue;
       var c2 = B.wire[d.y][d.x];
+      if (d.k === 'car'){ if (!d.go){ d.t = (c2 && pw[c2]) ? d.t+1 : 0; if (d.t >= ON_DELAY){ d.go = true; d.cnt = 0; } } d.on = d.go; continue; }
       d.t = (c2 && pw[c2]) ? d.t+1 : 0;
       d.on = d.t >= ON_DELAY;
+      if (d.k === 'tx' && d.on) txOn.push(d);
+    }
+    // 2b. 電気自動車が進む(前がふさがっていたら止まる。ワープに入ると、もう1つの先へ出る)
+    for (i=0;i<devs.length;i++){ d = devs[i];
+      d.px = d.x; d.py = d.y;
+      if (d.k !== 'car' || !d.go || d.park) continue;
+      d.cnt++; if (d.cnt % CAR_EVERY) continue;
+      var v = DIRV[d.d] || [1,0], nx = d.x + v[0], ny = d.y + v[1], o2 = inside(B,nx,ny) ? obj[ny][nx] : 'edge';
+      if (o2 && o2.k === 'warp' && S.wto[nx+','+ny]){ var to = S.wto[nx+','+ny]; nx = to[0] + v[0]; ny = to[1] + v[1]; o2 = inside(B,nx,ny) ? obj[ny][nx] : 'edge'; d.warp = S.tick; }
+      if (o2){ d.park = true; continue; }
+      obj[d.y][d.x] = null; d.x = nx; d.y = ny; obj[ny][nx] = d; mark(S, 'car', nx, ny);
     }
     // 3. 光と風
     var lit = {}, spun = {}, wind = {};
     S.rays = []; S.winds = [];
     for (i=0;i<devs.length;i++){ d = devs[i]; if (!d.on) continue;
       if (d.k === 'bulb'){
-        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){
-          var x = d.x+v[0], y = d.y+v[1], n = 0;
-          while (inside(B,x,y) && !obj[y][x]){ x += v[0]; y += v[1]; n++; }
-          var hit = inside(B,x,y) ? obj[y][x] : null;
-          if (hit && hit.k === 'solar') lit[x+','+y] = true;
-          S.rays.push({x:d.x,y:d.y,dx:v[0],dy:v[1],n:n,hit:!!hit});
-        });
+        traceRay(S, d.x, d.y, 1, 0, lit); traceRay(S, d.x, d.y, -1, 0, lit); traceRay(S, d.x, d.y, 0, 1, lit); traceRay(S, d.x, d.y, 0, -1, lit);
       } else if (d.k === 'fan'){
-        var x = d.x+d.d, y = d.y, n = 0;
-        while (n < WIND_REACH && inside(B,x,y) && !obj[y][x]){ wind[x+','+y] = d.d; x += d.d; n++; }
-        if (n < WIND_REACH && inside(B,x,y) && obj[y][x] && obj[y][x].k === 'mill') spun[x+','+y] = true;
-        S.winds.push({x:d.x,y:d.y,d:d.d,n:n});
+        var x = d.x, y = d.y, left = WIND_REACH;
+        for (var seg=0; seg<4 && left > 0; seg++){
+          var cx = x + d.d, n = 0;
+          while (n < left && inside(B,cx,y) && !obj[y][cx]){ wind[cx+','+y] = d.d; mark(S, 'wind', cx, y); cx += d.d; n++; }
+          S.winds.push({x:x,y:y,d:d.d,n:n}); left -= n;
+          if (left <= 0 || !inside(B,cx,y)) break;
+          var ho = obj[y][cx];
+          if (ho && ho.k === 'mill'){ spun[cx+','+y] = true; break; }
+          if (ho && ho.k === 'warp' && S.wto[cx+','+y]){ var tw = S.wto[cx+','+y]; x = tw[0]; y = tw[1]; left--; continue; }
+          break;
+        }
       }
     }
-    // 4. 湯気: 動かしてから、やかんが出す
-    var hitSensor = {}, keep = [];
-    S.hits = [];
-    for (i=0;i<S.puffs.length;i++){ var p = S.puffs[i];
-      var wd = wind[p.x+','+p.y];
-      var nx = p.x + (wd ? wd : 0), ny = p.y + (wd ? 0 : -1);
-      if (!inside(B,nx,ny)) continue;
-      var o = obj[ny][nx];
-      if (o){ if (o.k === 'sensor') hitSensor[nx+','+ny] = true; S.hits.push({x:nx,y:ny,ok:o.k==='sensor',fx:p.x,fy:p.y,age:p.age}); continue; }   // fx,fy: ぶつかる直前にいたマス(画面で吸いこまれる動きを描くため)
-      p.px = p.x; p.py = p.y; p.x = nx; p.y = ny; p.age++;
+    // 4. 湯気と水: 動かしてから、やかん・給水器が出す
+    var hitSensor = {}, hitWheel = {}, keep = [];
+    S.hits = []; S.dhits = [];
+    for (i=0;i<S.puffs.length;i++){ var p = S.puffs[i], r = moveBit(S, p, -1, wind, 'steam');
+      if (r.gone) continue;
+      if (r.hit){ if (r.hit.k === 'sensor') hitSensor[r.x+','+r.y] = true; S.hits.push({x:r.x,y:r.y,ok:r.hit.k==='sensor',fx:p.x,fy:p.y,age:p.age}); continue; }   // fx,fy: ぶつかる直前にいたマス(画面で吸いこまれる動きを描くため)
       keep.push(p);
     }
-    S.puffs = keep;
+    S.puffs = keep; keep = [];
+    for (i=0;i<S.drops.length;i++){ p = S.drops[i]; r = moveBit(S, p, 1, wind, 'water');
+      if (r.gone) continue;
+      if (r.hit){ if (r.hit.k === 'wheel') hitWheel[r.x+','+r.y] = true; S.dhits.push({x:r.x,y:r.y,ok:r.hit.k==='wheel',fx:p.x,fy:p.y,age:p.age}); continue; }
+      keep.push(p);
+    }
+    S.drops = keep;
     for (i=0;i<devs.length;i++){ d = devs[i];
-      if (d.k !== 'kettle') continue;
-      if (d.on){ if (d.cnt % PUFF_EVERY === 0) S.puffs.push({x:d.x,y:d.y,px:d.x,py:d.y,age:0,id:Math.random()}); d.cnt++; }
+      if (d.k !== 'kettle' && d.k !== 'faucet') continue;
+      if (d.on){ if (d.cnt % (d.k === 'kettle' ? PUFF_EVERY : DRIP_EVERY) === 0) (d.k === 'kettle' ? S.puffs : S.drops).push({x:d.x,y:d.y,px:d.x,py:d.y,age:0,id:Math.random()}); d.cnt++; }
       else d.cnt = 0;
     }
     // 5. 受けて発電する装置
@@ -651,6 +725,8 @@ var VE = (function(){
       var key = d.x+','+d.y, inp;
       if (d.k === 'solar') inp = !!lit[key];
       else if (d.k === 'mill') inp = !!spun[key];
+      else if (d.k === 'rx'){ inp = false; for (var ti=0; ti<txOn.length; ti++){ var tq = txOn[ti], ddx = tq.x - d.x, ddy = tq.y - d.y; if (ddx*ddx + ddy*ddy <= RADIO_R2){ inp = true; break; } } }
+      else if (d.k === 'wheel'){ if (hitWheel[key]) d.hold = WHEEL_HOLD; inp = d.hold > 0; if (d.hold > 0) d.hold--; }
       else { if (hitSensor[key]) d.hold = SENSOR_HOLD; inp = d.hold > 0; if (d.hold > 0) d.hold--; }
       d.t = inp ? d.t+1 : 0;
       d.on = d.t >= ON_DELAY;
@@ -658,7 +734,7 @@ var VE = (function(){
     // 6. 目標
     var tc = B.wire[B.tgt[1]][B.tgt[0]];
     var tp = !!pw[tc];
-    for (i=0;i<devs.length;i++){ d = devs[i]; if (KIND[d.k].role==='producer' && d.on && B.wire[d.y][d.x]===tc) tp = true; }
+    for (i=0;i<devs.length;i++){ d = devs[i]; if (((KIND[d.k].role==='producer' && d.on) || (d.k === 'car' && d.park)) && B.wire[d.y][d.x]===tc) tp = true; }
     S.tgtOn = tp;
     S.tgtT = tp ? S.tgtT+1 : 0;
     if (S.tgtT >= WIN_HOLD) S.won = true;
@@ -671,7 +747,7 @@ var VE = (function(){
     return 0;
   }
 
-  return {KIND:KIND, WIND_REACH:WIND_REACH, load:load, newState:newState, step:step, solves:solves, objMap:objMap};
+  return {KIND:KIND, DIRV:DIRV, RADIO_R2:RADIO_R2, WIND_REACH:WIND_REACH, load:load, newState:newState, step:step, solves:solves, objMap:objMap};
 })();
 
 /* ===== VOLTA sampler (サンプラーモードの動き) =====
@@ -1531,22 +1607,298 @@ var STAGES = [
    'jj.....#..'], src:[0,8], tgt:[3,10],
   inv:{bulb:2, sensor:2, kettle:2, solar:1, fan:2, mill:1},
   fixed:[{k:'solar',x:6,y:7}],
-  sol:[{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:1},{k:'kettle',x:6,y:5},{k:'solar',x:8,y:9},{k:'bulb',x:8,y:1},{k:'sensor',x:7,y:10},{k:'kettle',x:8,y:11},{k:'fan',x:9,y:10,d:-1},{k:'mill',x:3,y:8},{k:'fan',x:7,y:8,d:-1}]}
+  sol:[{k:'bulb',x:0,y:7},{k:'sensor',x:6,y:1},{k:'kettle',x:6,y:5},{k:'solar',x:8,y:9},{k:'bulb',x:8,y:1},{k:'sensor',x:7,y:10},{k:'kettle',x:8,y:11},{k:'fan',x:9,y:10,d:-1},{k:'mill',x:3,y:8},{k:'fan',x:7,y:8,d:-1}]},
+
+ /* ===== BANK F・G(v0.14.0): 鏡・給水器と水車・ワープ・送信機と受信機・電気自動車 ===== */
+ {id:'c6s01', map:[
+   'aaa....',
+   '.......',
+   '.......',
+   '.......',
+   '.......',
+   '...#.bb'], src:[0,0], tgt:[6,5],
+  inv:{bulb:1, mirror:1, solar:1},
+  sol:[{k:'bulb',x:2,y:0},{k:'mirror',x:5,y:0,d:-1},{k:'solar',x:5,y:5}]},
+
+ {id:'c6s02', map:[
+   'cc.#..',
+   'c.#...',
+   '#bbb.#',
+   'a##...',
+   'a.....',
+   'a#....',
+   '.d....',
+   'dd....'], src:[0,5], tgt:[0,1],
+  inv:{mirror:1, solar:2, bulb:2},
+  sol:[{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:4},{k:'solar',x:1,y:0},{k:'bulb',x:1,y:2}]},
+
+ {id:'c6s03', map:[
+   '.....#.',
+   '.......',
+   'cccc...',
+   'c.d..#.',
+   '##d....',
+   'bb#..e.',
+   'b....e.',
+   'aa.#.e.',
+   '.....e.'], src:[0,7], tgt:[2,4],
+  inv:{sensor:1, kettle:1, mirror:1, solar:1, bulb:1, mill:1, fan:1},
+  sol:[{k:'sensor',x:1,y:5},{k:'kettle',x:1,y:7},{k:'mirror',x:3,y:6,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:6},{k:'mill',x:2,y:3},{k:'fan',x:0,y:3,d:1}]},
+
+ {id:'c6s04', map:[
+   '..aaaa.',
+   '.......',
+   '.......',
+   '.......',
+   '.#.#.#.',
+   'bbbbbbb'], src:[2,0], tgt:[0,5],
+  inv:{faucet:1, wheel:1},
+  sol:[{k:'faucet',x:4,y:0},{k:'wheel',x:4,y:5}]},
+
+ {id:'c6s05', map:[
+   '...bbb.',
+   'ae#b...',
+   'a..b...',
+   'a....#.',
+   'a..#ccc',
+   '..dd#..',
+   '...d...',
+   '.....##',
+   '.......'], src:[0,4], tgt:[2,5],
+  inv:{solar:2, bulb:2, wheel:1, faucet:1, mirror:1},
+  sol:[{k:'solar',x:3,y:2},{k:'bulb',x:0,y:2},{k:'wheel',x:4,y:4},{k:'faucet',x:4,y:0},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:4}]},
+
+ {id:'c6s06', map:[
+   '..#....',
+   '#.bbb#.',
+   'a#.....',
+   'a..#...',
+   'a.#..#.',
+   'a#.....',
+   'a.#.ccc',
+   '...#c.d',
+   '#ee.c.d'], src:[0,6], tgt:[6,7],
+  inv:{mirror:1, solar:1, bulb:1, wheel:2, faucet:2, fan:1},
+  sol:[{k:'mirror',x:2,y:3,d:1},{k:'solar',x:2,y:1},{k:'bulb',x:0,y:3},{k:'wheel',x:4,y:6},{k:'faucet',x:4,y:1},{k:'wheel',x:6,y:8},{k:'faucet',x:5,y:6},{k:'fan',x:4,y:8,d:1}]},
+
+ {id:'c6s07', map:[
+   'aa....',
+   '......',
+   '......',
+   '######',
+   '......',
+   '...bbb'], src:[0,0], tgt:[5,5],
+  inv:{bulb:1, solar:1},
+  fixed:[{k:'warp',x:5,y:0},{k:'warp',x:0,y:5}],
+  sol:[{k:'bulb',x:1,y:0},{k:'solar',x:3,y:5}]},
+
+ {id:'c6s08', map:[
+   '........',
+   '........',
+   '........',
+   'a......#',
+   'a...####',
+   'a####bbb',
+   '#ccc..#b',
+   'd#.#...b',
+   'd#.ee#..',
+   'ddde#...'], src:[0,5], tgt:[0,7],
+  inv:{solar:3, bulb:3, mirror:1},
+  fixed:[{k:'warp',x:3,y:4},{k:'warp',x:5,y:7}],
+  sol:[{k:'solar',x:7,y:7},{k:'bulb',x:0,y:4},{k:'mirror',x:5,y:6,d:1},{k:'solar',x:3,y:6},{k:'bulb',x:5,y:5},{k:'solar',x:2,y:9},{k:'bulb',x:2,y:6}]},
+
+ {id:'c6s09', map:[
+   'cccc....',
+   '#...#...',
+   '........',
+   '........',
+   '...bbbb.',
+   '........',
+   'dd##...e',
+   '#......e',
+   'aaa.....',
+   '........'], src:[0,8], tgt:[0,6],
+  inv:{sensor:2, kettle:2, wheel:1, faucet:1},
+  fixed:[{k:'warp',x:1,y:7},{k:'warp',x:6,y:9}],
+  sol:[{k:'sensor',x:6,y:4},{k:'kettle',x:1,y:8},{k:'sensor',x:3,y:0},{k:'kettle',x:3,y:4},{k:'wheel',x:1,y:6},{k:'faucet',x:1,y:0}]},
+
+ {id:'c6s10', map:[
+   '.......c',
+   '#.##..#c',
+   'd##....c',
+   'd.#.###c',
+   'd...#...',
+   'd..#....',
+   '##..#.f.',
+   'aa##e..#',
+   'a.#ee...',
+   'abbbbb..'], src:[0,9], tgt:[0,2],
+  inv:{wheel:1, faucet:1, mirror:2, solar:2, bulb:2},
+  fixed:[{k:'warp',x:4,y:2},{k:'warp',x:2,y:5}],
+  sol:[{k:'wheel',x:1,y:9},{k:'faucet',x:1,y:7},{k:'mirror',x:5,y:5,d:1},{k:'mirror',x:7,y:5,d:1},{k:'solar',x:7,y:3},{k:'bulb',x:5,y:9},{k:'solar',x:0,y:5},{k:'bulb',x:7,y:2}]},
+
+ {id:'c7s01', map:[
+   '...#...',
+   'aaa#...',
+   '...#...',
+   '...#bbb',
+   '...#...',
+   '...#...',
+   '...#.cc'], src:[0,1], tgt:[6,6],
+  inv:{tx:1, rx:1, bulb:1},
+  fixed:[{k:'solar',x:5,y:6}],
+  sol:[{k:'tx',x:2,y:1},{k:'rx',x:4,y:3},{k:'bulb',x:5,y:3}]},
+
+ {id:'c7s02', map:[
+   '.##.....',
+   '..#..eee',
+   'b.#.....',
+   'b....#..',
+   'b#......',
+   'bb#.....',
+   '#..#cccc',
+   'a#...#..',
+   'a..#..#.',
+   'aa#.#ddd'], src:[0,7], tgt:[5,9],
+  inv:{rx:1, tx:1, mirror:1, solar:1, bulb:1, wheel:1, faucet:1},
+  sol:[{k:'rx',x:1,y:5},{k:'tx',x:0,y:8},{k:'mirror',x:4,y:3,d:-1},{k:'solar',x:4,y:6},{k:'bulb',x:0,y:3},{k:'wheel',x:7,y:9},{k:'faucet',x:7,y:6}]},
+
+ {id:'c7s03', map:[
+   'aaa....',
+   '.......',
+   '.......',
+   '.......',
+   '..bbb..',
+   '..#....'], src:[0,0], tgt:[4,4],
+  inv:{car:1},
+  sol:[{k:'car',x:2,y:0,d:2}]},
+
+ {id:'c7s04', map:[
+   '....eee.',
+   '...#....',
+   '........',
+   '........',
+   '##bbb#..',
+   '..b#....',
+   '##b....c',
+   'aa...##c',
+   'a.#..d.c',
+   'a.#..ddc'], src:[0,9], tgt:[6,9],
+  inv:{mirror:1, bulb:2, car:1, solar:1},
+  fixed:[{k:'solar',x:4,y:4}],
+  sol:[{k:'mirror',x:4,y:7,d:1},{k:'bulb',x:0,y:7},{k:'car',x:2,y:6,d:1},{k:'solar',x:5,y:8},{k:'bulb',x:7,y:8}]},
+
+ {id:'c7s05', map:[
+   '........',
+   '.#..dddd',
+   'a...#.#.',
+   'a.##ee#.',
+   'a..b#.#.',
+   'a.#b.#cc',
+   '##.b##.c',
+   '..#b...#',
+   '.#.b.f#.',
+   '...fff..'], src:[0,5], tgt:[4,3],
+  inv:{car:1, mirror:1, solar:1, bulb:1, sensor:1, kettle:1, wheel:1, faucet:1},
+  sol:[{k:'car',x:0,y:4,d:1},{k:'mirror',x:6,y:7,d:1},{k:'solar',x:6,y:5},{k:'bulb',x:3,y:7},{k:'sensor',x:7,y:1},{k:'kettle',x:7,y:5},{k:'wheel',x:5,y:3},{k:'faucet',x:5,y:1}]},
+
+ {id:'c7s06', map:[
+   '..b#...cc',
+   '..b....c#',
+   '..b....##',
+   'a.b.###d.',
+   'a....#.d.',
+   'a.#..f.d.',
+   'g.#..f...',
+   'gg...f...',
+   '...eeeee.',
+   '.........',
+   '.........'], src:[0,5], tgt:[3,8],
+  inv:{solar:1, bulb:1, car:1, rx:1, tx:1, wheel:1, faucet:1},
+  sol:[{k:'solar',x:2,y:3},{k:'bulb',x:0,y:3},{k:'car',x:2,y:1,d:1},{k:'rx',x:7,y:3},{k:'tx',x:8,y:0},{k:'wheel',x:7,y:8},{k:'faucet',x:7,y:4}]},
+
+ {id:'c7s07', map:[
+   '#eeee#...',
+   '.#...f...',
+   '..#....#.',
+   '..#......',
+   '.........',
+   '..#ddddd.',
+   '.....###.',
+   'a.#.#ccc#',
+   'a.b##....',
+   'a#b...#..',
+   '#.b.#gg..'], src:[0,9], tgt:[1,0],
+  inv:{mill:1, fan:1, mirror:1, bulb:1, faucet:1, car:1},
+  fixed:[{k:'solar',x:5,y:7},{k:'warp',x:6,y:8},{k:'warp',x:3,y:2},{k:'wheel',x:3,y:5}],
+  sol:[{k:'mill',x:2,y:8},{k:'fan',x:0,y:8,d:1},{k:'mirror',x:5,y:9,d:1},{k:'bulb',x:2,y:9},{k:'faucet',x:6,y:7},{k:'car',x:4,y:5,d:-2}]},
+
+ {id:'c7s08', map:[
+   '.........',
+   '......#..',
+   '.#e#.....',
+   '.#eeee##.',
+   '##..#ddd.',
+   'ff##.#...',
+   '##g...#..',
+   '.#g##c#..',
+   'aa###c...',
+   'a.##.c#..',
+   'abbb#...#'], src:[0,10], tgt:[2,2],
+  inv:{wheel:2, faucet:2, rx:1, tx:1, mirror:1, solar:1, bulb:1},
+  fixed:[{k:'warp',x:6,y:5},{k:'warp',x:5,y:1}],
+  sol:[{k:'wheel',x:1,y:10},{k:'faucet',x:1,y:8},{k:'rx',x:5,y:9},{k:'tx',x:3,y:10},{k:'mirror',x:7,y:8,d:1},{k:'solar',x:7,y:4},{k:'bulb',x:5,y:8},{k:'wheel',x:5,y:3},{k:'faucet',x:6,y:4}]},
+
+ {id:'c7s09', map:[
+   '.#ccccfgg',
+   '...##.fg.',
+   '#bbb#.fg.',
+   '.##...f.#',
+   '......#.#',
+   '..#..#...',
+   '...#...##',
+   '.##...ddd',
+   'a.#...##.',
+   'a##...e#.',
+   'a..#..eee'], src:[0,10], tgt:[6,9],
+  inv:{mirror:2, solar:1, bulb:1, car:1, wheel:2, faucet:2},
+  fixed:[{k:'warp',x:5,y:2},{k:'warp',x:6,y:5}],
+  sol:[{k:'mirror',x:0,y:4,d:1},{k:'mirror',x:3,y:4,d:1},{k:'solar',x:3,y:2},{k:'bulb',x:0,y:8},{k:'car',x:2,y:2,d:-2},{k:'wheel',x:6,y:7},{k:'faucet',x:5,y:0},{k:'wheel',x:8,y:10},{k:'faucet',x:8,y:7}]},
+
+ {id:'c7s10', map:[
+   'eee#...#.g',
+   '..e#.##ggg',
+   '..#dddd##c',
+   '......#..c',
+   '....##..cc',
+   '..#.......',
+   '#.##..#..#',
+   'a#.bb#....',
+   'a.##b.#...',
+   'a.#.b.....',
+   'a...b#...#',
+   'a..#.#ffff'], src:[0,11], tgt:[2,1],
+  inv:{car:1, mirror:1, solar:1, bulb:1, rx:1, tx:1, sensor:1, kettle:1},
+  fixed:[{k:'warp',x:4,y:1},{k:'warp',x:0,y:3}],
+  sol:[{k:'car',x:0,y:10,d:1},{k:'mirror',x:8,y:9,d:1},{k:'solar',x:8,y:4},{k:'bulb',x:4,y:9},{k:'rx',x:6,y:2},{k:'tx',x:9,y:2},{k:'sensor',x:0,y:0},{k:'kettle',x:4,y:2}]}
 ];
 var CHAPTERS = [
  {n:1, from:'c1s01', to:'c1s10', icons:['bulb','fan','kettle']},
  {n:2, from:'c2s01', to:'c2s10', icons:['kettle','fan','sensor']},
  {n:3, from:'c3s01', to:'c3s10', icons:['bulb','kettle','mill']},
  {n:4, from:'c4s01', to:'c4s10', icons:['fan','mill','solar']},
- {n:5, from:'c5s01', to:'c5s10', icons:['solar','sensor','fan']}
+ {n:5, from:'c5s01', to:'c5s10', icons:['solar','sensor','fan']},
+ {n:6, from:'c6s01', to:'c6s10', icons:['mirror','faucet','warp']},
+ {n:7, from:'c7s01', to:'c7s10', icons:['tx','car','wheel']}
 ];
 
 </script>
 <script>
 (function(){
 'use strict';
-var VERSION = '0.13.1';
+var VERSION = '0.14.0';
 var UPDATES = [
+  {d:'2026-12-24', v:'0.14.0', t:['🆕 BANK F・G の20面を追加！ 新しい装置が7つ登場します。光を曲げる「鏡」、水をポタポタ落とす「給水器」と水を受けて回る「水車」、光も湯気も車も飛ばす「ワープ」、壁ごしに電気を送る「送信機」と「受信機」、走って電気を運ぶ「電気自動車」', '新しい装置は、はじめて出てくる面で紹介します']},
   {d:'2026-12-14', v:'0.13.1', t:['🕰️ 上の時計が、スマホの時刻やカメラの表示に重なって切れていたのを直しました']},
   {d:'2026-12-14', v:'0.13.0', t:['🕰️ 画面のいちばん上に時計と電池の残りを出しました（設定でON／OFF）']},
   {d:'2026-12-13', v:'0.12.19', t:['🔋 電気を流していない・さわっていないときは描き直す回数を半分にして、電池の減りと発熱を抑えました（見た目は変わりません）']},
@@ -1635,9 +1987,20 @@ var INFO = {
   fan:   ['扇風機', '電気が来ると、向いている方へ4マス先まで風を送る。タップで向きを変えられる'],
   mill:  ['風車', '風を受けてくるくる回ると発電する'],
   kettle:['やかん', '電気が来るとお湯がわいて、湯気がもくもく上へ昇る。風が吹くと流される'],
-  sensor:['湯気センサー', '湯気を受けると発電する']
+  sensor:['湯気センサー', '湯気を受けると発電する'],
+  mirror:['鏡', '光を直角にはね返す。電気はいらない。タップで向きを変えられる'],
+  faucet:['給水器', '電気が来ると、水のしずくをポタポタ落とす。風が吹くと流される'],
+  wheel: ['水車', '水を受けると回って発電する'],
+  warp:  ['ワープ', '光・風・湯気・水・車が入ると、もう1つのワープから同じ向きに出てくる。電気はいらない'],
+  tx:    ['送信機', '電気が来ると電波を飛ばす。電波は壁を通りぬけて、まわり4マスまで届く'],
+  rx:    ['受信機', '4マス以内にある送信機の電波を受けると発電する。間に壁があっても大丈夫'],
+  car:   ['電気自動車', '電気が来ると充電して走り出し、何かにぶつかると止まる。止まった所の電線に電気を流す。タップで向きを変えられる']
 };
 var ORDER = ['bulb','solar','fan','mill','kettle','sensor'];
+var TRAYK = ORDER.concat(['mirror','faucet','wheel','warp','tx','rx','car']);   // パズルのトレイに並ぶ順(サンプラーとBGMの楽器は ORDER の6つのまま)
+var KAL = {faucet:'kettle', wheel:'sensor', tx:'bulb', rx:'solar', car:'mill'};   // BGM: 新しい装置は、近い役目の装置の楽器を鳴らす(鏡・ワープは鳴らさない)
+var NEWK = {mirror:1, faucet:1, wheel:1, warp:1, tx:1, rx:1, car:1};
+var CARD = {'1':0, '2':Math.PI/2, '-1':Math.PI, '-2':-Math.PI/2};   // 電気自動車の向き → 絵の回転
 
 /* ---------- 効果音 ---------- */
 var AC = null, MASTER = null, BGMG = null, BLP = null, BMEL = null, BDRM = null, MIX = null, PUMP = null, CRUSH = null, PULSE = {};
@@ -1715,7 +2078,11 @@ var SFX = {
     [93,98].forEach(function(m, i){ tone(mtof(m), .12, 'p25', .05, .85 + i*.08); }); },
   ng: function(){ tone(196, .1, 'p25', .05); }
 };
-SFX.solar = SFX.mill = SFX.sensor = SFX.power;
+SFX.solar = SFX.mill = SFX.sensor = SFX.wheel = SFX.rx = SFX.power;
+SFX.faucet = function(){ tone(900, .05, 'sine', .06, 0, 1500); tone(700, .05, 'sine', .05, .09, 1300); nz(.08, 1800, .04, .02, 'bandpass'); };   // 蛇口をひねってポタッ
+SFX.drip = function(){ tone(1300, .045, 'sine', .05, 0, 520); };                                                                                  // 水車に落ちたしずく
+SFX.tx = function(){ tone(1568, .06, 'p25', .05); tone(2093, .08, 'p25', .045, .08); tone(2637, .1, 'p25', .04, .17); };                        // ピピピッと電波
+SFX.car = function(){ tone(70, .5, 'sawtooth', .05, 0, 220); tone(140, .5, 'p25', .025, 0, 440); nz(.3, 900, .05, 0, 'bandpass'); };                // モーターがウィーン
 function vib(ms){ if (SET.vib) try { navigator.vibrate && navigator.vibrate(ms || 15); } catch(e){} }
 
 /* ---------- BGM: サンプラー「回路スキャン」(ニ長調・オリジナル) ----------
@@ -1997,8 +2364,9 @@ function crushOut(a){
   } catch (e) {}
 }
 // 盤に置いてある装置の種類 / 電気を流していて動いている装置の種類
-function placedKinds(){ var r = {}; if (G && $('game').classList.contains('on')) G.parts.concat(G.B.fixed).forEach(function(p){ r[p.k] = 1; }); return r; }
-function liveKinds(){ var r = {}; if (!G || !G.running || !G.S) return r; G.S.devs.forEach(function(d){ if (d.on) r[d.k] = 1; }); return r; }
+function kal(k){ return NEWK[k] ? KAL[k] : k; }
+function placedKinds(){ var r = {}; if (G && $('game').classList.contains('on')) G.parts.concat(G.B.fixed).forEach(function(p){ var k = kal(p.k); if (k) r[k] = 1; }); return r; }
+function liveKinds(){ var r = {}; if (!G || !G.running || !G.S) return r; G.S.devs.forEach(function(d){ var k = kal(d.k); if (d.on && k) r[k] = 1; }); return r; }
 function hit(t, k, amp, q){ BGM.hits.push([t, k, amp]); BGM.pat[q] = 1; }
 function bgmStep(a, i, t){
   if (G && G.smp && $('game').classList.contains('on')) smpPre(i);   // サンプラー: 録音・再生・パターンの切りかえ
@@ -2244,6 +2612,123 @@ NI.tgt = function(c, s, o){ var on = o.on;
   c.fillStyle = 'rgba(255,255,255,' + (on ? .55 : .18) + ')'; c.beginPath(); c.ellipse(-s*.09, -s*.1, s*.07, s*.04, -.6, 0, 7); c.fill();
 };
 
+/* ---------- BANK F・G の装置の絵(v0.14.0) ----------
+   色の組: 光=黄(鏡)・水=青(給水器・水車)・ワープ=紫(色ちがいの組もある)・電波=緑(送信機・受信機)・電気自動車=水色 */
+var WCOL = [[192,124,255], [91,224,200], [255,184,74]];
+function rgba(c3, a){ return 'rgba(' + c3[0] + ',' + c3[1] + ',' + c3[2] + ',' + a + ')'; }
+// 鏡: 斜めの鏡(d=1 は「/」、-1 は「\」)。両面で光をはね返す。表面をきらりと光が走る
+NI.mirror = function(c, s, o){
+  var d = o.d || 1, t = o.t || 0;
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, s*.33, s*.24, s*.07, 0, 0, 7); c.fill();
+  c.fillStyle = '#4a5058'; c.beginPath(); c.ellipse(0, s*.31, s*.2, s*.06, 0, 0, 7); c.fill();
+  c.save(); c.rotate(d > 0 ? -Math.PI/4 : Math.PI/4);
+  rr(c, -s*.45, -s*.075, s*.9, s*.15, s*.04);
+  var g = c.createLinearGradient(0, -s*.075, 0, s*.075); g.addColorStop(0, '#dff1ff'); g.addColorStop(.5, '#9fb6cb'); g.addColorStop(1, '#e8f6ff');
+  c.fillStyle = g; c.fill(); c.lineWidth = s*.025; c.strokeStyle = '#5f7184'; c.stroke();
+  c.save(); c.clip(); var ph = (t*.5) % 1.5;
+  if (ph < 1){ c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); var xx = -s*.5 + ph*s; c.moveTo(xx, -s*.08); c.lineTo(xx + s*.07, -s*.08); c.lineTo(xx + s*.03, s*.08); c.lineTo(xx - s*.04, s*.08); c.fill(); }
+  c.restore();
+  NI.line(c, s*.018, 'rgba(255,255,255,.7)'); c.beginPath(); c.moveTo(-s*.38, -s*.035); c.lineTo(s*.38, -s*.035); c.stroke();
+  c.restore();
+  // はね返る向きのしるし(黄色の小さな L)
+  NI.line(c, s*.04, 'rgba(246,211,101,.75)');
+  c.save(); if (d < 0) c.scale(-1, 1);
+  c.beginPath(); c.moveTo(-s*.42, s*.14); c.lineTo(-s*.16, s*.14); c.moveTo(s*.14, -s*.16); c.lineTo(s*.14, -s*.42); c.stroke();
+  c.restore();
+};
+// 給水器: 青いタンクと下向きの口。電気が来るとしずくが落ちる
+NI.faucet = function(c, s, o){
+  var on = o.on, t = o.t || 0;
+  if (on) glow(c, 0, -s*.05, s*.58, 'rgba(110,180,255,A)', .45);
+  rr(c, -s*.32, -s*.42, s*.64, s*.38, s*.1);
+  var g = c.createLinearGradient(0, -s*.42, 0, -s*.04); g.addColorStop(0, on ? '#7fc6ff' : '#5f8fb8'); g.addColorStop(1, on ? '#2f7fd0' : '#2f557a');
+  c.fillStyle = g; c.fill(); c.lineWidth = s*.03; c.strokeStyle = on ? '#cfe8ff' : '#8fb1cf'; c.stroke();
+  NI.line(c, s*.03, 'rgba(225,242,255,.75)'); c.beginPath();
+  for (var i=0;i<=8;i++){ var xx = -s*.24 + i*s*.06, yy = -s*.24 + Math.sin(t*4 + i)*s*.02; if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke();
+  c.fillStyle = '#9aa0a8'; c.fillRect(-s*.06, -s*.05, s*.12, s*.15); rr(c, -s*.12, s*.08, s*.24, s*.09, s*.03); c.fill();
+  c.fillStyle = '#6b717a'; c.fillRect(-s*.07, s*.15, s*.14, s*.04);
+  var dy = on ? ((t*1.8) % 1) * s*.18 : 0, dr = s*.065;
+  c.fillStyle = on ? '#8fd0ff' : 'rgba(143,208,255,.55)';
+  c.beginPath(); c.moveTo(0, s*.24 + dy - dr*1.6); c.quadraticCurveTo(dr*1.1, s*.24 + dy, 0, s*.24 + dy + dr); c.quadraticCurveTo(-dr*1.1, s*.24 + dy, 0, s*.24 + dy - dr*1.6); c.fill();
+};
+// 水車: 羽根に青い水受け。上から入ってくる水のしるし。水を受けると回る
+NI.wheel = function(c, s, o){
+  var on = o.on, hot = o.hot;
+  if (on || hot) glow(c, 0, s*.02, s*.58, 'rgba(110,180,255,A)', on ? .45 : .25);
+  c.fillStyle = '#6a5440'; c.beginPath(); c.moveTo(-s*.26, s*.42); c.lineTo(-s*.05, s*.06); c.lineTo(s*.05, s*.06); c.lineTo(s*.26, s*.42); c.lineTo(s*.18, s*.42); c.lineTo(0, s*.14); c.lineTo(-s*.18, s*.42); c.fill();
+  c.save(); c.translate(0, s*.06); c.rotate(o.ang || 0);
+  c.lineWidth = s*.045; c.strokeStyle = on ? '#e3b46e' : '#b48a56'; c.beginPath(); c.arc(0, 0, s*.27, 0, 7); c.stroke();
+  for (var i=0;i<8;i++){ c.save(); c.rotate(i*Math.PI/4);
+    NI.line(c, s*.025, '#b48a56'); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -s*.27); c.stroke();
+    c.fillStyle = on || hot ? '#8fd0ff' : '#5f8fb8'; rr(c, -s*.06, -s*.39, s*.12, s*.12, s*.025); c.fill(); c.restore(); }
+  c.beginPath(); c.arc(0, 0, s*.06, 0, 7); c.fillStyle = '#f2c14e'; c.fill();
+  c.restore();
+  c.fillStyle = on || hot ? '#bfe4ff' : 'rgba(143,208,255,.6)';
+  c.beginPath(); c.moveTo(-s*.07, -s*.47); c.lineTo(s*.07, -s*.47); c.lineTo(0, -s*.37); c.fill();
+};
+// ワープ: 色つきの輪の中でうずが回る。同じ色どうしがつながっている
+NI.warp = function(c, s, o){
+  var col = WCOL[(o.c || 0) % WCOL.length], t = o.t || 0;
+  glow(c, 0, 0, s*.62, rgba(col, 'A'), .42);
+  var g = c.createRadialGradient(0, 0, s*.02, 0, 0, s*.38); g.addColorStop(0, '#0c0a14'); g.addColorStop(.7, rgba(col, .35)); g.addColorStop(1, rgba(col, .75));
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, s*.38, 0, 7); c.fill();
+  c.lineWidth = s*.05; c.strokeStyle = rgba(col, .95); c.beginPath(); c.arc(0, 0, s*.38, 0, 7); c.stroke();
+  c.lineCap = 'round';
+  for (var j=0;j<3;j++){ var a0 = t*2.2 + j*2.1;
+    c.lineWidth = s*(.045 - j*.008); c.strokeStyle = rgba([Math.min(255, col[0] + 50), Math.min(255, col[1] + 50), Math.min(255, col[2] + 50)], .9 - j*.2);
+    c.beginPath(); c.arc(0, 0, s*(.29 - j*.08), a0, a0 + Math.PI*1.15); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(0, 0, s*.04, 0, 7); c.fill();
+};
+// 送信機: アンテナの塔。電気が来ると電波の輪が外へ広がる
+NI.tx = function(c, s, o){
+  var on = o.on, t = o.t || 0, gc = on ? '#8ff0b4' : '#5fa67c';
+  if (on) glow(c, 0, -s*.1, s*.6, 'rgba(120,235,160,A)', .45);
+  rr(c, -s*.2, s*.2, s*.4, s*.2, s*.05); c.fillStyle = '#3c4a43'; c.fill(); c.lineWidth = s*.025; c.strokeStyle = gc; c.stroke();
+  NI.line(c, s*.04, '#b9c4bf'); c.beginPath(); c.moveTo(-s*.12, s*.2); c.lineTo(0, -s*.22); c.lineTo(s*.12, s*.2); c.moveTo(-s*.07, s*.02); c.lineTo(s*.07, s*.02); c.stroke();
+  c.beginPath(); c.arc(0, -s*.25, s*.06, 0, 7); c.fillStyle = on ? '#d8ffe6' : '#7fc89c'; c.fill();
+  c.lineCap = 'round';
+  for (var j=0;j<2;j++){ var ph = on ? ((t*1.6 + j*.5) % 1) : .35 + j*.3, r = s*(.12 + ph*.26), al = on ? 1 - ph : .5;
+    c.lineWidth = s*.04; c.strokeStyle = 'rgba(143,240,180,' + al.toFixed(3) + ')';
+    c.beginPath(); c.arc(0, -s*.25, r, -Math.PI*.85, -Math.PI*.55); c.stroke();
+    c.beginPath(); c.arc(0, -s*.25, r, -Math.PI*.45, -Math.PI*.15); c.stroke(); }
+};
+// 受信機: パラボラ。電波の輪が外から入ってくる。受けている間は発電
+NI.rx = function(c, s, o){
+  var on = o.on, t = o.t || 0, gc = on ? '#8ff0b4' : '#5fa67c';
+  if (on) glow(c, 0, 0, s*.58, 'rgba(120,235,160,A)', .45);
+  c.fillStyle = '#6b717a'; c.fillRect(-s*.035, s*.08, s*.07, s*.24); rr(c, -s*.17, s*.3, s*.34, s*.08, s*.03); c.fill();
+  c.save(); c.translate(0, s*.06); c.rotate(-Math.PI/5);
+  c.beginPath(); c.moveTo(-s*.3, -s*.1); c.quadraticCurveTo(0, s*.22, s*.3, -s*.1); c.closePath();
+  var g = c.createLinearGradient(0, -s*.1, 0, s*.1); g.addColorStop(0, '#e9eef2'); g.addColorStop(1, '#9aa6b2'); c.fillStyle = g; c.fill();
+  c.lineWidth = s*.025; c.strokeStyle = gc; c.stroke();
+  NI.line(c, s*.025, '#c9d2db'); c.beginPath(); c.moveTo(0, s*.06); c.lineTo(0, -s*.2); c.stroke();
+  c.beginPath(); c.arc(0, -s*.22, s*.04, 0, 7); c.fillStyle = on ? '#d8ffe6' : '#7fc89c'; c.fill();
+  c.restore();
+  c.lineCap = 'round';
+  for (var j=0;j<2;j++){ var ph = on ? 1 - ((t*1.6 + j*.5) % 1) : .4 + j*.3, r = s*(.1 + ph*.22), al = on ? 1 - ph*.7 : .5;
+    c.lineWidth = s*.035; c.strokeStyle = 'rgba(143,240,180,' + al.toFixed(3) + ')';
+    c.beginPath(); c.arc(s*.22, -s*.3, r, Math.PI*.55, Math.PI*.95); c.stroke(); }
+};
+// 電気自動車: 上から見た車。向き(d)に合わせて回る。前にヘッドライト、屋根に稲妻。止まって電気を流している間は光る
+NI.car = function(c, s, o){
+  var on = o.on, park = o.park;
+  if (park) glow(c, 0, 0, s*.62, 'rgba(255,214,110,A)', .55);
+  c.save(); c.rotate(CARD[o.d || 1] || 0);
+  if (!on){ NI.line(c, s*.045, 'rgba(246,211,101,.7)'); c.beginPath(); c.moveTo(s*.38, -s*.1); c.lineTo(s*.47, 0); c.lineTo(s*.38, s*.1); c.stroke(); }   // 進む向き
+  c.fillStyle = '#1b1d21';
+  [[-.2,-.25],[.18,-.25],[-.2,.25],[.18,.25]].forEach(function(w){ rr(c, s*(w[0] - .08), s*(w[1] - .05), s*.16, s*.1, s*.03); c.fill(); });
+  rr(c, -s*.36, -s*.22, s*.7, s*.44, s*.13);
+  var g = c.createLinearGradient(0, -s*.22, 0, s*.22); g.addColorStop(0, '#8fdcff'); g.addColorStop(1, '#3a9fd0');
+  c.fillStyle = g; c.fill(); c.lineWidth = s*.025; c.strokeStyle = '#d9f3ff'; c.stroke();
+  rr(c, s*.06, -s*.17, s*.14, s*.34, s*.05); c.fillStyle = '#23394a'; c.fill();
+  rr(c, -s*.3, -s*.15, s*.1, s*.3, s*.04); c.fillStyle = '#2c4658'; c.fill();
+  c.fillStyle = on ? '#fff3b0' : '#c9b46a'; rr(c, s*.29, -s*.17, s*.06, s*.09, s*.02); c.fill(); rr(c, s*.29, s*.08, s*.06, s*.09, s*.02); c.fill();
+  if (on && !park){ c.save(); c.globalCompositeOperation = 'lighter'; glow(c, s*.5, 0, s*.3, 'rgba(255,240,170,A)', .4); c.restore(); }
+  c.rotate(-(CARD[o.d || 1] || 0));
+  c.fillStyle = park ? '#ffe48a' : on ? '#f6d365' : 'rgba(246,211,101,.8)';
+  c.beginPath(); c.moveTo(s*.03, -s*.13); c.lineTo(-s*.07, s*.02); c.lineTo(0, s*.02); c.lineTo(-s*.03, s*.13); c.lineTo(s*.07, -s*.02); c.lineTo(0, -s*.02); c.closePath(); c.fill();
+  c.restore();
+};
 function drawDev(c, k, x, y, s, o){
   o = o || {};
   c.save(); c.translate(x, y);
@@ -2294,7 +2779,7 @@ function iconCanvas(cv, k, px, o){
 
 /* ---------- 画面 ---------- */
 function show(id){ Array.prototype.forEach.call(document.querySelectorAll('.screen'), function(s){ s.classList.toggle('on', s.id === id); }); }
-function openOv(id){ $(id).classList.add('on'); }
+function openOv(id){ if (id === 'helpOv'){ var nk = SV && SV.seenK && Object.keys(SV.seenK).length; Array.prototype.forEach.call($(id).querySelectorAll('.ex.nk'), function(e){ e.style.display = nk ? '' : 'none'; }); } $(id).classList.add('on'); }   // 遊び方: 新しい装置の行は、BANK F に入ってから
 Array.prototype.forEach.call(document.querySelectorAll('.ov'), function(ov){
   ov.addEventListener('click', function(e){ if (e.target === ov || e.target.hasAttribute('data-close')) { ov.classList.remove('on'); if (MENU_RET === ov.id) { MENU_RET = null; openOv('menuOv'); } } });
 });
@@ -2761,7 +3246,7 @@ var G = null;
 function startStage(i){
   homeBank = null;   // もどったら、いま遊んだ面(か次の面)の BANK を見せる
   var st = STAGES[i];
-  G = {i:i, st:st, B:VE.load(st), parts:(SV.wip[st.id] || []).map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1}; }),
+  G = {i:i, st:st, B:VE.load(st), parts:(SV.wip[st.id] || []).map(function(p){ return {k:p.k,x:p.x,y:p.y,d:p.d||1,c:p.c||0}; }),
        hist:[], redo:[], running:false, S:null, won:false, angs:{}, t0:performance.now(), wonAt:0, ranFanRight:false, runs:0, undos:0};
   SV.last = st.id; save();
   $('kpanel').classList.remove('smpm'); $('tray').className = ''; STRIP = false; $('tray').dataset.strip = ''; syncTab();
@@ -2772,6 +3257,22 @@ function startStage(i){
   show('game');
   renderTray(); layout(); setRun(false);
   hideHand(); guideT = 0;
+  newDevIntro(st);
+}
+// はじめて出てくる装置(BANK F から)は、面に入ったときに紹介する
+function newDevIntro(st){
+  SV.seenK = SV.seenK || {};
+  var ks = []; Object.keys(st.inv).concat((st.fixed || []).map(function(f){ return f.k; })).forEach(function(k){ if (NEWK[k] && !SV.seenK[k] && ks.indexOf(k) < 0) ks.push(k); });
+  if (!ks.length) return;
+  ks.forEach(function(k){ SV.seenK[k] = 1; }); save();
+  var h = '<h2>NEW！ 新しい装置</h2>';
+  ks.forEach(function(k){ h += '<div class="ex"><div class="pair"><canvas data-nk="' + k + '"></canvas></div><p>' + INFO[k][0] + '<small>' + INFO[k][1] + '</small></p></div>'; });
+  h += '<button class="closeBtn" data-close>OK</button>';
+  var ov = $('newOv'); if (!ov){ ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'newOv'; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if (e.target === ov || e.target.hasAttribute('data-close')) ov.classList.remove('on'); }); }
+  ov.innerHTML = '<div class="sheet">' + h + '</div>';
+  Array.prototype.forEach.call(ov.querySelectorAll('canvas[data-nk]'), function(cv){ iconCanvas(cv, cv.dataset.nk, 44, {d:1, on:true, t:0}); });
+  setTimeout(function(){ openOv('newOv'); }, 350);
 }
 // 上の液晶: パターン番号(バンク-面)・16ステップ(いま鳴っている位置と、置いた楽器が鳴る位置)・置いた楽器の数。タップでつまみ
 var lcdNoteUntil = 0;
@@ -2961,9 +3462,9 @@ function renderTray(){
     return;
   }
   var left = counts(), h = '';
-  ORDER.forEach(function(k){ if (G.st.inv[k] == null) return;
+  TRAYK.forEach(function(k){ if (G.st.inv[k] == null) return;
     h += '<div class="slot' + (left[k] ? '' : ' zero') + '" data-k="' + k + '"><canvas></canvas><b>' + left[k] + '</b></div>'; });
-  if (!ST){ $('tray').className = ''; $('tray').innerHTML = h;
+  if (!ST){ $('tray').className = Object.keys(G.st.inv).length >= 7 ? 'many' : ''; $('tray').innerHTML = h;
   Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 54, {d:1}); }); }
   $('tUndo').classList.toggle('dis', !G.hist.length);
   $('tRedo').classList.toggle('dis', !G.redo.length);
@@ -3009,6 +3510,7 @@ function wireDist(){
   function push(x, y, v){ var k = x+','+y; if (d[k] == null){ d[k] = v; qu.push([x, y]); } }
   push(B.src[0], B.src[1], 0);
   G.parts.concat(B.fixed).forEach(function(p){ if (VE.KIND[p.k] && VE.KIND[p.k].role === 'producer' && B.wire[p.y][p.x]) push(p.x, p.y, 0); });
+  if (G.S) G.S.devs.forEach(function(p){ if (p.k === 'car' && p.park && B.wire[p.y][p.x]) push(p.x, p.y, 0); });
   while (qu.length){ var c = qu.shift(), w = B.wire[c[1]][c[0]], v = d[c[0]+','+c[1]];
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(o){ var x = c[0]+o[0], y = c[1]+o[1];
       if (x >= 0 && y >= 0 && x < B.w && y < B.h && B.wire[y][x] === w) push(x, y, v + 1); }); }
@@ -3049,6 +3551,9 @@ function tick(){
   var played = {};
   S.devs.forEach(function(d, i){ if (d.on && !prev[i] && !played[d.k]){ played[d.k] = 1; SFX[d.k] && SFX[d.k](); } });
   if (S.hits.some(function(h){ return h.ok; })) SFX.puff();
+  if (S.dhits.some(function(h){ return h.ok; })) SFX.drip();
+  G.dabs = S.dhits.map(function(h){ return {fx:h.fx, fy:h.fy, x:h.x, y:h.y, ok:h.ok, tk:S.tick}; });   // 水が水車に落ちる・ぶつかってはねる様子
+  if (S.devs.some(function(d){ return d.k === 'car' && d.park && !d.parkSeen && (d.parkSeen = 1); })){ G.wd = wireDist(); SFX.place(); }   // 電気自動車が止まった: そこから電線に電気が走る
   G.abs = S.hits.map(function(h){ return {fx:h.fx, fy:h.fy, x:h.x, y:h.y, ok:h.ok, age:h.age || 1, tk:S.tick}; });   // 湯気がセンサーに吸いこまれる(ぶつかって消える)様子を、次のコマのあいだに描く
   if (S.won && !G.won){
     G.won = true; G.wonAt = performance.now();
@@ -3127,7 +3632,7 @@ function draw(now, dt){
   if (S) S.rays.forEach(function(r){ for (var i=1;i<=r.n+1;i++) litC[(r.x + r.dx*i) + ',' + (r.y + r.dy*i)] = i > r.n ? 2 : 1; });
   var fl = G.flash && now - G.flash.t < 260 ? 1 - (now - G.flash.t) / 260 : 0;
   var bnAt = {};
-  (S ? S.devs : B.fixed.concat(G.parts)).forEach(function(d){ if (BNC[d.k]) bnAt[d.x+','+d.y] = {b:BNC[d.k], on:!!d.on}; });
+  (S ? S.devs : B.fixed.concat(G.parts)).forEach(function(d){ var bk = kal(d.k); if (BNC[bk]) bnAt[d.x+','+d.y] = {b:BNC[bk], on:!!d.on}; });
   // 電気が通った電線のパッド: 電気の流れに合わせて、明るさの波が電源から先へ進む(控えめ)
   var ph = S ? S.tick + frac : 0;
   for (var y=0;y<B.h;y++) for (var x=0;x<B.w;x++){
@@ -3183,6 +3688,17 @@ function draw(now, dt){
     });
     c.restore();
   }
+  // 電波の届く範囲: 置いた送信機のまわりに点線の円(4マス)。電波を出している間は、輪が外へ広がる
+  (S ? S.devs : B.fixed.concat(G.parts)).forEach(function(d){
+    if (d.k !== 'tx') return;
+    var cx = d.x*s+s/2, cy = d.y*s+s/2, R = Math.sqrt(VE.RADIO_R2)*s;
+    c.save(); c.beginPath(); c.rect(0, 0, B.w*s, B.h*s); c.clip();
+    c.beginPath(); c.arc(cx, cy, R, 0, 7);
+    c.fillStyle = d.on ? 'rgba(120,235,160,.08)' : 'rgba(120,235,160,.035)'; c.fill();
+    c.setLineDash([s*.12, s*.12]); c.lineWidth = Math.max(1, s*.03); c.strokeStyle = d.on ? 'rgba(143,240,180,.6)' : 'rgba(143,240,180,.28)'; c.stroke(); c.setLineDash([]);
+    if (d.on) for (var j=0;j<2;j++){ var ph = (T*.9 + j*.5) % 1; c.beginPath(); c.arc(cx, cy, R*ph, 0, 7); c.lineWidth = Math.max(1, s*.04); c.strokeStyle = 'rgba(143,240,180,' + (.5*(1 - ph)).toFixed(3) + ')'; c.stroke(); }
+    c.restore();
+  });
   // 物
   var objs = [];
   for (y=0;y<B.h;y++) for (x=0;x<B.w;x++) if (B.block[y][x]) objs.push({k:'block',x:x,y:y});
@@ -3194,12 +3710,14 @@ function draw(now, dt){
   devs.forEach(function(d){
     if (drag && drag.from === 'board' && drag.part === d) return;
     var key = d.x+','+d.y, a = G.angs[key] || 0;
-    var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : d.k === 'sensor' ? 6 : 0) : (d.k === 'sensor' && d.hold > 0 ? 3 : 0);   // センサーの羽根車は湯気を受けると回り出す
+    var spin = d.on ? (d.k === 'fan' ? 9 : d.k === 'mill' ? 7 : d.k === 'sensor' || d.k === 'wheel' ? 6 : d.k === 'warp' ? 0 : 0) : ((d.k === 'sensor' || d.k === 'wheel') && d.hold > 0 ? 3 : 0);   // センサーの羽根車は湯気を受けると回り出す
     G.angs[key] = a + spin*dt*(d.k === 'fan' ? 1 : (d.d || 1));
-    objs.push({k:d.k, x:d.x, y:d.y, on:!!d.on, d:d.d, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0, fixed:!!d.fixed || G.st.fixed && G.st.fixed.some(function(f){ return f.x === d.x && f.y === d.y; })});
+    var ox = d.x, oy = d.y;
+    if (S && d.k === 'car' && d.px != null && d.warp !== S.tick){ ox = d.px + (d.x - d.px)*frac; oy = d.py + (d.y - d.py)*frac; }   // 走る車はコマのあいだもなめらかに
+    objs.push({k:d.k, x:ox, y:oy, on:!!d.on, d:d.d, c:d.c || 0, park:!!d.park, ang:G.angs[key], lit:!!lit[key], hot:d.hold > 0, fixed:!!d.fixed || G.st.fixed && G.st.fixed.some(function(f){ return f.x === d.x && f.y === d.y; })});
   });
   objs.forEach(function(o){
-    var bn = BNC[o.k] || 0, sc = 1 + bn * (o.on ? .24 : .035), cx = o.x*s+s/2, cy = o.y*s+s/2;
+    var bn = BNC[kal(o.k)] || 0, sc = 1 + bn * (o.on ? .24 : .035), cx = o.x*s+s/2, cy = o.y*s+s/2;
     // 電気が届いて動いている装置: 鳴った瞬間にマスの外まで光があふれ、光の輪が広がって消える
     if (o.on && bn > .02){
       c.save(); c.globalCompositeOperation = 'lighter';
@@ -3209,7 +3727,7 @@ function draw(now, dt){
       c.restore();
     }
     if (sc > 1.001){ c.save(); c.translate(cx, cy + s*.1); c.scale(sc, sc); c.translate(-cx, -cy - s*.1); }
-    drawDev(c, o.k, cx, cy, s, {on:o.on, d:o.d, ang:o.ang, lit:o.lit, hot:o.hot, t:T});
+    drawDev(c, o.k, cx, cy, s, {on:o.on, d:o.d, c:o.c, park:o.park, ang:o.ang, lit:o.lit, hot:o.hot, t:T});
     if (o.fixed){ var br = Math.max(2.2, s*.06); c.lineWidth = Math.max(1, s*.018);
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(v){ var bx = cx + v[0]*s*.36, by = cy + v[1]*s*.36;
         c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = '#c9ced6'; c.fill(); c.strokeStyle = '#2a2d31'; c.stroke();
@@ -3233,6 +3751,23 @@ function draw(now, dt){
       if (a < .02) return;
       c.fillStyle = 'rgba(236,240,245,' + a + ')';
       c.beginPath(); c.arc(qx*s+s/2 - r*.35, qy*s+s/2, r*.75, 0, 7); c.arc(qx*s+s/2 + r*.35, qy*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
+    });
+  }
+  // 水のしずく: 給水器から落ちる。水車に入ると、しぶきを上げて消える
+  if (S){
+    S.drops.forEach(function(p){
+      if (!p.age) return;
+      var px = p.px + (p.x - p.px)*frac, py = p.py + (p.y - p.py)*frac, cx = px*s+s/2, cy = py*s+s/2, r = s*.11;
+      c.fillStyle = 'rgba(120,196,255,.92)'; c.beginPath(); c.moveTo(cx, cy - r*2); c.quadraticCurveTo(cx + r*1.1, cy - r*.2, cx, cy + r); c.quadraticCurveTo(cx - r*1.1, cy - r*.2, cx, cy - r*2); c.fill();
+      c.fillStyle = 'rgba(235,248,255,.8)'; c.beginPath(); c.arc(cx - r*.35, cy - r*.2, r*.28, 0, 7); c.fill();
+    });
+    (G.dabs || []).forEach(function(h){
+      if (h.tk !== S.tick) return;
+      var e = frac, cx = (h.fx + (h.x - h.fx)*.6)*s + s/2, cy = (h.fy + (h.y - h.fy)*.6)*s + s/2;
+      c.strokeStyle = 'rgba(150,210,255,' + (.8*(1 - e)).toFixed(3) + ')'; c.lineWidth = Math.max(1, s*.03);
+      c.beginPath(); c.ellipse(cx, cy, s*(.12 + .3*e), s*(.05 + .1*e), 0, 0, 7); c.stroke();
+      if (h.ok) for (var j=0;j<3;j++){ var a2 = -Math.PI/2 + (j - 1)*.8; c.fillStyle = 'rgba(160,215,255,' + (.8*(1 - e)).toFixed(3) + ')';
+        c.beginPath(); c.arc(cx + Math.cos(a2)*s*.28*e, cy + Math.sin(a2)*s*.28*e, s*.035, 0, 7); c.fill(); }
     });
   }
   // クリアの光: ゴールから輪、お祝いの間は拍ごとに盤全体が光り、ゴールから輪が広がる
@@ -3446,6 +3981,12 @@ function up(e){
     }
     G.lastTap = {part:p.part, t:nt, m0:p.part.m ? 1 : 0};
     snapshot(); p.part.m = p.part.m ? 0 : 1; ss('mute'); vib(8); lcdNote((SINFO[p.k] || [''])[0] + (p.part.m ? ' OFF' : ' ON'), 700); commit(); return;
+  }
+  if (p.from === 'board' && !G.smp && (p.k === 'mirror' || p.k === 'car')){   // 鏡: 「/」と「\」を入れかえ / 電気自動車: → ↓ ← ↑ の順に向きを変える
+    editStop(); snapshot();
+    if (p.k === 'mirror'){ p.part.d = -(p.part.d || 1); lcdNote('鏡 ' + (p.part.d > 0 ? '／' : '＼'), 800); }
+    else { var cy = {'1':2, '2':-1, '-1':-2, '-2':1}; p.part.d = cy[p.part.d || 1]; lcdNote('電気自動車 ' + {'1':'→', '2':'↓', '-1':'←', '-2':'↑'}[p.part.d], 800); }
+    SFX.flip(); vib(10); commit(); return;
   }
   if (p.from === 'board' && p.k === 'fan'){
     editStop(); snapshot(); p.part.d = -(p.part.d || 1); SFX.flip(); vib(10); commit();
