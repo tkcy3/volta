@@ -290,6 +290,13 @@ button:active{transform:scale(.95)}
 /* drag ghost / long-press card / guide hand */
 #ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:40;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 #card{position:fixed;z-index:45;display:none;pointer-events:none;max-width:280px;background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#smpPick{position:fixed;left:0;top:0;width:0;height:0;z-index:46;display:none;touch-action:none}   /* サンプラー: フリックで選ぶ札(指のまわりの上下左右) */
+#smpPick.on{display:block}
+#smpPick .c{position:fixed;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(242,193,78,.18);border:2px solid #f2c14e}
+#smpPick button{position:fixed;min-width:48px;height:44px;margin:-22px 0 0 -24px;padding:0 6px;border-radius:12px;background:#17150d;border:2px solid #5a4a20;color:#c9b77a;font:800 15px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.55);touch-action:none}
+#smpPick button.cur{color:#ffe9a0;border-color:#f2c14e}
+#smpPick button.hov{background:#f2c14e;color:#17150d;border-color:#fff}
+#smpPick button i{display:block;width:22px;height:22px;border-radius:50%}
 #card .hd{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin-bottom:4px}
 #card .hd canvas{width:34px;height:34px}
 #card p{margin:0;font-size:15.5px;line-height:1.5}
@@ -434,7 +441,7 @@ html.clk .screen,html.clk .ov,html.clk #instOv,html.clk #boot{top:20px}
 </div>
 
 <canvas id="ghost"></canvas>
-<div id="card"><div class="hd"><canvas id="cardIco" width="68" height="68"></canvas><span id="cardName"></span></div><p id="cardTx"></p></div>
+<div id="smpPick"></div><div id="card"><div class="hd"><canvas id="cardIco" width="68" height="68"></canvas><span id="cardName"></span></div><p id="cardTx"></p></div>
 <div id="hand"><svg width="40" height="50" viewBox="-14 -14 40 50"><circle class="r1" r="8" fill="none" stroke="rgb(255,236,170)" stroke-width="2"/><circle class="r2" r="12" fill="none" stroke="rgb(255,236,170)" stroke-width="2"/><path class="ar" d="M0 0L0 26L7 20L12 31L17 29L12 18L21 18Z" fill="#f6d365" stroke="#2a2410" stroke-width="2" stroke-linejoin="round"/></svg></div>
 
 <!-- SETTINGS -->
@@ -512,7 +519,7 @@ html.clk .screen,html.clk .ov,html.clk #instOv,html.clk #boot{top:20px}
   <div class="ex"><div class="pair"><canvas data-ico="mirror"></canvas> <canvas data-ico="warp"></canvas></div><p>鏡とワープは、鳴らずに道を変える<small>鏡は光を直角に曲げる。ワープは同じ色の2つで組になり、光・風・湯気・しずく・車、電線の上ならパルスも飛ばす。タップで OFF にすると素通り、ダブルタップで鏡は向き・ワープは色</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサー・水車・受信機は、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機・鏡・電気自動車は向き、ワープは色、ほかは試し鳴らし</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、押してはじいて選ぶ<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。電源・扇風機・鏡・電気自動車・ワープは、フリック入力のように押してはじいた向きで選ぶ。電源は ←BAR ↑1/2 →1/4 ↓1/8、電気自動車ははじいた向きがそのまま車の向き、扇風機・鏡は ← →、ワープは ← ↑ → で色。下がつまみの列のライブ中は押してすぐはじける。装置の列のときは長押ししてからはじくか、出た札をタップ。ダブルタップで順に回すのも今までどおり</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、矢印が動いて見せる）。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ 使い方を見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">字幕つきで1つずつ → そのまま演奏へ</small></button>
   <button class="smpDemo" id="smpDemoLoop" style="margin-top:6px">▶ 演奏だけ見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">前に聴いていた譜面の4曲を、止めるまでくり返す。譜面（A 電球と風・B 水と車・C 光と風）は、つまみの列の DEMO ボタンのメニューで選べる。再生中は ⏮ ⏭ で曲を送れる</small></button>
@@ -1912,8 +1919,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.16.2';
+var VERSION = '0.16.3';
 var UPDATES = [
+  {d:'2026-12-25', v:'0.16.3', t:['🎛 SAMPLER で、電源の間隔・向き・ワープの色を、フリック入力のように押してはじいた向きで選べるようにしました。電源は ←BAR ↑1/2 →1/4 ↓1/8、電気自動車ははじいた向きがそのまま車の向き', 'ライブ中（下がつまみの列）は押してすぐはじけるので一瞬で切りかわります。装置の列のときは長押ししてから。すぐ離すと今までどおり ON/OFF']},
   {d:'2026-12-25', v:'0.16.2', t:['🎬 SAMPLER のデモ演奏を、譜面から選べるようにしました。A 電球と風・B 水と車・C 光と風、それぞれ同じ譜面のままミックスだけ変えた4曲ずつ（全12曲）', '譜面 B に「夜のさざなみ」「ダークダンス」「子守歌」、新しい譜面 C に「光と風の迷路」「星くず」「はずむ」「地下の鐘」', '「演奏だけ」と ⏮ ⏭ は、選んだ譜面の4曲の中で回ります']},
   {d:'2026-12-24', v:'0.16.1', t:['🎬 SAMPLER のデモ演奏に5曲目「水のポップ」を足しました。カリンバ・走るベース・コーラスなど、新しい装置で作った曲です（DEMO のメニューの 5）', 'パターンを開き直すと、ワープの色がもとにもどってしまうのを直しました']},
   {d:'2026-12-24', v:'0.16.0', t:['🎛 SAMPLER に新しい装置が入りました。装置の列の右はし ▸ で切りかえ', '給水器「ぽちゃん」→ 水車のカリンバ、送信機「ピロッ」→ 受信機の「アー」のコーラス、走りながら鳴る電気自動車のシンセベース', '鏡で電球の光を曲げ、ワープで光・風・湯気・しずく・車・パルスを飛ばせます（タップで OFF にすると素通り）']},
@@ -3923,13 +3931,51 @@ function showCard(k, px, py){
   vib(10);
 }
 function hideCard(){ $('card').style.display = 'none'; }
+// サンプラー: 盤の装置を押して、フリック入力のように はじいた向きで選ぶ(電源の間隔・向き・ワープの色)。指の位置ではなく向きで決めるので、盤の端の装置を外へはじいても選べる
+var DIRN = {'1':'→', '2':'↓', '-1':'←', '-2':'↑'};
+var FLICK = 16;   // これだけ動いたら向きが決まる(px)
+var SPICK = {
+  src:   function(p){ var o = {}; [['l',0],['u',1],['r',2],['d',3]].forEach(function(q){ o[q[0]] = {l:RATEL[q[1]], cur:(p.r || 0) === q[1], f:function(){ p.r = q[1]; p.m = 0; }, msg:'⚡ ' + RATEN[q[1]]}; }); return o; },
+  fan:   function(p){ return {l:{l:'←', cur:(p.d || 1) === -1, f:function(){ p.d = -1; }, msg:'扇風機 ←', au:1}, r:{l:'→', cur:(p.d || 1) === 1, f:function(){ p.d = 1; }, msg:'扇風機 →', au:1}}; },
+  mirror:function(p){ return {l:{l:'＼', cur:p.d === -1, f:function(){ p.d = -1; }, msg:'鏡 ＼'}, r:{l:'／', cur:(p.d || 1) === 1, f:function(){ p.d = 1; }, msg:'鏡 ／'}}; },
+  car:   function(p){ var o = {}; [['l',-1],['u',-2],['r',1],['d',2]].forEach(function(q){ o[q[0]] = {l:DIRN[q[1]], cur:(p.d || 1) === q[1], f:function(){ p.d = q[1]; }, msg:'電気自動車 ' + DIRN[q[1]], au:1}; }); return o; },
+  warp:  function(p){ var o = {}; [['l',0],['u',1],['r',2]].forEach(function(q){ o[q[0]] = {h:'<i style="background:' + ['#b48cff', '#5fe0c8', '#ffaa55'][q[1]] + '"></i>', cur:(p.c || 0) === q[1], f:function(){ p.c = q[1]; }, msg:'ワープ ' + WARPN[q[1]]}; }); return o; }
+};
+var PICK = {on:false, part:null, opts:{}, x:0, y:0};
+function smpPickOpen(part, px, py){
+  var el = $('smpPick'), opts = SPICK[part.k](part), R = 58, h = '<div class="c" style="left:' + px + 'px;top:' + py + 'px"></div>';
+  PICK = {on:true, part:part, opts:opts, x:px, y:py};
+  var off = {l:[-R, 0], u:[0, -R], r:[R, 0], d:[0, R]};
+  Object.keys(opts).forEach(function(k){ var o = opts[k];   // 画面の端では札だけ内側へ(向きの判定はそのまま)
+    var bx = Math.max(30, Math.min(innerWidth - 30, px + off[k][0])), by = Math.max(28, Math.min(innerHeight - 28, py + off[k][1]));
+    h += '<button data-k="' + k + '" class="' + (o.cur ? 'cur' : '') + '" style="left:' + bx + 'px;top:' + by + 'px">' + (o.h || o.l) + '</button>'; });
+  el.innerHTML = h; el.classList.add('on'); vib(10);
+}
+function smpPickClose(){ PICK.on = false; $('smpPick').classList.remove('on'); }
+function smpPickDir(x, y){   // 押した所からの向き。動きが小さければ null
+  var dx = x - PICK.x, dy = y - PICK.y; if (dx*dx + dy*dy < FLICK*FLICK) return null;
+  var k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
+  return PICK.opts[k] ? k : null;
+}
+function smpPickBtn(k){ return k ? $('smpPick').querySelector('button[data-k="' + k + '"]') : null; }
+function smpPickAt(x, y){ return smpPickBtn(smpPickDir(x, y)); }   // 向きだけで決める(端で内側へずらした札が指の下に来ても、動かさずに離せば選ばない)
+function smpPickHover(x, y){ var b = smpPickAt(x, y); Array.prototype.forEach.call($('smpPick').querySelectorAll('button'), function(c){ c.classList.toggle('hov', c === b); }); }
+function smpPickDo(b){
+  var o = PICK.opts[b.dataset.k], p = PICK.part; smpPickClose(); if (!o || !p || !G || !G.smp || G.parts.indexOf(p) < 0) return;
+  snapshot(); o.f(); SFX.flip(); vib(10); commit(); ss('dbl'); lcdNote(o.msg, 900);
+  if (o.au) smpAudition(p.k, p.x, p.y);
+}
+$('smpPick').addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); var b = e.target.closest('button'); if (b) smpPickDo(b); });
+document.addEventListener('pointerdown', function(e){ if (PICK.on && !$('smpPick').contains(e.target)) smpPickClose(); }, true);
 
 function down(e, from, k, part){
   if (!G || (G.won && G.running)) return;
   e.preventDefault();
   hideHand(); guideT = performance.now() + 2500;
   press = {x:e.clientX, y:e.clientY, from:from, k:k, part:part, t:performance.now(), id:e.pointerId, moved:false, long:false};
-  press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; showCard(press.k, press.x, press.y); } }, LONG);
+  // サンプラーのライブ(下がつまみの列)では、盤の装置は動かないので、押して0.15秒で選ぶパネル(すぐすべらせれば、その瞬間に出る)。すぐ離せば ON/OFF
+  press.quick = !!(G.smp && from === 'board' && SPICK[k] && STRIP);
+  press.timer = setTimeout(function(){ if (press && !press.moved){ press.long = true; if (G && G.smp && press.from === 'board' && SPICK[press.k]) smpPickOpen(press.part, press.x, press.y); else showCard(press.k, press.x, press.y); } }, press.quick ? 150 : LONG);
 }
 $('tray').addEventListener('pointerdown', function(e){
   if ($('kpanel').classList.contains('on')){ $('kpanel').classList.remove('on'); renderTitle(); syncTab(); e.preventDefault(); return; }   // パネルを閉じるだけ(そのまま装置をつかまない)
@@ -3965,7 +4011,9 @@ function penAt(cell){
 window.addEventListener('pointermove', function(e){
   if (!press) return;
   if (press.from === 'pen'){ var pc = boardCell(e.clientX, e.clientY); if (pc) penAt(pc); return; }
+  if (press.long && PICK.on){ smpPickHover(e.clientX, e.clientY); return; }
   var dx = e.clientX - press.x, dy = e.clientY - press.y;
+  if (press.quick && !PICK.on && dx*dx + dy*dy > 81){ clearTimeout(press.timer); press.long = true; press.moved = true; smpPickOpen(press.part, press.x, press.y); smpPickHover(e.clientX, e.clientY); return; }
   if (!press.moved && dx*dx + dy*dy > 81){
     press.moved = true; clearTimeout(press.timer);
     if (press.long){ return; }
@@ -3994,6 +4042,7 @@ function up(e){
   if (!press) return;
   clearTimeout(press.timer); hideCard();
   var p = press; press = null;
+  if (p.long && PICK.on){ var hb = smpPickAt(e.clientX, e.clientY); if (hb) smpPickDo(hb); else if (p.quick) smpPickClose(); else smpPickHover(-1, -1); return; }   // ライブで選ばずに離したら閉じる。長押しで出したときは、そのままタップで選べる
   if (p.from === 'pen'){ G.penCell = null; if (p.ch){ ss('wire', p.n || 1); G.hist.push(p.snap); if (G.hist.length > 80) G.hist.shift(); G.redo = []; commit(); } return; }
   if (p.from === 'cell'){ if (!p.moved) lcdNote(smpLabel('bulb', p.cell[1]) + ' / ' + DRUMS[VS.H - 1 - p.cell[1]], 1100); return; }
   if (drag){
