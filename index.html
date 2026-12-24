@@ -59,6 +59,11 @@ button:active{transform:scale(.95)}
 #tray.smp .slot.pen{background:linear-gradient(180deg,#7d6831,#5a4a20);box-shadow:0 3px 0 #16181b,0 0 10px rgba(246,211,101,.4)}
 #tray.smp .slot b{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.5px;right:auto;left:0;width:100%;text-align:center;bottom:1px;color:#c9ccd1}
 #tray.smp .slot.pen b{color:#ffe9a0}
+#tray.smp.pg2,#tray.smp.pg1{gap:4px}
+#tray.smp .slot.pg{flex:0 0 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 15px ui-monospace,Menlo,monospace;color:#f2c14e;background:#17150d;border-color:#0e0d08}   /* サンプラー: 装置の列のページ(基本の6つ ⇔ 新しい7つ) */
+#tray.smp .slot.pg small{font-size:8px;letter-spacing:.5px;color:#c9b77a}
+#tray.smp .slot.pg.nw{box-shadow:0 3px 0 #16181b,0 0 10px rgba(242,193,78,.55);animation:pgNew 1.4s ease-in-out infinite}
+@keyframes pgNew{50%{box-shadow:0 3px 0 #16181b,0 0 16px rgba(242,193,78,.95)}}
 #tray.strip{align-items:center;gap:4px}
 #tray.strip .kn{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 1 50px;min-width:0;touch-action:none}
 #tray.strip .kn canvas{width:100%;max-width:44px;height:auto;aspect-ratio:1/1;touch-action:none}   /* 列がせまいときは、となりと重ならないように縮む */
@@ -496,9 +501,13 @@ html.clk .screen,html.clk .ov,html.clk #instOv,html.clk #boot{top:20px}
   <div class="ex"><div class="pair"><canvas data-ico="bulb"></canvas>›<canvas data-ico="solar"></canvas></div><p>電球の光でパネルも同時に鳴る<small>電球はプラック、パネルはキラッとした高い音</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="fan"></canvas>›<canvas data-ico="mill"></canvas></div><p>扇風機の風で風車がベースを鳴らす<small>風は1マスずつ進むので、離すほど遅れて鳴る</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="kettle"></canvas>›<canvas data-ico="sensor"></canvas></div><p>やかんはリード、センサーは和音<small>湯気は1マスずつ昇る。風が吹くと流される</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサーは、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="faucet"></canvas>›<canvas data-ico="wheel"></canvas></div><p>給水器は「ぽちゃん」、水車はカリンバ<small>しずくは1マスずつ落ちる。風が吹くと流される。装置の列の右はし ▸ で、新しい装置のページ</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="tx"></canvas>›<canvas data-ico="rx"></canvas></div><p>送信機は「ピロッ」、受信機は「アー」のコーラス<small>4マス以内(点線の円)の受信機が同時に鳴る。壁ごしでも届く</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="car"></canvas></div><p>電気自動車は、走りながらシンセベース<small>2コマに1マス進み、進むたびにその段の音。上下に走ると音階をかけ上がる。ふさがったら止まって、そこの電線へパルス。ダブルタップで向き</small></p></div>
+  <div class="ex"><div class="pair"><canvas data-ico="mirror"></canvas> <canvas data-ico="warp"></canvas></div><p>鏡とワープは、鳴らずに道を変える<small>鏡は光を直角に曲げる。ワープは同じ色の2つで組になり、光・風・湯気・しずく・車、電線の上ならパルスも飛ばす。タップで OFF にすると素通り、ダブルタップで鏡は向き・ワープは色</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px">⚡</div><p>鳴ったパネル・風車・センサー・水車・受信機は、のっている電線にパルスを流す<small>つなげると、音が音を呼ぶ連鎖になる</small></p></div>
   <div class="ex"><div class="pair"><canvas data-ico="wire"></canvas></div><p>電線は ✎ をオンにして盤をなぞる<small>電線の上からなぞると消える。鳴らしたまま置きかえてOK</small></p></div>
-  <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機は向き、ほかは試し鳴らし</small></p></div>
+  <div class="ex"><div class="pair" style="font-size:20px">👆</div><p>タップで ON/OFF、ダブルタップで設定<small>OFF の装置は鳴らない（光・風・湯気・パルスはそのまま）。OFF の電源は送らない。ダブルタップで電源は間隔（1小節・2拍・1拍・8分）、扇風機・鏡・電気自動車は向き、ワープは色、ほかは試し鳴らし</small></p></div>
   <div class="ex"><div class="pair" style="font-size:20px;color:#ff5f4f">●</div><p>REC で演奏をまるごと録音<small>次の小節の頭から、置きかえ・ON/OFF・つまみ・曲の切りかえを16分音符単位で記録。FX の TAKE ▶ で、そのときとまったく同じ演奏を再生（どこをさわったかは、矢印が動いて見せる）。録音は4つまで</small></p></div>
   <button class="smpDemo" id="smpDemoBtn">▶ 使い方を見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">字幕つきで1つずつ → そのまま演奏へ</small></button>
   <button class="smpDemo" id="smpDemoLoop" style="margin-top:6px">▶ 演奏だけ見る<small style="display:block;font-size:11px;color:#c9b77a;font-weight:600">4曲を止めるまでくり返す（前に止めた曲から）。再生中は ⏮ ⏭ で曲を送れる</small></button>
@@ -753,47 +762,71 @@ var VE = (function(){
 /* ===== VOLTA sampler (サンプラーモードの動き) =====
    ・電源は決まった間隔で「電気のパルス」を送り出す。パルスは電線を1コマ(16分音符)に1マス進む
    ・パルスが届いた装置が、その瞬間に鳴る。電源のとなり=拍のあたま、1マス離れるごとに16分ずつ遅れる
-   ・電球: 鳴ると同時に上下左右へ光。最初に当たったのがパネルなら、パネルも同時に鳴る(和音になる)
+   ・電球: 鳴ると同時に上下左右へ光。最初に当たったのがパネルなら、パネルも同時に鳴る(和音になる)。鏡で曲がり、ワープを通る
    ・扇風機: 鳴ると風が1コマ1マス進む(4マスまで)。風車に届いたら風車が鳴る(届くまでのマスの数だけ遅れる)
    ・やかん: 鳴ると湯気を1つ。湯気は1コマ1マス昇り、風の中では流される。センサーに入ったらセンサーが鳴る
-   ・パネル・風車・センサー: 鳴ると、乗っている電線へ新しいパルスを流す(連鎖)
+   ・給水器: 鳴ると しずくを1つ。しずくは1コマ1マス落ち、風の中では流される。水車に入ったら水車が鳴る
+   ・送信機: 鳴ると電波。4マス以内(中心どうしの距離の2乗 ≤ 16、壁ごしでも)の受信機が同時に鳴る
+   ・電気自動車: 鳴ると、向いている方へ車が走り出す(2コマに1マス)。1マス進むごとに、そのマスの段の音。ふさがったら止まり、止まったマスの電線にパルスを流す
+   ・鏡(光を直角に曲げる)・ワープ(同じ色の2つで組。光・風・湯気・しずく・車・パルスが入ると もう1つから出る)は鳴らない。OFF にすると素通り
+   ・パネル・風車・センサー・水車・受信機: 鳴ると、乗っている電線へ新しいパルスを流す(連鎖)
    ・m = ミュート(電源は送らない、装置は鳴らないが光・風・湯気・パルスはそのまま)
    ・音の高さは縦の位置(下が低い)。扇風機だけは段ごとにちがう打楽器(下からキック・タム・スネア…) */
 var VS = (function(){
-  var W = 8, H = 12, REACH = 4, MAXP = 32;
+  var W = 8, H = 12, REACH = 4, MAXP = 32, MAXCAR = 8, R2 = 16, CAR_EVERY = 2;
   var RATES = [16, 8, 4, 2];   // 電源の間隔(16分音符いくつごと): 1小節・2拍・1拍・8分
-  var CONS = {bulb:1, fan:1, kettle:1}, PROD = {solar:1, mill:1, sensor:1};
+  var CONS = {bulb:1, fan:1, kettle:1, faucet:1, tx:1, car:1}, PROD = {solar:1, mill:1, sensor:1, wheel:1, rx:1}, PASS = {mirror:1, warp:1};
+  var DV = {'1':[1,0], '2':[0,1], '-1':[-1,0], '-2':[0,-1]};
   function inB(x, y){ return x >= 0 && y >= 0 && x < W && y < H; }
   function key(x, y){ return x + ',' + y; }
   function blank(){ var w = []; for (var y=0;y<H;y++) w.push('........'); return {wire:w, parts:[]}; }
-  function newState(){ return {pulses:[], puffs:[], gusts:[]}; }
-  // 1コマ進める。n = 小節の頭が 16 の倍数になる通し番号。pat = {wire:[[bool]], parts:[{k,x,y,d,r}]}
+  function newState(){ return {pulses:[], puffs:[], gusts:[], drops:[], cars:[]}; }
+  // ワープの組: 同じ色の(OFF でない)ワープを置いた順に2つずつ。相手のいないワープは、ただの物
+  function warpPairs(parts){
+    var by = {}, to = {};
+    parts.forEach(function(p){ if (p.k === 'warp' && !p.m){ var c = p.c || 0; (by[c] = by[c] || []).push(p); } });
+    Object.keys(by).forEach(function(c){ var a = by[c]; if (a.length >= 2){ to[key(a[0].x, a[0].y)] = [a[1].x, a[1].y]; to[key(a[1].x, a[1].y)] = [a[0].x, a[0].y]; } });
+    return to;
+  }
+  // 古い保存(風が {x,y,d,len} の形)を今の形(通るマスの列)に直す
+  function fixState(S){
+    S.drops = S.drops || []; S.cars = S.cars || [];
+    S.gusts.forEach(function(g){ if (!g.path){ g.path = []; for (var j=1;j<=g.len;j++) g.path.push([g.x + g.d*j, g.y, g.d]); g.mt = g.mill ? 1 : 0; } });
+  }
+  // 1コマ進める。n = 小節の頭が 16 の倍数になる通し番号。pat = {wire:[[bool]], parts:[{k,x,y,d,r,c,m}]}
   function step(S, pat, n){
-    var occ = {}, i, ev = {trig:[], rays:[], front:[], emit:[], hits:[]}, Q = [], fired = {};
-    pat.parts.forEach(function(p){ occ[key(p.x, p.y)] = p; });
-    var wire = pat.wire;
+    fixState(S);
+    var occ = {}, i, ev = {trig:[], rays:[], front:[], emit:[], hits:[], dhits:[], radio:[], jumps:[], parks:[]}, Q = [], fired = {};
+    pat.parts.forEach(function(p){ if (!(PASS[p.k] && p.m)) occ[key(p.x, p.y)] = p; });   // OFF の鏡・ワープは素通り
+    var wto = warpPairs(pat.parts), wire = pat.wire;
     function cond(x, y){ return inB(x, y) && wire[y][x]; }
-    // 1. 湯気: 風の中なら横へ、ほかは上へ
+    // 粒(湯気・しずく)を1マス動かす。dy=-1 昇る / +1 落ちる。風の中は横へ。ワープに入ったら相手のマスへ
     var wind = {};
-    S.gusts.forEach(function(g){ var k = n - g.t0; for (var j=1;j<=Math.min(g.len, k);j++) wind[key(g.x + g.d*j, g.y)] = g.d; });
-    var keep = [];
-    S.puffs.forEach(function(p){
-      var wd = wind[key(p.x, p.y)], nx = p.x + (wd || 0), ny = p.y - (wd ? 0 : 1);
-      p.px = p.x; p.py = p.y;
-      if (!inB(nx, ny)) return;
-      var o = occ[key(nx, ny)];
-      if (o){ ev.hits.push({x:nx, y:ny, fx:p.x, fy:p.y, ok:o.k === 'sensor', age:p.age}); if (o.k === 'sensor') Q.push(o); return; }
-      p.x = nx; p.y = ny; p.age++;
-      if (p.age < H + 8) keep.push(p);
-    });
-    S.puffs = keep;
+    S.gusts.forEach(function(g){ var k = n - g.t0; for (var j=0;j<Math.min(g.path.length, k);j++) wind[key(g.path[j][0], g.path[j][1])] = g.path[j][2]; });
+    function moveBits(list, dy, want, hits){
+      var keep = [];
+      list.forEach(function(p){
+        var wd = wind[key(p.x, p.y)], nx = p.x + (wd || 0), ny = p.y + (wd ? 0 : dy);
+        p.px = p.x; p.py = p.y; p.w = 0;
+        if (!inB(nx, ny)) return;
+        var kk = key(nx, ny), o = occ[kk];
+        if (o && o.k === 'warp' && wto[kk]){ p.x = p.px = wto[kk][0]; p.y = p.py = wto[kk][1]; p.age++; p.w = 1; keep.push(p); return; }
+        if (o){ hits.push({x:nx, y:ny, fx:p.x, fy:p.y, ok:o.k === want, age:p.age}); if (o.k === want) Q.push(o); return; }
+        p.x = nx; p.y = ny; p.age++;
+        if (p.age < H + 8) keep.push(p);
+      });
+      return keep;
+    }
+    // 1. 湯気(上へ)・しずく(下へ)
+    S.puffs = moveBits(S.puffs, -1, 'sensor', ev.hits);
+    S.drops = moveBits(S.drops, 1, 'wheel', ev.dhits);
     // 2. 風: 風車に届いたら鳴る
     S.gusts = S.gusts.filter(function(g){
       var k = n - g.t0;
-      if (g.mill && k === g.len + 1){ var m = occ[key(g.x + g.d*(g.len + 1), g.y)]; if (m && m.k === 'mill') Q.push(m); }
+      if (g.mt && k === g.path.length + 1){ var m = g.mx != null ? occ[key(g.mx, g.my)] : occ[key(g.x + g.d*(g.path.length + 1), g.y)]; if (m && m.k === 'mill') Q.push(m); }
       return k <= REACH + 1;
     });
-    // 3. パルス: 電線を1マス進む。届いた装置が鳴る
+    // 3. パルス: 電線を1マス進む。届いた装置が鳴る。電線の上のワープに入ったパルスは、相手のワープ(電線の上なら)からも同じコマで広がる
     S.pulses = S.pulses.filter(function(P){
       var nf = [];
       P.f.forEach(function(c){
@@ -802,17 +835,34 @@ var VS = (function(){
           if (!cond(x, y) || P.seen[kk]) return;
           P.seen[kk] = 1; nf.push([x, y]); ev.front.push([x, y]);
           var o = occ[kk]; if (o && CONS[o.k]) Q.push(o);
+          if (o && o.k === 'warp' && wto[kk]){ var to = wto[kk], tk = key(to[0], to[1]);
+            if (cond(to[0], to[1]) && !P.seen[tk]){ P.seen[tk] = 1; nf.push([to[0], to[1]]); ev.front.push([to[0], to[1]]); ev.jumps.push([x, y, to[0], to[1]]); } }
         });
       });
       P.f = nf; return nf.length > 0;
     });
-    // 4. 電源: 次のコマで となりのマスに届くように送り出す
+    // 4. 電気自動車: 2コマに1マス。進むたびにそのマスの段で鳴る。ふさがったら止まり、止まったマスの電線へパルス
+    S.cars = S.cars.filter(function(cr){
+      var k = n - cr.t0; cr.ph = k % CAR_EVERY;
+      if (k <= 0 || k % CAR_EVERY) return true;
+      cr.px = cr.x; cr.py = cr.y; cr.w = 0;
+      var v = DV[cr.d] || DV['1'], nx = cr.x + v[0], ny = cr.y + v[1], kk = key(nx, ny), o = inB(nx, ny) ? occ[kk] : null;
+      if (o && o.k === 'warp' && wto[kk] && cr.hop++ < 8){ cr.x = cr.px = wto[kk][0]; cr.y = cr.py = wto[kk][1]; cr.w = 1; ev.trig.push({k:'car', x:cr.x, y:cr.y, m:cr.m, run:1}); return true; }
+      if (!inB(nx, ny) || o){   // 止まる
+        ev.parks.push({x:cr.x, y:cr.y, d:cr.d});
+        if (wire[cr.y][cr.x]){ var s3 = {}; s3[key(cr.x, cr.y)] = 1; S.pulses.push({f:[[cr.x, cr.y]], seen:s3}); }
+        return false;
+      }
+      cr.x = nx; cr.y = ny; ev.trig.push({k:'car', x:nx, y:ny, m:cr.m, run:1});
+      return true;
+    });
+    // 5. 電源: 次のコマで となりのマスに届くように送り出す
     pat.parts.forEach(function(p){
       if (p.k !== 'src' || p.m) return;   // m = OFF にした電源は送らない
       var r = RATES[p.r || 0];
       if ((n + 1) % r === 0){ var s = {}; s[key(p.x, p.y)] = 1; S.pulses.push({f:[[p.x, p.y]], seen:s}); ev.emit.push([p.x, p.y]); }
     });
-    // 5. 鳴った装置の動き(連鎖はこのコマのうちに)
+    // 6. 鳴った装置の動き(連鎖はこのコマのうちに)
     var guard = 0;
     while (Q.length && guard++ < 64){
       var d = Q.shift(), dk = key(d.x, d.y);
@@ -820,34 +870,58 @@ var VS = (function(){
       ev.trig.push(d);
       if (d.k === 'bulb'){
         [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){
-          var x = d.x + v[0], y = d.y + v[1], m = 0;
-          while (inB(x, y) && !occ[key(x, y)]){ x += v[0]; y += v[1]; m++; }
-          var h = inB(x, y) ? occ[key(x, y)] : null;
-          ev.rays.push({x:d.x, y:d.y, dx:v[0], dy:v[1], n:m, hit:!!h});
-          if (h && h.k === 'solar') Q.push(h);
+          var x0 = d.x, y0 = d.y, dx = v[0], dy = v[1], seen = {};
+          for (var seg=0; seg<16; seg++){
+            var sk = x0 + ',' + y0 + ',' + dx + ',' + dy; if (seen[sk]) return; seen[sk] = 1;
+            var x = x0 + dx, y = y0 + dy, m = 0;
+            while (inB(x, y) && !occ[key(x, y)]){ x += dx; y += dy; m++; }
+            var h = inB(x, y) ? occ[key(x, y)] : null;
+            if (h && h.k === 'mirror'){ ev.rays.push({x:x0, y:y0, dx:dx, dy:dy, n:m + .5, hit:false}); var nd = (h.d || 1) === 1 ? [-dy, -dx] : [dy, dx]; x0 = x; y0 = y; dx = nd[0]; dy = nd[1]; continue; }
+            if (h && h.k === 'warp' && wto[key(x, y)]){ ev.rays.push({x:x0, y:y0, dx:dx, dy:dy, n:m + .5, hit:false, warp:1}); var to = wto[key(x, y)]; x0 = to[0]; y0 = to[1]; continue; }
+            ev.rays.push({x:x0, y:y0, dx:dx, dy:dy, n:m, hit:!!h});
+            if (h && h.k === 'solar') Q.push(h);
+            return;
+          }
         });
       } else if (d.k === 'fan'){
-        var dd = d.d || 1, x = d.x + dd, len = 0;
-        while (len < REACH && inB(x, d.y) && !occ[key(x, d.y)]){ x += dd; len++; }
-        var hm = len < REACH && inB(x, d.y) && occ[key(x, d.y)] && occ[key(x, d.y)].k === 'mill';
-        S.gusts.push({x:d.x, y:d.y, d:dd, t0:n, len:len, mill:hm});
+        var dd = d.d || 1, x = d.x, y = d.y, path = [], mt = 0, mx = null, my = null, hop = 0;
+        while (path.length < REACH){
+          var nx = x + dd; if (!inB(nx, y)) break;
+          var kk = key(nx, y), o = occ[kk];
+          if (o && o.k === 'warp' && wto[kk] && hop++ < 4){ x = wto[kk][0]; y = wto[kk][1]; continue; }
+          if (o){ if (o.k === 'mill'){ mt = 1; mx = nx; my = y; } break; }
+          path.push([nx, y, dd]); x = nx;
+        }
+        S.gusts.push({x:d.x, y:d.y, d:dd, t0:n, path:path, mt:mt, mx:mx, my:my});
       } else if (d.k === 'kettle'){
         S.puffs.push({x:d.x, y:d.y, px:d.x, py:d.y, age:0});
-      } else if (PROD[d.k] && wire[d.y][d.x]){
+      } else if (d.k === 'faucet'){
+        S.drops.push({x:d.x, y:d.y, px:d.x, py:d.y, age:0});
+      } else if (d.k === 'tx'){
+        ev.radio.push([d.x, d.y]);
+        pat.parts.forEach(function(q){ if (q.k === 'rx' && (q.x - d.x)*(q.x - d.x) + (q.y - d.y)*(q.y - d.y) <= R2) Q.push(q); });
+      } else if (d.k === 'car'){
+        if (S.cars.length >= MAXCAR) S.cars.shift();
+        S.cars.push({x:d.x, y:d.y, px:d.x, py:d.y, d:d.d || 1, t0:n, m:d.m ? 1 : 0, hop:0, ph:0});
+      }
+      if (PROD[d.k] && wire[d.y][d.x]){
         var s2 = {}; s2[dk] = 1; S.pulses.push({f:[[d.x, d.y]], seen:s2});
       }
     }
     if (S.pulses.length > MAXP) S.pulses.splice(0, S.pulses.length - MAXP);
     if (S.puffs.length > MAXP) S.puffs.splice(0, S.puffs.length - MAXP);
-    // 6. 画面用: いま吹いている風
-    ev.winds = S.gusts.map(function(g){ return {x:g.x, y:g.y, d:g.d, n:Math.min(g.len, n - g.t0 + 1), age:n - g.t0}; });
+    if (S.drops.length > MAXP) S.drops.splice(0, S.drops.length - MAXP);
+    // 7. 画面用: いま吹いている風・湯気・しずく・走っている車
+    ev.winds = S.gusts.map(function(g){ return {cells:g.path.slice(0, Math.min(g.path.length, n - g.t0 + 1)), age:n - g.t0}; });
     ev.puffs = S.puffs.map(function(p){ return {x:p.x, y:p.y, px:p.px, py:p.py, age:p.age}; });
+    ev.drops = S.drops.map(function(p){ return {x:p.x, y:p.y, px:p.px, py:p.py, age:p.age}; });
+    ev.cars = S.cars.map(function(c){ return {x:c.x, y:c.y, px:c.px, py:c.py, d:c.d, ph:c.ph, w:c.w}; });
     return ev;
   }
   // 保存用(文字列)⇔ 動かす用(真偽の2次元)
   function unpack(sv){ return {wire:sv.wire.map(function(r){ return r.split('').map(function(ch){ return ch !== '.'; }); }), parts:sv.parts}; }
-  function pack(wire, parts){ return {wire:wire.map(function(r){ return r.map(function(b){ return b ? 'a' : '.'; }).join(''); }), parts:parts.map(function(p){ var o = {k:p.k, x:p.x, y:p.y}; if (p.d && p.d !== 1) o.d = p.d; if (p.r) o.r = p.r; if (p.m) o.m = 1; return o; })}; }
-  return {W:W, H:H, REACH:REACH, RATES:RATES, CONS:CONS, PROD:PROD, blank:blank, newState:newState, step:step, unpack:unpack, pack:pack};
+  function pack(wire, parts){ return {wire:wire.map(function(r){ return r.map(function(b){ return b ? 'a' : '.'; }).join(''); }), parts:parts.map(function(p){ var o = {k:p.k, x:p.x, y:p.y}; if (p.d && p.d !== 1) o.d = p.d; if (p.r) o.r = p.r; if (p.c) o.c = p.c; if (p.m) o.m = 1; return o; })}; }
+  return {W:W, H:H, REACH:REACH, R2:R2, RATES:RATES, CONS:CONS, PROD:PROD, PASS:PASS, blank:blank, newState:newState, step:step, unpack:unpack, pack:pack, warpPairs:warpPairs};
 })();
 
 /* ===== VOLTA stages =====
@@ -1833,8 +1907,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.15.0';
+var VERSION = '0.16.0';
 var UPDATES = [
+  {d:'2026-12-24', v:'0.16.0', t:['🎛 SAMPLER に新しい装置が入りました。装置の列の右はし ▸ で切りかえ', '給水器「ぽちゃん」→ 水車のカリンバ、送信機「ピロッ」→ 受信機の「アー」のコーラス、走りながら鳴る電気自動車のシンセベース', '鏡で電球の光を曲げ、ワープで光・風・湯気・しずく・車・パルスを飛ばせます（タップで OFF にすると素通り）']},
   {d:'2026-12-24', v:'0.15.0', t:['🔀 面の並びを組み直しました。新しい装置が BANK A から1つずつ登場します（A 鏡 → B 水と水車 → C ワープ → D 電波 → E 電気自動車、F・G は組み合わせ）', 'クリアした記録はそのまま残っています']},
   {d:'2026-12-24', v:'0.14.2', t:['鏡を透けるガラス板にしました。ときどきキラッと光り、光が当たっている間はほんのり光ります']},
   {d:'2026-12-24', v:'0.14.1', t:['鏡の絵から、足のように見えていた黄色い印を外しました']},
@@ -1937,7 +2012,8 @@ var INFO = {
   car:   ['電気自動車', '電気が来ると充電して走り出し、何かにぶつかると止まる。止まった所の電線に電気を流す。タップで向きを変えられる']
 };
 var ORDER = ['bulb','solar','fan','mill','kettle','sensor'];
-var TRAYK = ORDER.concat(['mirror','faucet','wheel','warp','tx','rx','car']);   // パズルのトレイに並ぶ順(サンプラーとBGMの楽器は ORDER の6つのまま)
+var TRAYK = ORDER.concat(['mirror','faucet','wheel','warp','tx','rx','car']);
+var SMPK2 = ['mirror','faucet','wheel','warp','tx','rx','car'];   // サンプラーの装置の列の2ページ目(v0.16.0〜)   // パズルのトレイに並ぶ順(サンプラーとBGMの楽器は ORDER の6つのまま)
 var KAL = {faucet:'kettle', wheel:'sensor', tx:'bulb', rx:'solar', car:'mill'};   // BGM: 新しい装置は、近い役目の装置の楽器を鳴らす(鏡・ワープは鳴らさない)
 var NEWK = {mirror:1, faucet:1, wheel:1, warp:1, tx:1, rx:1, car:1};
 var CARD = {'1':0, '2':Math.PI/2, '-1':Math.PI, '-2':-Math.PI/2};   // 電気自動車の向き → 絵の回転
@@ -3386,7 +3462,7 @@ function drawKnob(cv, f){
 function leaveGame(){ $('smpPill').classList.remove('on'); STRIP = false; $('tray').dataset.strip = ''; $('tray').innerHTML = ''; if (G && G.smp){ stopRun(true); shareSmp('leave'); $('kpanel').classList.remove('smpm'); $('tray').className = ''; G.pen = false; if ($('tReset').dataset.html) $('tReset').innerHTML = $('tReset').dataset.html; $('tReset').className = ''; } stopRun(true); hideHand(); $('kpanel').classList.remove('on'); syncTab(); G = null; show('home'); renderHome(); }
 
 function counts(){ // 残りの数
-  if (G.smp){ var inf = {src:99, wire:99}; ORDER.forEach(function(k){ inf[k] = 99; }); return inf; }   // サンプラーは置き放題
+  if (G.smp){ var inf = {src:99, wire:99}; ORDER.concat(SMPK2).forEach(function(k){ inf[k] = 99; }); return inf; }   // サンプラーは置き放題
   var left = {}; Object.keys(G.st.inv).forEach(function(k){ left[k] = G.st.inv[k]; });
   G.parts.forEach(function(p){ left[p.k]--; });
   return left;
@@ -3394,11 +3470,12 @@ function counts(){ // 残りの数
 function renderTray(){
   var ST = STRIP;   // つまみの列を出しているときは、装置の列は描かない
   if (ST) renderStrip(); else $('tray').dataset.strip = '';
-  if (G.smp){   // サンプラー: 電源・電線(✎)・6つの装置
-    var hs = '';
-    ['src', 'wire'].concat(ORDER).forEach(function(k){ hs += '<div class="slot' + (k === 'wire' && G.pen ? ' pen' : '') + '" data-k="' + k + '"><canvas></canvas><b>' + (k === 'wire' ? '✎ ' + (G.pen ? 'ON' : 'OFF') : '') + '</b></div>'; });
-    if (!ST){ $('tray').className = 'smp'; $('tray').innerHTML = hs;
-    Array.prototype.forEach.call($('tray').children, function(sl){ iconCanvas(sl.querySelector('canvas'), sl.dataset.k, 46, {d:1}); }); }
+  if (G.smp){   // サンプラー: 1ページ目 電源・電線(✎)・6つの装置 / 2ページ目 電線・新しい7つの装置。右はしでページを切りかえ
+    var hs = '', pg2 = !!SMP.pg;
+    (pg2 ? ['wire'].concat(SMPK2) : ['src', 'wire'].concat(ORDER)).forEach(function(k){ hs += '<div class="slot' + (k === 'wire' && G.pen ? ' pen' : '') + '" data-k="' + k + '"><canvas></canvas><b>' + (k === 'wire' ? '✎ ' + (G.pen ? 'ON' : 'OFF') : '') + '</b></div>'; });
+    hs += '<div class="slot pg' + (!SMP.pgSeen ? ' nw' : '') + '" data-k="pg">' + (pg2 ? '◂<small>基本</small>' : '▸<small>NEW</small>') + '</div>';
+    if (!ST){ $('tray').className = 'smp ' + (pg2 ? 'pg2' : 'pg1'); $('tray').innerHTML = hs;
+    Array.prototype.forEach.call($('tray').children, function(sl){ var cv = sl.querySelector('canvas'); if (cv) iconCanvas(cv, sl.dataset.k, 46, {d:1}); }); }
     var dm = PLAY.on && PLAY.slot === 4;   // デモ再生中は 戻る・進む が「前の曲」「次の曲」
     [['tUndo', '前の曲', 'M6 5v14M19 5L9 12l10 7z'], ['tRedo', '次の曲', 'M18 5v14M5 5l10 7-10 7z']].forEach(function(b){ var el = $(b[0]);
       if (!el.dataset.html) el.dataset.html = el.innerHTML;
@@ -3836,6 +3913,7 @@ $('tray').addEventListener('pointerdown', function(e){
   var sl = e.target.closest('.slot'); if (!sl || !G) return;
   if (smpLocked()) return;
   var k = sl.dataset.k;
+  if (G.smp && k === 'pg'){ e.preventDefault(); SMP.pg = SMP.pg ? 0 : 1; SMP.pgSeen = 1; smpSave(); SFX.flip(); vib(8); renderTray(); lcdNote(SMP.pg ? '鏡・水・ワープ・電波・車' : '基本の6つ', 1100); return; }
   if (G.smp && k === 'wire'){ e.preventDefault(); G.pen = !G.pen; SFX.flip(); vib(8); renderTray(); lcdNote(G.pen ? '✎ なぞって電線' : '✎ OFF', 1100); return; }
   down(e, 'tray', k, null);
 });
@@ -3901,9 +3979,9 @@ function up(e){
     setTimeout(function(){ if (G && (G.hn || 0) !== n0) ss('edit'); }, 0);   // サンプラーの記録: 置いた・動かした・外した回数
     if (d.from === 'tray'){
       var hit = cell ? partAt(cell[0], cell[1]) : -1;
-      if (cell && !occupied(cell[0], cell[1])){ snapshot(); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); if (G.smp){ G.parts[G.parts.length - 1].r = d.k === 'src' ? 1 : 0; smpAudition(d.k, cell[0], cell[1]); } SFX.place(); vib(12); flashAt(cell); commit(); }
+      if (cell && !occupied(cell[0], cell[1])){ snapshot(); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); if (G.smp){ smpNewPart(G.parts[G.parts.length - 1]); smpAudition(d.k, cell[0], cell[1]); } SFX.place(); vib(12); flashAt(cell); commit(); }
       else if (hit >= 0){ // 置いてある装置の上 → 入れかえ(前の装置はトレイへ)
-        snapshot(); G.parts.splice(hit, 1); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); if (G.smp){ G.parts[G.parts.length - 1].r = d.k === 'src' ? 1 : 0; smpAudition(d.k, cell[0], cell[1]); } SFX.place(); vib(12); flashAt(cell); commit(); }
+        snapshot(); G.parts.splice(hit, 1); G.parts.push({k:d.k, x:cell[0], y:cell[1], d:1}); if (G.smp){ smpNewPart(G.parts[G.parts.length - 1]); smpAudition(d.k, cell[0], cell[1]); } SFX.place(); vib(12); flashAt(cell); commit(); }
       else if (cell) SFX.ng();
     } else {
       var idx = G.parts.indexOf(d.part);
@@ -3925,6 +4003,9 @@ function up(e){
       G.lastTap = null; p.part.m = lt.m0;
       if (p.k === 'src') lcdNote('⚡ ' + RATEN[p.part.r = ((p.part.r || 0) + 1) % 4], 1000);
       else if (p.k === 'fan'){ p.part.d = -(p.part.d || 1); lcdNote('扇風機 ' + (p.part.d > 0 ? '→' : '←'), 800); }
+      else if (p.k === 'mirror'){ p.part.d = -(p.part.d || 1); lcdNote('鏡 ' + (p.part.d > 0 ? '／' : '＼'), 800); }
+      else if (p.k === 'car'){ p.part.d = {'1':2, '2':-1, '-1':-2, '-2':1}[p.part.d || 1]; lcdNote('電気自動車 ' + {'1':'→', '2':'↓', '-1':'←', '-2':'↑'}[p.part.d], 800); smpAudition('car', p.part.x, p.part.y); }
+      else if (p.k === 'warp'){ p.part.c = ((p.part.c || 0) + 1) % 3; lcdNote('ワープ ' + WARPN[p.part.c], 800); }
       else { smpAudition(p.k, p.part.x, p.part.y); lcdNote((SINFO[p.k] || [''])[0] + ' ' + smpLabel(p.k, p.part.y), 900); }
       SFX.flip(); vib(10); commit(); ss('dbl'); ss('mute', -1); return;
     }
@@ -3975,7 +4056,8 @@ var SCNAME = ['AUTO', 'MAJ', 'MIN', 'PENTA'];
 var RATEN = ['1小節ごと', '2拍ごと', '1拍ごと', '8分音符ごと'], RATEL = ['BAR', '1/2', '1/4', '1/8'];
 var DRUMS = ['KICK', 'LO TOM', 'SNARE', 'CLAP', 'RIM', 'HI TOM', 'SNAP', 'HAT', 'SHAKER', 'OPEN HAT', 'COWBELL', 'CRASH'];
 var NOTEN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-var SOCT = {bulb:0, solar:1, kettle:1, sensor:-1, mill:-2};   // 装置ごとの音域(オクターブ)
+var SOCT = {bulb:0, solar:1, kettle:1, sensor:-1, mill:-2, faucet:1, wheel:0, tx:2, rx:0, car:-1};
+var WARPN = ['むらさき', 'みどり', 'オレンジ'];   // 装置ごとの音域(オクターブ)
 var SINFO = {
   src:   ['電源', '決まった間隔で電気のパルスを送り出す。タップで ON/OFF、ダブルタップで間隔(1小節・2拍・1拍・8分)'],
   wire:  ['電線', 'パルスが1コマ1マス進む道。下の ✎ をオンにして、なぞって引く・消す'],
@@ -3984,8 +4066,20 @@ var SINFO = {
   fan:   ['扇風機', '段ごとにちがう打楽器(下からキック・ロータム・スネア・クラップ・リム・ハイタム・スナップ・ハイハット・シェイカー・オープンハット・カウベル・クラッシュ)。風が風車を鳴らす。タップで ON/OFF、ダブルタップで向き'],
   mill:  ['風車', '風を受けるとベースを鳴らす。電線の上なら、そこへパルスを流す'],
   kettle:['やかん', 'パルスが届くとリードの音。湯気を1つ出す'],
-  sensor:['湯気センサー', '湯気を受けると和音を鳴らす。電線の上なら、そこへパルスを流す']
+  sensor:['湯気センサー', '湯気を受けると和音を鳴らす。電線の上なら、そこへパルスを流す'],
+  mirror:['鏡', '光を直角に曲げる(鳴らない)。電球の光を曲げて、離れたパネルを鳴らす。タップで OFF(光が素通り)、ダブルタップで向き'],
+  faucet:['給水器', 'パルスが届くと「ぽちゃん」。しずくを1つ落とす(1コマ1マス。風の中では流される)'],
+  wheel: ['水車', 'しずくを受けるとカリンバの音。電線の上なら、そこへパルスを流す'],
+  warp:  ['ワープ', '同じ色の2つで組(鳴らない)。光・風・湯気・しずく・車、電線の上ならパルスも、入るともう1つから出る。タップで OFF(素通り)、ダブルタップで色'],
+  tx:    ['送信機', 'パルスが届くと「ピロッ」。4マス以内の受信機が同時に鳴る(壁ごしでも)'],
+  rx:    ['受信機', '電波を受けると「アー」とコーラス。電線の上なら、そこへパルスを流す'],
+  car:   ['電気自動車', 'パルスが届くと車が走り出す。2コマに1マス進み、進むたびにその段のシンセベース。ふさがったら止まって、そこの電線へパルス。ダブルタップで向き']
 };
+function smpNewPart(p){   // サンプラーで置いたとき: 電源は2拍ごと、ワープは組になる色
+  p.r = p.k === 'src' ? 1 : 0;
+  if (p.k === 'warp'){ var n = [0, 0, 0]; G.parts.forEach(function(q){ if (q !== p && q.k === 'warp') n[q.c || 0]++; });
+    var c = n.indexOf(1); if (c < 0) c = n.indexOf(0); p.c = c < 0 ? 0 : c; }
+}
 function smpScale(){
   var k = SKEY[SONG.id] || [62, 0], sc = SMP.scale || 0, minor = sc === 1 ? 0 : sc === 2 ? 1 : k[1];
   return {root:60 + ((k[0] - 60) % 12 + 12) % 12, seven:minor ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11], pen:sc === 3 ? (minor ? [0,3,5,7,10] : [0,2,4,7,9]) : null};
@@ -4000,6 +4094,7 @@ function smpNote(r, oct, sh, add){
 function smpLabel(k, y, sh){
   var r = VS.H - 1 - y;
   if (k === 'fan') return DRUMS[r];
+  if (k === 'mirror' || k === 'warp') return '';
   var m = smpNote(r, SOCT[k] != null ? SOCT[k] : 0, sh || 0);
   return NOTEN[m % 12] + (Math.floor(m / 12) - 1);
 }
@@ -4028,6 +4123,49 @@ function smpSound(a, d, t, S, sh){
   else if (d.k === 'kettle'){ m = smpNote(r, 1, sh); bnote(a, m, t, S * 2.4, 'p25', .34, {blip:true, role:'lead'}); if (SHALO()) bnote(a, m - 12, t, S * 3, 'sine', .14, {sing:1}); }
   else if (d.k === 'sensor'){ [0, 2, 4].forEach(function(z, i){ bnote(a, smpNote(r, -1, sh, z), t + i * .012, S * 7, 'triangle', .11, {pad:1, role:'pad'}); }); }
   else if (d.k === 'mill'){ m = smpNote(r, -2, sh); if (SHALO()) bnote(a, m, t, S * 2.2, 'sine', .42, {bass:1}); else bnote(a, m, t, S * 2, 'triangle', .45, {role:'bass'}); }
+  else if (d.k === 'faucet') smpDrop(a, smpNote(r, 1, sh), t);
+  else if (d.k === 'wheel') smpKalimba(a, smpNote(r, 0, sh), t, S);
+  else if (d.k === 'tx') smpChirp(a, smpNote(r, 2, sh), t);
+  else if (d.k === 'rx') smpChoir(a, smpNote(r, 0, sh), t, S);
+  else if (d.k === 'car') smpCarBass(a, smpNote(r, -1, sh), t, S, d.run);
+}
+// 新しい装置の音(v0.16.0)。どれも合成で、音のファイルは使わない
+function smpV(v){ return SET.bgm ? v * VMUL : 0; }
+function smpDrop(a, m, t){   // 給水器: しずくの「ぽちゃん」。高さはその段の音。鳴りはじめに上へしゃくり上げる
+  var v = smpV(.3); if (v < .004) return;
+  var f = mtof(m), o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f * .7, t); o.frequency.exponentialRampToValueAtTime(f, t + .025); o.frequency.exponentialRampToValueAtTime(f * 1.25, t + .14);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(v * .3, t + .06); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+  o.connect(g); g.connect(BMEL); o.start(t); o.stop(t + .25);
+}
+function smpKalimba(a, m, t, S){   // 水車: カリンバ(丸い本体の音+はじいた瞬間の金属の倍音)
+  var v = smpV(.26); if (v < .004) return; var f = mtof(m);
+  vOsc(a, 'sine', f, t, .003, v, Math.max(.6, S * 5), BMEL);
+  vOsc(a, 'sine', f * 5.95, t, .001, v * .22, .05, BMEL);
+  vOsc(a, 'triangle', f * 2, t, .002, v * .12, .25, BMEL);
+}
+function smpChirp(a, m, t){   // 送信機: 電波の「ピロッ」(短い2音)
+  var v = smpV(.07); if (v < .004) return; var f = mtof(m);
+  vOsc(a, 'square', f, t, .002, v, .05, BMEL); vOsc(a, 'square', f * 1.5, t + .045, .002, v * .8, .06, BMEL);
+}
+function smpChoir(a, m, t, S){   // 受信機: 「アー」と歌うコーラス(のこぎり波3本を少しずつずらし、声の響き(フォルマント)を通す)
+  var v = smpV(.2); if (v < .004) return;
+  var f = mtof(m), d = Math.max(.5, S * 4), out = a.createGain(); out.gain.value = 1; out.connect(BMEL);
+  var fm = [[800, .9, 7], [1150, .5, 9], [2900, .18, 12]].map(function(q){ var b = a.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = q[0]; b.Q.value = q[2]; var g = a.createGain(); g.gain.value = q[1]; b.connect(g); g.connect(out); return b; });
+  var g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .07); g.gain.setValueAtTime(v, t + d * .6); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  fm.forEach(function(b){ g.connect(b); });
+  var lf = a.createOscillator(), lg = a.createGain(); lf.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(12, t + .35); lf.connect(lg);
+  [-9, 0, 8].forEach(function(dt){ var o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; lg.connect(o.detune); o.connect(g); o.start(t); o.stop(t + d + .05); });
+  lf.start(t); lf.stop(t + d + .05);
+}
+function smpCarBass(a, m, t, S, run){   // 電気自動車: 短いシンセベース(フィルターが閉じていく「ブン」)。走っている間は少し小さく
+  var v = smpV(run ? .17 : .22); if (v < .004) return;
+  var f = mtof(m), d = Math.max(.12, S * .9), o = a.createOscillator(), o2 = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = f; o2.frequency.value = f / 2;
+  lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(260, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.setValueAtTime(v, t + d * .5); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  var g2 = a.createGain(); g2.gain.value = .45; o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(BMEL);
+  o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05);
 }
 // 曲のキーと和音の名前(液晶に出す)。ヘ長調のときは♭で書く
 var NOTEF = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -4068,7 +4206,7 @@ function smpStep(a, i, t, q, bar, S){
 // 同じ16分音符で鳴る電球・パネル・やかんが、半音・短9度(1オクターブ+半音)でぶつかるときだけ、片方を鳴らさない(光・パルス・連鎖はそのまま)
 // やかん(リード)は消さない: やかんとぶつかる電球・パネルを先に消す。残りのぶつかりは下の音を消す(PAT 1 の A7 で電球 (7,11) の A と (5,3) の B♭ → A を消す)
 // ユーザーが聴き比べて選んだ(v0.12.12 の「下を消す」だけだと、デモ1 の18・20小節目でリードが抜けて乱れて聞こえた)
-var SMPP = {bulb:1, solar:1, kettle:1};
+var SMPP = {bulb:1, solar:1, kettle:1, faucet:1, wheel:1, tx:1, rx:1, car:1};
 function smpMute(tr, sh){
   var m = tr.map(function(d){ return !d.m && SMPP[d.k] ? smpNote(VS.H - 1 - d.y, SOCT[d.k], sh) : null; }), mu = tr.map(function(){ return 0; }), i, j;
   function bad(i, j){ return m[i] != null && m[j] != null && !mu[i] && !mu[j] && Math.abs(m[i] - m[j]) % 12 === 1; }
@@ -4206,6 +4344,9 @@ function smpFrame(now, dt){
       e.ev.trig.forEach(function(d){ if (!d.m) G.bn[d.x + ',' + d.y] = 1; });
       e.ev.emit.forEach(function(c){ G.bn[c[0] + ',' + c[1]] = .8; });
       e.ev.rays.forEach(function(r){ G.rays.push({r:r, t:now}); });
+      (e.ev.radio || []).forEach(function(c){ (G.radio = G.radio || []).push({x:c[0], y:c[1], t:now}); });
+      (e.ev.parks || []).forEach(function(c){ (G.parks = G.parks || []).push({x:c.x, y:c.y, d:c.d, t:now}); });
+      (e.ev.jumps || []).forEach(function(j){ G.bn[j[0] + ',' + j[1]] = Math.max(G.bn[j[0] + ',' + j[1]] || 0, .7); G.bn[j[2] + ',' + j[3]] = Math.max(G.bn[j[2] + ',' + j[3]] || 0, .7); });
     }
   }
   if (G.uiDirty){ G.uiDirty = 0; renderTray(); smpUI(); renderTitle(); if (window.knobsRedraw) knobsRedraw(); }
@@ -4216,6 +4357,8 @@ function smpFrame(now, dt){
   var f = Math.pow(.86, dt * 60);
   Object.keys(G.bn).forEach(function(k){ G.bn[k] *= f; if (G.bn[k] < .01) delete G.bn[k]; });
   G.rays = G.rays.filter(function(x){ return now - x.t < 420; });
+  if (G.radio) G.radio = G.radio.filter(function(x){ return now - x.t < 700; });
+  if (G.parks) G.parks = G.parks.filter(function(x){ return now - x.t < 500; });
 }
 function drawSmp(now, dt){
   var cv = $('board'), c = cv.getContext('2d'), B = G.B, s = CS, T = now / 1000;
@@ -4258,17 +4401,29 @@ function drawSmp(now, dt){
   G.rays.forEach(function(x){ drawBeam(c, x.r, BW, BH, s, 1, Math.max(0, 1 - (now - x.t) / 420)); });
   // 風
   if (ev){ c.save(); c.lineCap = 'round';
-    ev.winds.forEach(function(wd){ for (var i=1;i<=wd.n;i++){ var cx = (wd.x + wd.d*i)*s, cy = wd.y*s;
-      for (var j=0;j<3;j++){ var ph = ((T*1.4 + j*.37 + i*.21) % 1), yy = cy + s*(.28 + j*.22), xx = cx + (wd.d > 0 ? ph : 1-ph)*s;
+    ev.winds.forEach(function(wd){ wd.cells.forEach(function(q, i){ var cx = q[0]*s, cy = q[1]*s, dd = q[2];
+      for (var j=0;j<3;j++){ var ph = ((T*1.4 + j*.37 + i*.21) % 1), yy = cy + s*(.28 + j*.22), xx = cx + (dd > 0 ? ph : 1-ph)*s;
         c.strokeStyle = 'rgba(205,232,255,' + (.5*Math.sin(ph*Math.PI)) + ')'; c.lineWidth = s*.045;
-        c.beginPath(); c.moveTo(xx - wd.d*s*.22, yy); c.lineTo(xx, yy); c.stroke(); } } });
+        c.beginPath(); c.moveTo(xx - dd*s*.22, yy); c.lineTo(xx, yy); c.stroke(); } }); });
     c.restore(); }
+  // 電波: 送信機のまわりに4マスの点線の円。鳴った瞬間に輪が外へ広がる
+  var RR = Math.sqrt(VS.R2)*s;
+  G.parts.forEach(function(d){ if (d.k !== 'tx') return; var cx = d.x*s+s/2, cy = d.y*s+s/2;
+    c.save(); c.beginPath(); c.rect(0, 0, B.w*s, B.h*s); c.clip();
+    c.beginPath(); c.arc(cx, cy, RR, 0, 7); c.fillStyle = 'rgba(120,235,160,.03)'; c.fill();
+    c.setLineDash([s*.12, s*.12]); c.lineWidth = Math.max(1, s*.03); c.strokeStyle = 'rgba(143,240,180,' + (d.m ? .12 : .26) + ')'; c.stroke(); c.setLineDash([]); c.restore(); });
+  if (G.radio){ c.save(); c.beginPath(); c.rect(0, 0, B.w*s, B.h*s); c.clip();
+    G.radio.forEach(function(w){ var e = Math.max(0, (now - w.t) / 700); if (e >= 1) return;
+      for (var j=0;j<2;j++){ var ph = Math.min(1, e*1.3 - j*.25); if (ph <= 0) continue; c.beginPath(); c.arc(w.x*s+s/2, w.y*s+s/2, RR*ph, 0, 7); c.lineWidth = Math.max(1.2, s*.05); c.strokeStyle = 'rgba(143,240,180,' + (.75*(1 - ph)).toFixed(3) + ')'; c.stroke(); } });
+    c.restore(); }
+  var mlit = {};
+  G.rays.forEach(function(x){ var r = x.r; if (r.n % 1 && !r.warp) mlit[(r.x + r.dx*(r.n+.5)) + ',' + (r.y + r.dy*(r.n+.5))] = 1; });
   // 物
   G.parts.forEach(function(d){
     if (drag && drag.from === 'board' && drag.part === d) return;
     if (G.demoHide === d.x + ',' + d.y) return;   // 再生の指が持ち上げている装置
     var key = d.x + ',' + d.y, bn = G.bn[key] || 0, cx = d.x*s+s/2, cy = d.y*s+s/2, a = G.angs[key] || 0;
-    G.angs[key] = a + (d.k === 'fan' || d.k === 'mill' || d.k === 'sensor' ? 2 + 14*bn : 0) * dt * (d.k === 'fan' ? 1 : (d.d || 1));
+    G.angs[key] = a + (d.k === 'fan' || d.k === 'mill' || d.k === 'sensor' || d.k === 'wheel' ? 2 + 14*bn : 0) * dt * (d.k === 'fan' ? 1 : d.k === 'wheel' ? 1 : (d.d || 1));
     if (bn > .02){ c.save(); c.globalCompositeOperation = 'lighter';
       glow(c, cx, cy, s*1.05, 'rgba(255,214,110,A)', .6*bn);
       c.strokeStyle = 'rgba(255,236,160,' + (.85*bn).toFixed(3) + ')'; c.lineWidth = Math.max(1.5, s*.06*bn);
@@ -4276,7 +4431,7 @@ function drawSmp(now, dt){
     var scl = 1 + bn*.24;
     if (scl > 1.001){ c.save(); c.translate(cx, cy + s*.1); c.scale(scl, scl); c.translate(-cx, -cy - s*.1); }
     if (d.m) c.globalAlpha = .32;   // OFF にした装置・電源はうすく
-    drawDev(c, d.k, cx, cy, s, {on:!d.m && (bn > .3 || (d.k === 'src' && G.running)), d:d.d, ang:G.angs[key], lit:d.k === 'solar' && bn > .3, hot:d.k === 'sensor' && bn > .1, t:T});
+    drawDev(c, d.k, cx, cy, s, {on:!d.m && (bn > .3 || (d.k === 'src' && G.running)), d:d.d, c:d.c || 0, ang:G.angs[key], lit:(d.k === 'solar' && bn > .3) || (d.k === 'mirror' && !d.m && !!mlit[key]), hot:(d.k === 'sensor' || d.k === 'wheel') && bn > .1, t:T, seed:d.x*3 + d.y*5});
     c.globalAlpha = 1;
     if (scl > 1.001) c.restore();
     if (d.m && d.k !== 'src'){ c.font = '800 ' + Math.max(8, Math.round(s*.2)) + 'px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(17,18,20,.85)'; rr(c, cx - s*.27, d.y*s + s*.7, s*.54, s*.24, s*.06); c.fill(); c.fillStyle = '#ec8a80'; c.fillText('OFF', cx, d.y*s + s*.89); }
@@ -4312,6 +4467,27 @@ function drawSmp(now, dt){
     c.fillStyle = 'rgba(236,240,245,' + al + ')';
     c.beginPath(); c.arc(qx*s+s/2 - r*.35, qy*s+s/2, r*.75, 0, 7); c.arc(qx*s+s/2 + r*.35, qy*s+s/2 - r*.15, r*.85, 0, 7); c.fill();
   });
+  // しずく: 給水器から落ちる。水車に入るとしぶき
+  if (ev && ev.drops) ev.drops.forEach(function(p){
+    if (!p.age) return;
+    var px = p.px + (p.x - p.px)*frac, py = p.py + (p.y - p.py)*frac, cx = px*s+s/2, cy = py*s+s/2, r = s*.11;
+    c.fillStyle = 'rgba(120,196,255,.92)'; c.beginPath(); c.moveTo(cx, cy - r*2); c.quadraticCurveTo(cx + r*1.1, cy - r*.2, cx, cy + r); c.quadraticCurveTo(cx - r*1.1, cy - r*.2, cx, cy - r*2); c.fill();
+    c.fillStyle = 'rgba(235,248,255,.8)'; c.beginPath(); c.arc(cx - r*.35, cy - r*.2, r*.28, 0, 7); c.fill();
+  });
+  if (ev && ev.dhits) ev.dhits.forEach(function(h){
+    var e = frac, cx = (h.fx + (h.x - h.fx)*.6)*s + s/2, cy = (h.fy + (h.y - h.fy)*.6)*s + s/2;
+    c.strokeStyle = 'rgba(150,210,255,' + (.8*(1 - e)).toFixed(3) + ')'; c.lineWidth = Math.max(1, s*.03);
+    c.beginPath(); c.ellipse(cx, cy, s*(.12 + .3*e), s*(.05 + .1*e), 0, 0, 7); c.stroke();
+    if (h.ok) for (var j=0;j<3;j++){ var a2 = -Math.PI/2 + (j - 1)*.8; c.fillStyle = 'rgba(160,215,255,' + (.8*(1 - e)).toFixed(3) + ')';
+      c.beginPath(); c.arc(cx + Math.cos(a2)*s*.28*e, cy + Math.sin(a2)*s*.28*e, s*.035, 0, 7); c.fill(); }
+  });
+  // 走る車: 2コマで1マス、なめらかに。止まったらふわっと消える
+  if (ev && ev.cars) ev.cars.forEach(function(cr){
+    var e = cr.w ? 1 : (cr.ph + frac) / 2, px = cr.px + (cr.x - cr.px)*e, py = cr.py + (cr.y - cr.py)*e;
+    drawDev(c, 'car', px*s+s/2, py*s+s/2, s*.8, {on:true, d:cr.d, t:T});
+  });
+  (G.parks || []).forEach(function(pk){ var e = (now - pk.t) / 500; if (e >= 1) return;
+    c.globalAlpha = 1 - e; drawDev(c, 'car', pk.x*s+s/2, pk.y*s+s/2, s*.8, {on:true, park:true, d:pk.d, t:T}); c.globalAlpha = 1; });
 }
 
 /* ---------- サンプラー: ライブ演奏の録音と再生 ----------
