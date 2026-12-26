@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- 開いた直後の組み立て途中の画面を見せない（ポータルから移るときのガタつき対策・全ゲーム共通）。準備ができたら tkboot を外して一度に出す。万一のときも 2.5 秒で出す -->
-<style>html.tkboot body>*{opacity:0!important}</style>
+<!-- 開いた直後の組み立て途中の画面を見せない（ポータルから移るときのガタつき対策・全ゲーム共通）。準備ができたら tkboot を外して一度に出す（透明 opacity ではなく visibility で隠す。opacity だと、フェードの付いた画面だけが遅れて出て下の画面が透けるため）。万一のときも 2.5 秒で出す -->
+<style>html.tkboot body>*{visibility:hidden!important}</style>
 <script>document.documentElement.classList.add('tkboot');setTimeout(function(){document.documentElement.classList.remove('tkboot');},2500);</script>
 <meta name="theme-color" content="#25282d">
 <title>VOLTA</title>
@@ -1976,8 +1976,9 @@ var CHAPTERS = [
 <script>
 (function(){
 'use strict';
-var VERSION = '0.16.15';
+var VERSION = '0.16.16';
 var UPDATES = [
+  {d:'2026-12-26', v:'0.16.16', t:['📱 開いたときに、読み込み画面の前にタイトルが一瞬見えないようにしました']},
   {d:'2026-12-26', v:'0.16.15', t:['📱 ゲームを開いたときに、画面がガタッと動かないようにしました']},
   {d:'2026-12-26', v:'0.16.14', t:['📱 iPhone・パソコンでも、絵文字をAndroidと同じ絵で表示するようにしました']},
   {d:'2026-12-26', v:'0.16.13', t:['📝 プレイ記録の送信の説明を短くまとめ、送らないものをいちばん上に書きました。これからは、細かい項目が変わっても聞き直しません（同意していた方には、今回だけもう一度確認します）']},
