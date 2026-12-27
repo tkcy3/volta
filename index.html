@@ -588,16 +588,18 @@ img.emo{height:1.18em;width:1.18em;vertical-align:-.22em;display:inline-block;po
   画面の文字（HTML）は見張り役（MutationObserver）が絵文字を <img class="emo"> に置きかえる。キャンバスに描く絵文字は EMO.fill で絵を貼る。
   絵がまだ読めていないときや、置いていない絵文字は、これまでどおり端末の絵文字のまま。localStorage の volta_emo に '1'/'0' で強制できる */
 var EMO = (function(){
-  var KEYS = new Set(["1f195", "1f39b", "1f3ac", "1f3b5", "1f3bc", "1f446", "1f4be", "1f4cb", "1f4dd", "1f4f1", "1f4f2", "1f4f6", "1f500", "1f50a", "1f50b", "1f512", "1f513", "1f527", "1f570", "2195", "23ed", "23ee", "25b6", "25c0", "261d", "2699", "26a1", "2705", "2728"]), LS = 'volta_emo', NS = 'http://www.w3.org/1999/xhtml';
+  var BAD = new Set(), KEYS = new Set(["1f195", "1f39b", "1f3ac", "1f3b5", "1f3bc", "1f446", "1f4be", "1f4cb", "1f4dd", "1f4f1", "1f4f2", "1f4f6", "1f500", "1f50a", "1f50b", "1f512", "1f513", "1f527", "1f570", "2195", "23ed", "23ee", "25b6", "25c0", "261d", "2699", "26a1", "2705", "2728"]), LS = 'volta_emo', NS = 'http://www.w3.org/1999/xhtml';
   var ON = (function(){ try { var v = localStorage.getItem(LS); if (v) return v === '1'; } catch(e) {} if (navigator.webdriver) return false; return !/Android/i.test(navigator.userAgent); })();
   var RE = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu, TEST = /\p{Extended_Pictographic}/u, IMG = new Map();
+  /* 読めなかった絵（電波がない・ファイルがない）は覚えておき、二度と絵にしない（文字に戻す→また絵にする、のくり返しで固まるのを防ぐ） */
+  function ok(k){ return KEYS.has(k) && !BAD.has(k); }
   function key(ch){ return Array.from(ch).filter(function(c){ return c !== '\uFE0F'; }).map(function(c){ return c.codePointAt(0).toString(16); }).join('_'); }
-  function img(ch){ if (!ON) return null; var k = key(ch); if (!KEYS.has(k)) return null; var im = IMG.get(k); if (!im) { im = new Image(); im.src = 'emo/' + k + '.svg'; IMG.set(k, im); } return im.complete && im.naturalWidth ? im : null; }
+  function img(ch){ if (!ON) return null; var k = key(ch); if (!ok(k)) return null; var im = IMG.get(k); if (!im) { im = new Image(); im.onerror = function(){ BAD.add(k); }; im.src = 'emo/' + k + '.svg'; IMG.set(k, im); } return im.complete && im.naturalWidth ? im : null; }
   function text(n){
     var p = n.parentNode; if (!p || p.namespaceURI !== NS || /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|NOSCRIPT)$/.test(p.nodeName) || p.isContentEditable || !TEST.test(n.data)) return;
     var t = n.data, frag = document.createDocumentFragment(), last = 0, hit = 0;
-    t.replace(RE, function(m, off){ var k = key(m); if (!KEYS.has(k)) return m; if (off > last) frag.append(t.slice(last, off));
-      var im = document.createElement('img'); im.className = 'emo'; im.alt = m; im.draggable = false; im.onerror = function(){ im.replaceWith(m); }; im.src = 'emo/' + k + '.svg'; frag.append(im); last = off + m.length; hit = 1; return m; });
+    t.replace(RE, function(m, off){ var k = key(m); if (!ok(k)) return m; if (off > last) frag.append(t.slice(last, off));
+      var im = document.createElement('img'); im.className = 'emo'; im.alt = m; im.draggable = false; im.onerror = function(){ BAD.add(k); im.replaceWith(m); }; im.src = 'emo/' + k + '.svg'; frag.append(im); last = off + m.length; hit = 1; return m; });
     if (!hit) return; if (last < t.length) frag.append(t.slice(last)); n.replaceWith(frag);
   }
   function dom(root){
@@ -2402,8 +2404,10 @@ TKL.add('en', {
 'use strict';
 var T = TKL.t;   // 画面の文はすべて T('日本語') を通す(全ゲーム共通の作り。claude/i18n-design.md)
 TKL.dom(document.body);   // 画面に直接書いた文(HTML)を置きかえる
-var VERSION = '0.17.0';
+var VERSION = '0.17.1';
 var CHANGELOG = [
+  {d:'2026-12-27', v:'0.17.1', items:['🐛 電波のない所などで絵文字の絵が読めなかったとき、画面が固まることがあったのを直しました'],
+    en:['🐛 Fixed a freeze that could happen when an emoji image couldn’t load (for example, while offline)']},
   {d:'2026-12-27', v:'0.17.0', items:['🌐 英語でも遊べるようになりました。スマホの言語に合わせて日本語か英語で表示します（設定の「言語」で変えることもできます）'],
     en:['🌐 VOLTA is now in English! It follows your device’s language, and you can change it under Language in Settings']},
   {d:'2026-12-26', v:'0.16.16', items:['📱 開いたときに、読み込み画面の前にタイトルが一瞬見えないようにしました']},
